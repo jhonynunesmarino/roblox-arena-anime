@@ -348,6 +348,16 @@ Players.PlayerRemoving:Connect(function(player)
     GamepassService.Remove(player)
 end)
 
+-- Periodically persists loaded profiles to reduce progress loss on server failure.
+task.spawn(function()
+    while true do
+        task.wait(120)
+        for _, player in ipairs(Players:GetPlayers()) do
+            task.spawn(DataService.Save, player)
+        end
+    end
+end)
+
 -- Saves all loaded profiles during a controlled server shutdown.
 game:BindToClose(function()
     for _, player in ipairs(Players:GetPlayers()) do

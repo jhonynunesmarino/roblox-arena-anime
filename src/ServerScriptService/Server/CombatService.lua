@@ -140,7 +140,7 @@ local function awardKO(attacker, defeatedCharacter, remote)
     local reward = math.floor(25 * GamepassService.CoinMultiplier(attacker))
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     local missionReward, missionProgress = Progression.RecordKO(attacker)
-    Progression.UpdateGlobalKOs(attacker, data.KOs)
+    task.spawn(Progression.UpdateGlobalKOs, attacker, data.KOs)
     if missionReward and missionReward > 0 then
         remote:FireClient(attacker, "Message", "Missão concluída! +" .. missionReward .. " moedas.")
     else

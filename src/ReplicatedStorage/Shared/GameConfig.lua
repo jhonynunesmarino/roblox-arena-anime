@@ -1,7 +1,7 @@
 local Config = {}
 
 Config.DataStoreName = "EclipseArena_PlayerData_v1"
-Config.DataVersion = 1
+Config.DataVersion = 2
 Config.StartCoins = 250
 Config.MaxCoins = 2000000
 Config.MaxCombo = 4

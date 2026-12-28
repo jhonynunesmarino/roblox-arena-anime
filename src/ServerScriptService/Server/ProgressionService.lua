@@ -88,7 +88,7 @@ function Progression.RecordKO(player)
         data.MissionKOs -= Config.MissionKOGoal
         data.Coins = math.min(Config.MaxCoins, data.Coins + Config.MissionReward)
         syncCoins(player, data)
-        DataService.Save(player)
+        task.spawn(DataService.Save, player)
         return Config.MissionReward, data.MissionKOs
     end
     return 0, data.MissionKOs
