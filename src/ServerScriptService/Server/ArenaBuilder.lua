@@ -38,8 +38,8 @@ local function dummy(pos,index)
  task.spawn(function() while model.Parent do task.wait(1);if h.Health<=0 then task.wait(2);if model.Parent then h.Health=h.MaxHealth end elseif h.Health<h.MaxHealth then h.Health=math.min(h.MaxHealth,h.Health+12) end end end)
 end
 local function setupLight()
- Lighting.ClockTime=13.2;Lighting.Brightness=3;Lighting.ExposureCompensation=.1;Lighting.Ambient=Color3.fromRGB(155,165,172);Lighting.OutdoorAmbient=Color3.fromRGB(175,185,190);Lighting.EnvironmentDiffuseScale=.8;Lighting.EnvironmentSpecularScale=.35
- local a=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere");a.Density=.12;a.Offset=.15;a.Color=Color3.fromRGB(215,232,241);a.Decay=Color3.fromRGB(175,196,208);a.Glare=.05;a.Haze=.25;a.Parent=Lighting
+ Lighting.ClockTime=17.35;Lighting.Brightness=2.6;Lighting.ExposureCompensation=.05;Lighting.Ambient=Color3.fromRGB(102,112,145);Lighting.OutdoorAmbient=Color3.fromRGB(132,145,170);Lighting.EnvironmentDiffuseScale=.8;Lighting.EnvironmentSpecularScale=.35
+ local a=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere");a.Density=.16;a.Offset=.12;a.Color=Color3.fromRGB(174,190,225);a.Decay=Color3.fromRGB(112,125,168);a.Glare=.08;a.Haze=.38;a.Parent=Lighting
  local b=Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect");b.Intensity=.12;b.Size=18;b.Threshold=1.6;b.Parent=Lighting
  local cc=Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect");cc.Brightness=.02;cc.Contrast=.04;cc.Saturation=-.02;cc.TintColor=Color3.fromRGB(245,249,250);cc.Parent=Lighting
  local sky=Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky");sky.CelestialBodiesShown=true;sky.StarCount=0;sky.SunAngularSize=12;sky.MoonAngularSize=0;sky.Parent=Lighting
@@ -57,11 +57,11 @@ local function cityBuilding(x,z,w,d,h,accent,far)
  part(arena,"Roofline",Vector3.new(w+1,1,d+1),Vector3.new(x,h+.5,z),accent,Enum.Material.Metal)
  local facade=part(arena,"WindowFacade",Vector3.new(w*.88,h*.82,.18),Vector3.new(x,h*.52,z-d/2-.11),Color3.fromRGB(25,43,58),Enum.Material.Glass);facade.CanCollide=false
  windowFacade(facade,Color3.fromRGB(25,43,58),math.clamp(math.floor(w/5),3,8),math.clamp(math.floor(h/7),3,10))
- if not far then local neon=part(arena,"DistrictSign",Vector3.new(w*.72,2,.35),Vector3.new(x,h*.78,z-d/2-.22),accent,Enum.Material.Neon);neon.CanCollide=false end
+ if not far then local neon=fragile(arena,"BreakableDistrictSign",Vector3.new(w*.72,2,.35),Vector3.new(x,h*.78,z-d/2-.22),accent,Enum.Material.Neon,32);neon.CanCollide=false end
  return body
 end
 local function streetLamp(x,z)
- part(arena,"LampPole",Vector3.new(.55,9,.55),Vector3.new(x,4.5,z),C.dark,Enum.Material.Metal)
+ fragile(arena,"BreakableLampPole",Vector3.new(.55,9,.55),Vector3.new(x,4.5,z),C.dark,Enum.Material.Metal,38)
  local head=part(arena,"LampHead",Vector3.new(2,.35,.8),Vector3.new(x,9,z),Color3.fromRGB(255,235,190),Enum.Material.Neon);head.CanCollide=false
 end
 local function cityTree(x,z)
@@ -118,6 +118,16 @@ local function buildCity()
  end
  for i=1,4 do dummy(Vector3.new(365+(i-1)*25,0,-350),i+10) end
  for x=150,820,70 do streetLamp(x,-23);streetLamp(x,23) end
+ -- Low-rise storefront glazing and signal posts add destructible street-level detail.
+ for _,x in ipairs({585,670,755,840}) do
+  for _,z in ipairs({-42,42}) do local pane=fragile(arena,"CityStoreGlass",Vector3.new(12,7,.3),Vector3.new(x,3.5,z),C.glass,Enum.Material.Glass,20);pane.Transparency=.38 end
+ end
+ for _,p in ipairs({Vector3.new(300,0,-90),Vector3.new(540,0,-90),Vector3.new(300,0,90),Vector3.new(540,0,90)}) do
+  fragile(arena,"TrafficSignalPole",Vector3.new(.65,8,.65),p+Vector3.new(0,4,0),C.dark,Enum.Material.Metal,35)
+  local lamp=fragile(arena,"TrafficSignalHead",Vector3.new(1.6,3,.8),p+Vector3.new(0,8,0),Color3.fromRGB(70,85,95),Enum.Material.Metal,24)
+  local red=part(arena,"SignalRed",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,.75,-.5),Color3.fromRGB(225,70,75),Enum.Material.Neon);red.CanCollide=false
+  local green=part(arena,"SignalGreen",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,-.75,-.5),Color3.fromRGB(75,205,135),Enum.Material.Neon);green.CanCollide=false
+ end
  for _,p in ipairs({Vector3.new(420,1,0),Vector3.new(700,1,0),Vector3.new(420,1,280),Vector3.new(420,1,-355),Vector3.new(0,1,0)}) do crack(p,Color3.fromRGB(93,125,232)) end
  sign(arena,"SpawnWelcome","PRAÇA SEGURA • BEM-VINDO À ECLIPSE CITY",Vector3.new(0,14,-28),Vector3.new(48,6,1),C.white)
  sign(arena,"TutorialBoard","TUTORIAL • M1 / DASH / BLOCK / SKILLS",Vector3.new(-34,8,-24),Vector3.new(14,8,1),C.cyan)
