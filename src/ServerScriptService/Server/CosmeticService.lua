@@ -105,7 +105,7 @@ function S.Handle(p,k,v,r)
   local now=os.clock();if giftCooldown[p] and now-giftCooldown[p]<12 then tell(r,p,"Aguarde antes de enviar outro presente.");return end
   local target=Players:GetPlayerByUserId(v.target);local amount=math.floor(tonumber(v.amount) or 0);local category=v.category or "Coins";local id=v.id
   if pendingBySender[p] and pendingBySender[p].expires>now then tell(r,p,"Você já tem um presente aguardando resposta.");return end
-  if target and pendingGifts[target] and pendingGifts[target].expires<=now then pendingGifts[target]=nil end
+  if target and pendingGifts[target] and pendingGifts[target].expires<=now then local expired=pendingGifts[target];pendingGifts[target]=nil;if pendingBySender[expired.from]==expired then pendingBySender[expired.from]=nil end end
   if not target or not Data.Get(target) or target==p or pendingGifts[target] or (giftCooldown[p] and now-giftCooldown[p]<12) then tell(r,p,"Destinatário indisponível.");return end
   if category=="Coins" then local td=Data.Get(target);if amount<1 or amount>1000 or d.Coins<amount or not td or td.Coins+amount>Config.MaxCoins then tell(r,p,"Quantidade inválida, saldo insuficiente ou destinatário no limite de moedas.");return end
   else
@@ -116,7 +116,7 @@ function S.Handle(p,k,v,r)
   r:FireClient(target,"GiftOffer",p.UserId,p.DisplayName,category=="Coins" and amount or id,category)
   tell(r,p,"Pedido de presente enviado. Aguardando confirmação.")
  elseif k=="GiftAccept" or k=="GiftDecline" then
-  local offer=pendingGifts[p];if not offer then return end;pendingGifts[p]=nil;pendingBySender[offer.from]=nil
+  local offer=pendingGifts[p];if not offer then return end;pendingGifts[p]=nil;if pendingBySender[offer.from]==offer then pendingBySender[offer.from]=nil end
   if k=="GiftDecline" then tell(r,offer.from,"Presente recusado.");return end
   local from=offer.from;local fd=from and from.Parent and Data.Get(from)
   if os.clock()>offer.expires or not fd then tell(r,p,"Pedido expirado.");return end
@@ -141,7 +141,7 @@ function S.Handle(p,k,v,r)
 end
 Players.PlayerRemoving:Connect(function(p)
  sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil;emoteCooldown[p]=nil
- local ownOffer=pendingGifts[p];if ownOffer then pendingBySender[ownOffer.from]=nil end
+ local ownOffer=pendingGifts[p];if ownOffer and pendingBySender[ownOffer.from]==ownOffer then pendingBySender[ownOffer.from]=nil end
  pendingGifts[p]=nil;pendingBySender[p]=nil
  for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil end end
 end)
