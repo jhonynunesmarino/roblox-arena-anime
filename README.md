@@ -149,3 +149,14 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 - Inventário e configurações são migrados defensivamente no DataStore; perfis recebem autosave periódico e flush no encerramento.
 - Limitação visual: Roblox não expõe um shader de inversão real de pixels a LocalScripts; “Inverter cores” usa ColorCorrection aproximada. “Gravidade visual” altera câmera/FOV, não a física do servidor. Volumes são roteados por SoundGroups; a trilha de música só terá efeito quando houver sons classificados como música.
 - Pendências de validação: testar Roblox Studio/live DataStore, compras reais, presentes em multiplayer, UI em resoluções móveis, áudio e efeitos em dispositivos reais. Nenhum teste de runtime foi executado neste commit.
+
+
+## Lote 12 — Eclipse City: tour urbano
+- Bulevares pretos segmentados em blocos de asfalto, com linhas brancas laterais, marcas de faixa e cruzamentos sinalizados; calçadas largas em concreto claro, meio-fio e juntas.
+- Fachadas pastel em amarelo, roxo vivo, menta, azul, branco e rosa, com janelas recuadas, vitrines coloridas, letreiros de lojas e billboards originais.
+- Máquina vermelha Eclipse Soda na calçada com ProximityPrompt: compra por 35 moedas, cura 18 HP e cooldown compartilhado de 45 segundos. O servidor valida saldo, estado de vida e recarga.
+- Praça reforçada com relógio/placar, manchas de neve decorativas, lixeiras, bancos destrutíveis, postes listrados e cordões de luzes coloridas; a árvore festiva e presentes permanecem no centro.
+- Cerca de ripas brancas com pilares de tijolo, árvores secas sem folhas, becos, escadas e passagem subterrânea curta com paredes metálicas xadrez e acessos em rampa/escada.
+- Trechos de rua e calçada divididos em segmentos menores regeneráveis; destruição de asfalto gera blocos cinza, fumaça e retorno automático do trecho. Cercas, presentes, lixeiras, bancos e postes leves usam o sistema de partes destrutíveis existente.
+- Construção procedural continua sob o modelo EclipseArena, usa helpers compartilhados e mantém StreamingEnabled e os sistemas anteriores.
+- Validação pendente: abrir no Roblox Studio para conferir proporções, colisões e acesso real ao túnel, interação da máquina, streaming e desempenho em aparelhos móveis. Não foi executado teste de runtime neste commit.
