@@ -286,6 +286,7 @@ end
 -- Loads the profile and initializes replicated player state.
 local function onPlayerAdded(player)
     local data = DataService.Load(player)
+    Cosmetics.SyncAchievements(player, notifyRemote)
     player:SetAttribute("SelectedCharacter", data.Character)
     player:SetAttribute("EquippedTitle", data.EquippedTitle)
     player:SetAttribute("IsVIP", GamepassService.HasPass(player, "VIP"))
