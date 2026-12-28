@@ -3,7 +3,7 @@ local Players=game:GetService("Players")
 local Data=require(script.Parent.DataService)
 local Config=require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 local S={}
-local sodaCooldown,voiceCooldown,giftCooldown,pendingGifts,pendingBySender={},{},{},{},{}
+local sodaCooldown,voiceCooldown,giftCooldown,pendingGifts,pendingBySender,emoteCooldown={},{},{},{},{},{}
 local emotes={Dance={Name="Dança do Eclipse",Cost=180},Taunt={Name="Provocação Lunar",Cost=220},Power={Name="Pose de Poder",Cost=260},Bow={Name="Reverência",Cost=120}}
 local skins={
  Azure={Name="Aurora Azul",Cost=350,Color=Color3.fromRGB(70,155,255)},
@@ -82,7 +82,7 @@ function S.Handle(p,k,v,r)
   syncCollection(r,p,d);tell(r,p,"Equipado com sucesso.")
  elseif k=="PlayEmote" then
   if not owns(d,"OwnedEmotes",v.id) or not emotes[v.id] then return end
-  local now=os.clock();if now-(voiceCooldown[p] or 0)<2 then return end;voiceCooldown[p]=now
+  local now=os.clock();if now-(emoteCooldown[p] or 0)<2 then return end;emoteCooldown[p]=now
   r:FireAllClients("PlayEmote",p.UserId,v.id)
  elseif k=="UseSoda" then
   local now=os.clock();if now-(sodaCooldown[p] or 0)<45 then tell(r,p,"Refrigerante em recarga.");return end
@@ -140,7 +140,7 @@ function S.Handle(p,k,v,r)
  end
 end
 Players.PlayerRemoving:Connect(function(p)
- sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil
+ sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil;emoteCooldown[p]=nil
  local ownOffer=pendingGifts[p];if ownOffer then pendingBySender[ownOffer.from]=nil end
  pendingGifts[p]=nil;pendingBySender[p]=nil
  for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil end end
