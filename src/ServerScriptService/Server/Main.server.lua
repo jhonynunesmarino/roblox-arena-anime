@@ -34,6 +34,18 @@ local notifyRemote = Instance.new("RemoteEvent")
 notifyRemote.Name = "Notify"
 notifyRemote.Parent = remotes
 
+-- The city vending prompt only routes to server-owned balance, health and cooldown checks.
+local city=workspace:FindFirstChild("EclipseArena")
+if city then
+    for _,object in ipairs(city:GetDescendants()) do
+        if object:IsA("ProximityPrompt") and object.Name=="EclipseVendingPrompt" then
+            object.Triggered:Connect(function(player)
+                Cosmetics.Handle(player,"BuySoda",{},notifyRemote)
+            end)
+        end
+    end
+end
+
 -- Disconnects every live connection in a tracked connection list.
 local function disconnectAll(connections)
     if not connections then
