@@ -144,6 +144,7 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 - Loja separada em Loja, Passes e Presentear. Os três gamepasses existentes mantêm IDs e preços; cosméticos e entregas usam moedas do jogo. Refrigerante restaura 18 HP com recarga de 45s.
 - Presentes de moedas e itens exigem destinatário selecionado, confirmação do remetente e aceite do destinatário. O servidor limita valor, frequência, pedidos pendentes, expiração e ownership, e impede saldo acima do teto.
 - Configurações Geral, Controles, Áudio, Desempenho e Diversão são salvas no perfil; incluem dano, tremor, corrida automática, escala, grupos de volume, sombras, fumaça destrutível, FPS/ping, chuva e efeitos de cor/ambiente locais.
+- A barra superior mostra o saldo de moedas atualizado; busca filtra o elenco e Ranking consulta a classificação global.
 - Frases originais dos lutadores aparecem em balões sobre a cabeça com cooldown no servidor. Regras do Eclipse estão disponíveis no painel.
 - Inventário e configurações são migrados defensivamente no DataStore; perfis recebem autosave periódico e flush no encerramento.
 - Limitação visual: Roblox não expõe um shader de inversão real de pixels a LocalScripts; “Inverter cores” usa ColorCorrection aproximada. “Gravidade visual” altera câmera/FOV, não a física do servidor. Volumes são roteados por SoundGroups; a trilha de música só terá efeito quando houver sons classificados como música.
