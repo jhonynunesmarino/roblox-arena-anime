@@ -947,7 +947,7 @@ function Combat.Handle(player, action, payload, remote)
         local color = ultimate.Color or kit.Accent
         domainSequence += 1
         local domainModel,domainCenter = ArenaBuilder.CreateDomain(ultimate.Name,color,domainSequence)
-        local session={owner=player,model=domainModel,center=domainCenter,participants={},expires=now+Config.UltimateDuration,finished=false}
+        local session={owner=player,model=domainModel,center=domainCenter,participants={},expires=now+Config.UltimateDuration,finished=false,remote=remote}
         activeDomainSession=session
         local nearby={}
         for _,candidate in ipairs(Players:GetPlayers()) do
@@ -1068,7 +1068,18 @@ function Combat.ResetCharacterState(player)
 end
 
 -- Clears player state when they leave the server.
+-- Tear down an active domain immediately if its owner leaves.
+-- Remove departing participants so the session does not retain Player references.
 Players.PlayerRemoving:Connect(function(player)
+    local session = activeDomainSession
+    if session then
+        if session.owner == player then
+            finishDomainSession(session, session.remote)
+        else
+            session.participants[player] = nil
+        end
+    end
+
     states[player] = nil
 end)
 
