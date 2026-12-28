@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.GameConfig)
 local DataService = require(script.Parent.DataService)
 local Ragdoll = require(script.Parent.Ragdoll)
+local GamepassService = require(script.Parent.GamepassService)
+local Progression = require(script.Parent.ProgressionService)
 
 local Combat = {}
 local states = {}
@@ -135,7 +137,10 @@ local function awardKO(attacker, defeatedCharacter)
     end
 
     data.KOs += 1
-    data.Coins = math.min(Config.MaxCoins, data.Coins + 25)
+    local reward = math.floor(25 * GamepassService.CoinMultiplier(attacker))
+    data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
+    local missionReward, missionProgress = Progression.RecordKO(attacker)
+    Progression.UpdateGlobalKOs(attacker, data.KOs)
     attacker:SetAttribute("RoundKOs", (attacker:GetAttribute("RoundKOs") or 0) + 1)
 
     local stats = attacker:FindFirstChild("leaderstats")
@@ -215,12 +220,16 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
         local previousHealth = humanoid.Health
         humanoid:TakeDamage(finalDamage)
         if humanoid.Health < previousHealth then
+            local awakeningGain = math.max(1, math.floor(finalDamage * 0.65))
+            if GamepassService.HasPass(attacker, "FastAwakening") then
+                awakeningGain = math.floor(awakeningGain * 1.5)
+            end
+            Combat.AddAwakening(attacker, awakeningGain)
             local now = os.clock()
             attackerState.lastCombatAt = now
             if targetState then
                 targetState.lastCombatAt = now
             end
-            Combat.AddAwakening(attacker, math.max(1, math.floor(finalDamage * 0.65)))
         end
 
         if humanoid.Health <= 0 then

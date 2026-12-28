@@ -1,16 +1,21 @@
+-- Server bootstrap and authoritative routing for Eclipse Arena.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local Config = require(ReplicatedStorage.Shared.GameConfig)
 local DataService = require(script.Parent.DataService)
 local ArenaBuilder = require(script.Parent.ArenaBuilder)
 local Combat = require(script.Parent.CombatService)
+local GamepassService = require(script.Parent.GamepassService)
+local Progression = require(script.Parent.ProgressionService)
 
 local switchCooldowns = {}
 local playerConnections = {}
 local characterConnections = {}
 
 ArenaBuilder.Build()
+Progression.StartWorldBoard()
 
 local remotes = Instance.new("Folder")
 remotes.Name = "EclipseRemotes"
@@ -24,7 +29,7 @@ local notifyRemote = Instance.new("RemoteEvent")
 notifyRemote.Name = "Notify"
 notifyRemote.Parent = remotes
 
--- Disconnects all tracked events for a character or player.
+-- Disconnects every live connection in a tracked connection list.
 local function disconnectAll(connections)
     if not connections then
         return
@@ -37,7 +42,16 @@ local function disconnectAll(connections)
     end
 end
 
--- Creates the persistent-stat display from sanitized server data.
+-- Updates the replicated Coins value from the sanitized profile.
+local function syncCoins(player, data)
+    local stats = player:FindFirstChild("leaderstats")
+    local coins = stats and stats:FindFirstChild("Coins")
+    if coins then
+        coins.Value = data.Coins
+    end
+end
+
+-- Creates the replicated leaderboard values from the loaded profile.
 local function createLeaderstats(player, data)
     local folder = Instance.new("Folder")
     folder.Name = "leaderstats"
@@ -51,9 +65,10 @@ local function createLeaderstats(player, data)
     end
 end
 
--- Applies the player's equipped title above their character.
+-- Adds the server-verified VIP visual and equipped title to the character.
 local function applyTitle(player, character, data)
     local head = character:FindFirstChild("Head")
+    local root = character:FindFirstChild("HumanoidRootPart")
     if not head then
         return
     end
@@ -63,21 +78,25 @@ local function applyTitle(player, character, data)
         previous:Destroy()
     end
 
-    local titleInfo
+    local titleName = data.EquippedTitle
+    local titleColor = Color3.fromRGB(210, 210, 210)
     for _, item in ipairs(Config.Cosmetics.Titles) do
-        if item.Id == data.EquippedTitle then
-            titleInfo = item
+        if item.Id == titleName then
+            titleName = item.Name
+            titleColor = item.Color
             break
         end
     end
 
-    if not titleInfo then
-        return
+    local isVip = GamepassService.HasPass(player, "VIP")
+    if isVip then
+        titleName = "VIP • " .. titleName
+        titleColor = Color3.fromRGB(255, 215, 95)
     end
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "EclipseTitle"
-    billboard.Size = UDim2.fromOffset(180, 30)
+    billboard.Size = UDim2.fromOffset(190, 30)
     billboard.StudsOffset = Vector3.new(0, 2.8, 0)
     billboard.AlwaysOnTop = true
     billboard.Parent = head
@@ -85,15 +104,30 @@ local function applyTitle(player, character, data)
     local label = Instance.new("TextLabel")
     label.Size = UDim2.fromScale(1, 1)
     label.BackgroundTransparency = 1
-    label.Text = titleInfo.Name
-    label.TextColor3 = titleInfo.Color
+    label.Text = titleName
+    label.TextColor3 = titleColor
     label.TextStrokeTransparency = 0.3
     label.Font = Enum.Font.GothamBold
     label.TextScaled = true
     label.Parent = billboard
+
+    if isVip and root and not root:FindFirstChild("EclipseVIPAura") then
+        local aura = Instance.new("ParticleEmitter")
+        aura.Name = "EclipseVIPAura"
+        aura.Rate = 16
+        aura.Lifetime = NumberRange.new(0.6, 1.1)
+        aura.Speed = NumberRange.new(0.5, 2)
+        aura.SpreadAngle = Vector2.new(180, 180)
+        aura.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
+        aura.Size = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.22),
+            NumberSequenceKeypoint.new(1, 0),
+        })
+        aura.Parent = root
+    end
 end
 
--- Tracks character lifecycle and disconnects old Humanoid events on respawn.
+-- Resets character flags and connects death handling for the new life.
 local function onCharacterAdded(player, character, data)
     disconnectAll(characterConnections[player])
     characterConnections[player] = {}
@@ -126,12 +160,18 @@ local function onCharacterAdded(player, character, data)
     end
 end
 
--- Loads player data and installs the server-owned character handlers.
+-- Loads the profile and initializes replicated player state.
 local function onPlayerAdded(player)
     local data = DataService.Load(player)
     player:SetAttribute("SelectedCharacter", data.Character)
     player:SetAttribute("DataReady", true)
     createLeaderstats(player, data)
+
+    local firstJoin = not data.TutorialSeen
+    if firstJoin then
+        data.TutorialSeen = true
+        notifyRemote:FireClient(player, "Tutorial")
+    end
 
     playerConnections[player] = {
         player.CharacterAdded:Connect(function(character)
@@ -142,6 +182,9 @@ local function onPlayerAdded(player)
     if player.Character then
         onCharacterAdded(player, player.Character, data)
     end
+
+    local topRows = Progression.GetGlobalTop()
+    notifyRemote:FireClient(player, "GlobalTop", topRows)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -150,7 +193,7 @@ for _, player in ipairs(Players:GetPlayers()) do
     task.spawn(onPlayerAdded, player)
 end
 
--- Validates all character selection rules using server state only.
+-- Applies validated character choices only outside active combat.
 local function selectCharacter(player, payload)
     local data = DataService.Get(player)
     if not data or typeof(payload.id) ~= "string" or not Config.Characters[payload.id] then
@@ -174,7 +217,7 @@ local function selectCharacter(player, payload)
     notifyRemote:FireClient(player, "Selected", payload.id)
 end
 
--- Handles validated cosmetic purchases and title equipment.
+-- Processes title purchases using only server-owned prices and balances.
 local function handleCosmetic(player, kind, payload)
     local data = DataService.Get(player)
     if not data or typeof(payload.id) ~= "string" then
@@ -185,19 +228,13 @@ local function handleCosmetic(player, kind, payload)
         if item.Id == payload.id then
             if kind == "BuyCosmetic" then
                 if not table.find(data.OwnedTitles, item.Id) and data.Coins >= item.Cost then
-                    data.Coins = math.min(Config.MaxCoins, data.Coins - item.Cost)
+                    data.Coins = math.max(0, data.Coins - item.Cost)
                     table.insert(data.OwnedTitles, item.Id)
                     data.EquippedTitle = item.Id
-
                     if player.Character then
                         applyTitle(player, player.Character, data)
                     end
-
-                    local stats = player:FindFirstChild("leaderstats")
-                    local coins = stats and stats:FindFirstChild("Coins")
-                    if coins then
-                        coins.Value = data.Coins
-                    end
+                    syncCoins(player, data)
                     notifyRemote:FireClient(player, "Message", "Comprado e equipado: " .. item.Name)
                 end
             elseif table.find(data.OwnedTitles, item.Id) then
@@ -211,7 +248,18 @@ local function handleCosmetic(player, kind, payload)
     end
 end
 
--- Routes client intents; the client never supplies combat outcomes or rewards.
+-- Handles server-validated daily claims and one-time redeem codes.
+local function handleProgression(player, kind, payload)
+    if kind == "ClaimDaily" then
+        local success, message = Progression.ClaimDaily(player)
+        notifyRemote:FireClient(player, "Message", message)
+    elseif kind == "RedeemCode" then
+        local success, message = Progression.RedeemCode(player, payload.code)
+        notifyRemote:FireClient(player, "Message", message)
+    end
+end
+
+-- Routes client intent; all rewards and ownership decisions remain server-side.
 actionRemote.OnServerEvent:Connect(function(player, kind, payload)
     if typeof(kind) ~= "string" or typeof(payload) ~= "table" then
         return
@@ -221,12 +269,35 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         selectCharacter(player, payload)
     elseif kind == "BuyCosmetic" or kind == "EquipTitle" then
         handleCosmetic(player, kind, payload)
+    elseif kind == "ClaimDaily" or kind == "RedeemCode" then
+        handleProgression(player, kind, payload)
     else
         Combat.Handle(player, kind, payload, notifyRemote)
     end
 end)
 
--- Runs free-for-all rounds and announces the round leader.
+-- Refreshes server-side gamepass cache after a successful Roblox purchase.
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, wasPurchased)
+    if wasPurchased then
+        GamepassService.Refresh(player, passId)
+        local data = DataService.Get(player)
+        if data and player.Character then
+            applyTitle(player, player.Character, data)
+        end
+        notifyRemote:FireClient(player, "Message", "Passe ativado!")
+    end
+end)
+
+-- Publishes the global top ten to connected clients at a controlled interval.
+task.spawn(function()
+    while true do
+        task.wait(Config.GlobalRankingRefresh)
+        local rows = Progression.GetGlobalTop()
+        notifyRemote:FireAllClients("GlobalTop", rows)
+    end
+end)
+
+-- Runs the timed free-for-all round loop.
 task.spawn(function()
     while true do
         for seconds = Config.IntermissionDuration, 1, -1 do
@@ -259,16 +330,17 @@ task.spawn(function()
     end
 end)
 
--- Releases player-scoped event connections and transient server state.
+-- Releases transient state and ownership cache when the player leaves.
 Players.PlayerRemoving:Connect(function(player)
     disconnectAll(characterConnections[player])
     disconnectAll(playerConnections[player])
     characterConnections[player] = nil
     playerConnections[player] = nil
     switchCooldowns[player] = nil
+    GamepassService.Remove(player)
 end)
 
--- Saves loaded player data during server shutdown.
+-- Saves all loaded profiles during a controlled server shutdown.
 game:BindToClose(function()
     for _, player in ipairs(Players:GetPlayers()) do
         DataService.Save(player)
