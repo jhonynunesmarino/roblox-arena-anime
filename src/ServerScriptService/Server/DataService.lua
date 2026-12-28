@@ -29,7 +29,7 @@ local DEFAULT = {
     Coins = Config.StartCoins,
     KOs = 0,
     Deaths = 0,
-    Character = "Kael",
+    Character = "Kaito",
     OwnedTitles = { "Rookie" },
     EquippedTitle = "Rookie",
     DailyLastClaimDay = -1,
@@ -68,8 +68,9 @@ local function sanitize(raw)
     data.MissionKOs = sanitizeInteger(raw.MissionKOs, 0, Config.MissionKOGoal - 1, 0)
     data.TutorialSeen = raw.TutorialSeen == true
 
-    if typeof(raw.Character) == "string" and Config.Characters[raw.Character] then
-        data.Character = raw.Character
+    if typeof(raw.Character) == "string" then
+        local legacyCharacter = raw.Character == "Kael" and "Kaito" or raw.Character == "Sable" and "Kurogane" or raw.Character
+        if Config.Characters[legacyCharacter] then data.Character = legacyCharacter end
     end
 
     if typeof(raw.OwnedTitles) == "table" then

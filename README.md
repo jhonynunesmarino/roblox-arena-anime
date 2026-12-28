@@ -1,6 +1,6 @@
 # Eclipse Arena — Roblox (Rojo)
 
-Arena PvP original com Kael Vórtice, Mira Solaris, Rook Gravital e Sable Umbra. Personagens, habilidades, mapa e efeitos são originais.
+Arena PvP original com oito lutadores do universo Eclipse. Personagens, habilidades, domínios, mapa e efeitos são originais.
 
 ## Importar e publicar
 1. Instale Roblox Studio e Rojo.
@@ -58,3 +58,19 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 - A contagem exata de BaseParts é calculada no servidor no boot e registrada em Output e no atributo GeneratedPartCount do modelo EclipseArena. O número depende da versão executada no Roblox Studio.
 - O Humanoid padrão do Roblox não aplica dano de queda por si só; não foi adicionado dano de queda customizado.
 - Áudio ambiente urbano dedicado não foi adicionado, pois não há asset padrão garantido para um loop urbano; sons de impacto existentes permanecem.
+
+
+## Lote 7 — Elenco original de oito lutadores
+- **Renjiro, o Olho do Eclipse:** atração azul, repulsão rubra, barreira defensiva e domínio Olho do Eclipse Eterno.
+- **Kurogane, Rei das Mil Sombras:** cortes umbrais e teleporte; evolução do antigo Sable; domínio Eclipse das Mil Sombras.
+- **Takeshi, Punho Negro:** combate corpo a corpo e detonação de impacto atrasado; domínio Ringue do Eclipse Partido.
+- **Shikuro, o Invocador:** invoca lobo e corvo de sombra que perseguem e atacam inimigos; domínio Jardim das Sombras Vivas.
+- **Aiko, Martelo Lunar:** projéteis de pregos de energia e explosões temporizadas; domínio Forja da Lua Quebrada.
+- **Kaito Vórtice:** evolução do antigo Kael, com vento e mobilidade; domínio Olho do Furacão Eclipse.
+- **Mira Solaris:** luz solar e cura; domínio Aurora do Eclipse.
+- **Rook Gravital:** controle de gravidade e massa; domínio Núcleo do Eclipse Colapsado.
+- Cada kit tem quatro skills, especial, despertar, Eclipse Total, cor, aura e traje gerado por código. A tela de seleção apresenta cards em grade com título, função, descrição e nome do domínio.
+- Migração de dados: seleções antigas Kael são convertidas para Kaito; Sable para Kurogane. Moedas, KOs, títulos e progresso permanecem no perfil.
+- Novos tipos de skill processados no servidor: atração, repulsão, barreira com mitigação temporária, explosão atrasada, projétil temporizado e invocações temporárias. A troca de personagem continua validada no servidor e bloqueada durante combate.
+- O elenco não utiliza personagens, nomes, técnicas, domínios ou assets de franquias existentes.
+- Pendência: balanceamento definitivo requer testes PvP com jogadores reais, incluindo dano, cooldowns, alcance e comportamento das invocações em latência.

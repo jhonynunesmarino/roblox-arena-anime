@@ -1,81 +1,33 @@
--- Client-only character selection panel; server validates every requested ID.
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Config = require(ReplicatedStorage.Shared.GameConfig)
-local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
-local actionRemote = remotes:WaitForChild("Action")
-local notifyRemote = remotes:WaitForChild("Notify")
-local player = Players.LocalPlayer
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "EclipseSelect"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
-
-local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(290, 320)
-panel.Position = UDim2.new(0, 14, 0, 112)
-panel.BackgroundColor3 = Color3.fromRGB(14, 18, 34)
-panel.BackgroundTransparency = 0.08
-panel.Parent = gui
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 16)
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(95, 130, 195)
-stroke.Transparency = 0.25
-stroke.Parent = panel
-
-local heading = Instance.new("TextLabel")
-heading.Size = UDim2.new(1, -20, 0, 38)
-heading.Position = UDim2.fromOffset(10, 7)
-heading.BackgroundTransparency = 1
-heading.Text = "ESCOLHA SEU LUTADOR"
-heading.TextColor3 = Color3.fromRGB(220, 235, 255)
-heading.Font = Enum.Font.GothamBlack
-heading.TextSize = 16
-heading.Parent = panel
-
--- Creates one character choice button using shared display-only metadata.
-local function createCharacterButton(characterId, index)
-    local info = Config.Characters[characterId]
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -22, 0, 52)
-    button.Position = UDim2.fromOffset(11, 52 + (index - 1) * 58)
-    button.BackgroundColor3 = Color3.fromRGB(35, 43, 68)
-    button.Text = info.DisplayName .. "\n" .. info.Role
-    button.TextColor3 = info.Accent
-    button.TextSize = 14
-    button.Font = Enum.Font.GothamBold
-    button.Parent = panel
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
-
-    button.Activated:Connect(function()
-        actionRemote:FireServer("SelectCharacter", { id = characterId })
-    end)
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local Config=require(ReplicatedStorage.Shared.GameConfig)
+local remotes=ReplicatedStorage:WaitForChild("EclipseRemotes")
+local actionRemote=remotes:WaitForChild("Action")
+local notifyRemote=remotes:WaitForChild("Notify")
+local player=Players.LocalPlayer
+local gui=Instance.new("ScreenGui");gui.Name="EclipseSelect";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
+local panel=Instance.new("Frame");panel.Name="RosterPanel";panel.Size=UDim2.new(.92,0,.82,0);panel.Position=UDim2.new(.04,0,.09,0);panel.BackgroundColor3=Color3.fromRGB(10,16,29);panel.BackgroundTransparency=.04;panel.BorderSizePixel=0;panel.Parent=gui;Instance.new("UICorner",panel).CornerRadius=UDim.new(0,18)
+local stroke=Instance.new("UIStroke");stroke.Color=Color3.fromRGB(80,115,165);stroke.Transparency=.2;stroke.Thickness=1.5;stroke.Parent=panel
+local heading=Instance.new("TextLabel");heading.Size=UDim2.new(1,-24,0,34);heading.Position=UDim2.fromOffset(12,8);heading.BackgroundTransparency=1;heading.Text="ESCOLHA SEU LUTADOR";heading.TextColor3=Color3.fromRGB(235,243,255);heading.Font=Enum.Font.GothamBlack;heading.TextSize=19;heading.Parent=panel
+local subtitle=Instance.new("TextLabel");subtitle.Size=UDim2.new(1,-24,0,24);subtitle.Position=UDim2.fromOffset(12,42);subtitle.BackgroundTransparency=1;subtitle.Text="OITO PORTADORES DA ENERGIA ECLIPSE • UNIVERSO ORIGINAL";subtitle.TextColor3=Color3.fromRGB(145,170,205);subtitle.Font=Enum.Font.GothamMedium;subtitle.TextSize=10;subtitle.Parent=panel
+local list=Instance.new("ScrollingFrame");list.Name="FighterGrid";list.Size=UDim2.new(1,-20,1,-112);list.Position=UDim2.fromOffset(10,72);list.BackgroundTransparency=1;list.BorderSizePixel=0;list.ScrollBarThickness=5;list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.CanvasSize=UDim2.new();list.Parent=panel
+local grid=Instance.new("UIGridLayout");grid.CellSize=UDim2.new(.5,-8,0,132);grid.CellPadding=UDim2.fromOffset(10,10);grid.SortOrder=Enum.SortOrder.LayoutOrder;grid.Parent=list
+local padding=Instance.new("UIPadding");padding.PaddingTop=UDim.new(0,4);padding.PaddingBottom=UDim.new(0,8);padding.PaddingLeft=UDim.new(0,3);padding.PaddingRight=UDim.new(0,3);padding.Parent=list
+local footer=Instance.new("TextLabel");footer.Size=UDim2.new(1,-20,0,26);footer.Position=UDim2.new(0,10,1,-31);footer.BackgroundTransparency=1;footer.Text="Troca bloqueada durante combate • 5s fora de combate ou spawn seguro";footer.TextColor3=Color3.fromRGB(165,180,205);footer.Font=Enum.Font.Gotham;footer.TextSize=10;footer.TextWrapped=true;footer.Parent=panel
+local order={"Renjiro","Kurogane","Takeshi","Shikuro","Aiko","Kaito","Mira","Rook"}
+for index,id in ipairs(order) do
+ local info=Config.Characters[id]
+ local card=Instance.new("TextButton");card.Name="Card_"..id;card.LayoutOrder=index;card.BackgroundColor3=Color3.fromRGB(24,34,53);card.Text="";card.Parent=list;Instance.new("UICorner",card).CornerRadius=UDim.new(0,12)
+ local outline=Instance.new("UIStroke");outline.Color=info.Accent;outline.Transparency=.35;outline.Parent=card
+ local stripe=Instance.new("Frame");stripe.Size=UDim2.new(0,5,1,-14);stripe.Position=UDim2.fromOffset(6,7);stripe.BackgroundColor3=info.Accent;stripe.BorderSizePixel=0;stripe.Parent=card;Instance.new("UICorner",stripe).CornerRadius=UDim.new(1,0)
+ local name=Instance.new("TextLabel");name.Size=UDim2.new(1,-24,0,28);name.Position=UDim2.fromOffset(17,7);name.BackgroundTransparency=1;name.Text=info.DisplayName;name.TextColor3=info.Accent;name.Font=Enum.Font.GothamBlack;name.TextSize=13;name.TextXAlignment=Enum.TextXAlignment.Left;name.TextTruncate=Enum.TextTruncate.AtEnd;name.Parent=card
+ local role=Instance.new("TextLabel");role.Size=UDim2.new(1,-24,0,17);role.Position=UDim2.fromOffset(17,34);role.BackgroundTransparency=1;role.Text=info.Role.." • "..info.Title;role.TextColor3=Color3.fromRGB(205,216,235);role.Font=Enum.Font.GothamBold;role.TextSize=9;role.TextXAlignment=Enum.TextXAlignment.Left;role.TextTruncate=Enum.TextTruncate.AtEnd;role.Parent=card
+ local desc=Instance.new("TextLabel");desc.Size=UDim2.new(1,-24,0,43);desc.Position=UDim2.fromOffset(17,54);desc.BackgroundTransparency=1;desc.Text=info.Description;desc.TextColor3=Color3.fromRGB(165,181,205);desc.Font=Enum.Font.Gotham;desc.TextSize=10;desc.TextWrapped=true;desc.TextXAlignment=Enum.TextXAlignment.Left;desc.TextYAlignment=Enum.TextYAlignment.Top;desc.Parent=card
+ local domain=Instance.new("TextLabel");domain.Size=UDim2.new(1,-24,0,22);domain.Position=UDim2.fromOffset(17,101);domain.BackgroundTransparency=1;domain.Text="ECLIPSE TOTAL: "..info.Ultimate.Name;domain.TextColor3=info.Accent;domain.Font=Enum.Font.GothamBold;domain.TextSize=9;domain.TextXAlignment=Enum.TextXAlignment.Left;domain.TextTruncate=Enum.TextTruncate.AtEnd;domain.Parent=card
+ card.Activated:Connect(function() footer.Text="Solicitando troca para "..info.DisplayName.."...";actionRemote:FireServer("SelectCharacter",{id=id}) end)
 end
-
-for index, characterId in ipairs({ "Kael", "Mira", "Rook", "Sable" }) do
-    createCharacterButton(characterId, index)
-end
-
--- Collapses the selection panel after the server confirms a valid choice.
-local selectedConnection = notifyRemote.OnClientEvent:Connect(function(kind)
-    if kind == "Selected" then
-        panel.Visible = false
-    end
+local selectedConnection=notifyRemote.OnClientEvent:Connect(function(kind,value)
+ if kind=="Selected" then panel.Visible=false;footer.Text="Lutador equipado: "..(Config.Characters[value] and Config.Characters[value].DisplayName or value)
+ elseif kind=="Message" and typeof(value)=="string" then footer.Text=value end
 end)
-
-script.Destroying:Connect(function()
-    selectedConnection:Disconnect()
-end)
-
-local hint = Instance.new("TextLabel")
-hint.Size = UDim2.new(1, -20, 0, 24)
-hint.Position = UDim2.fromOffset(10, 290)
-hint.BackgroundTransparency = 1
-hint.Text = "Mouse M1 • Q Dash • F Block • 1–4 Skills • G Despertar"
-hint.TextColor3 = Color3.fromRGB(160, 175, 205)
-hint.TextSize = 10
-hint.Font = Enum.Font.Gotham
-hint.Parent = panel
+script.Destroying:Connect(function() if selectedConnection.Connected then selectedConnection:Disconnect() end end)

@@ -262,7 +262,7 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
 
     local attackerState = stateFor(attacker)
     if os.clock() < attackerState.awakeningUntil then
-        local kit = Config.Characters[attacker:GetAttribute("SelectedCharacter") or "Kael"]
+        local kit = Config.Characters[attacker:GetAttribute("SelectedCharacter") or "Kaito"]
         finalDamage *= kit.Awakening.DamageMultiplier
     end
 
@@ -340,8 +340,8 @@ function Combat.Handle(player, action, payload, remote)
         return
     end
 
-    local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
-    local kit = Config.Characters[characterId] or Config.Characters.Kael
+    local characterId = player:GetAttribute("SelectedCharacter") or "Kaito"
+    local kit = Config.Characters[characterId] or Config.Characters.Kaito
 
     if action == "Block" then
         local wantsBlock = payload.enabled == true

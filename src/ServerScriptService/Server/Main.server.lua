@@ -145,8 +145,8 @@ local function applyFighterAppearance(player, character)
         oldLook:Destroy()
     end
 
-    local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
-    local kit = Config.Characters[characterId] or Config.Characters.Kael
+    local characterId = player:GetAttribute("SelectedCharacter") or "Kaito"
+    local kit = Config.Characters[characterId] or Config.Characters.Kaito
     local look = Instance.new("Folder")
     look.Name = "EclipseFighterLook"
     look.Parent = character
@@ -190,7 +190,28 @@ local function applyFighterAppearance(player, character)
     bodyColors.LeftLegColor3 = Color3.fromRGB(42, 52, 66)
     bodyColors.RightLegColor3 = Color3.fromRGB(42, 52, 66)
     bodyColors.Parent = character
-
+    local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+    if torso then
+        local function costumePiece(name,size,offset,color,shape,material)
+            local piece=Instance.new("Part");piece.Name=name;piece.Size=size;piece.Shape=shape or Enum.PartType.Block
+            piece.Material=material or Enum.Material.Metal;piece.Color=color;piece.CanCollide=false;piece.CanTouch=false
+            piece.CanQuery=false;piece.Massless=true;piece.Anchored=false;piece.CFrame=torso.CFrame*offset;piece.Parent=look
+            local weld=Instance.new("WeldConstraint");weld.Part0=torso;weld.Part1=piece;weld.Parent=piece
+        end
+        local costume=kit.Costume or "Eclipse";local dark=kit.Accent:Lerp(Color3.fromRGB(20,25,38),.62)
+        costumePiece("EclipseShoulderLeft",Vector3.new(1.05,.48,.9),CFrame.new(-1.02,.58,0),kit.Accent,Enum.PartType.Ball)
+        costumePiece("EclipseShoulderRight",Vector3.new(1.05,.48,.9),CFrame.new(1.02,.58,0),kit.Accent,Enum.PartType.Ball)
+        costumePiece("EclipseChestSigil",Vector3.new(.48,.62,.16),CFrame.new(0,.08,-.53),Color3.fromRGB(235,242,250),Enum.PartType.Block,Enum.Material.Neon)
+        costumePiece("EclipseWaistSash",Vector3.new(1.9,.22,.82),CFrame.new(0,-.68,0),dark)
+        if costume=="Regente" then costumePiece("RegentHalo",Vector3.new(1.5,.12,1.5),CFrame.new(0,.9,.12),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Neon)
+        elseif costume=="Umbral" then costumePiece("UmbralMantle",Vector3.new(2.25,.22,1.12),CFrame.new(0,.48,.42),dark)
+        elseif costume=="Punho" then costumePiece("BlackGauntletL",Vector3.new(.48,.7,.52),CFrame.new(-1.02,-.38,-.02),dark);costumePiece("BlackGauntletR",Vector3.new(.48,.7,.52),CFrame.new(1.02,-.38,-.02),dark)
+        elseif costume=="Invocador" then costumePiece("SummonerCowl",Vector3.new(1.8,.18,1.15),CFrame.new(0,.72,.22),dark)
+        elseif costume=="Forjadora" then costumePiece("LunarBelt",Vector3.new(2.05,.3,.9),CFrame.new(0,-.65,0),kit.Accent)
+        elseif costume=="Vento" then costumePiece("VortexScarf",Vector3.new(2.2,.18,.78),CFrame.new(0,.42,.46),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Solar" then costumePiece("SolarBreastplate",Vector3.new(1.1,.9,.18),CFrame.new(0,.02,-.55),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Gravital" then costumePiece("GravityCore",Vector3.new(.62,.62,.24),CFrame.new(0,.05,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon) end
+    end
 end
 
 -- Resets character flags and connects death handling for the new life.
