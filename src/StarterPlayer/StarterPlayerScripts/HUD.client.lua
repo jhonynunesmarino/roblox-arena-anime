@@ -128,6 +128,7 @@ local skillButtons = {}
 local skillFills = {}
 local skillEnds = {}
 local actionButtonByName = {}
+local actionButtonDefaults = {}
 local actionCooldownEnds = {}
 local actionButtons = {}
 local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
@@ -209,6 +210,7 @@ local function buildActionButtons()
             item[5], item[6], 68, 42)
         table.insert(actionButtons, button)
         actionButtonByName[item[1]] = button
+        actionButtonDefaults[item[1]] = item[2]
     end
 
     local shopButton = makeActionButton("OpenShop", "LOJA",
@@ -289,6 +291,8 @@ task.spawn(function()
             local remaining = math.max(0, (actionCooldownEnds[actionName] or 0) - os.clock())
             if remaining > 0 then
                 button.Text = string.format("%s\\n%.1fs", actionName:upper(), remaining)
+            else
+                button.Text = actionButtonDefaults[actionName]
             end
         end
         task.wait(0.12)
