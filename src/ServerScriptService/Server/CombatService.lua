@@ -1275,8 +1275,7 @@ function Combat.Handle(player, action, payload, remote)
     elseif action == "Ultimate" then
         if state.block or activeDomainSession ~= nil
         or now - (state.ultimateAt or 0) < Config.UltimateCooldown
-        or now >= state.awakeningUntil
-        or (character:GetAttribute("Awakening") or 0) < Config.AwakeningThreshold then
+        or now >= state.awakeningUntil then
             return
         end
         state.ultimateAt = now
