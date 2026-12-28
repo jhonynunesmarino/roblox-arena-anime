@@ -46,6 +46,7 @@ function S.AwardKO(p,remote)
  local flash=d.EquippedFlash
  if flash~="" and flashes[flash] then remote:FireAllClients("VictoryFlash",p.UserId,flash) end
 end
+local remoteSkinRefresh
 local function setOwned(p,d,category,id)
  local cat,field=catalog(category);local item
  if category=="Title" then item=titleItem(id) else item=cat and cat[id] end
@@ -56,7 +57,7 @@ local function setOwned(p,d,category,id)
  if category=="Skin" then p:SetAttribute("EquippedSkin",id);remoteSkinRefresh(p) end
  return true
 end
-function remoteSkinRefresh(p) p:SetAttribute("EclipseRefreshAppearance",os.clock()) end
+remoteSkinRefresh=function(p) p:SetAttribute("EclipseRefreshAppearance",os.clock()) end
 local settingsBoolean={damage=true,shake=true,auto=true,shadows=true,smoke=true,stats=true,invert=true,gravity=true,sunset=true,dark=true,rain=true}
 local settingsNumber={scale={.75,1.35},sfx={0,1},music={0,1},combat={0,1}}
 function S.Handle(p,k,v,r)
