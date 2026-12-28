@@ -104,8 +104,7 @@ local topOffset = topWidth / -2
 local top=panel(gui,"TopPill",UDim2.new(0,topWidth,0,42),UDim2.new(.5,topOffset,0,6),
 Color3.fromRGB(13,19,26))
 local nav={}
-local defs={{"Characters","♙ PERSONAGENS"},{"Shop","▣ LOJA"},{"Coins","◈ 0"},{"Config","⚙ CONFIG"},{"Ranking",
-"≡ RANKING"}}
+local defs={{"Characters","LUTADORES"},{"Shop","LOJA"},{"Coins","MOEDAS 0"},{"Config","AJUSTES"},{"Ranking","RANK"}}
 for i,item in ipairs(defs) do
     local w = i == 3 and (compactTouch and 58 or 62) or (touch and (compactTouch and 50 or 54) or 92)
     local x=5
