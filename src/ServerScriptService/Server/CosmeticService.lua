@@ -82,10 +82,10 @@ function S.Handle(p,k,v,r)
   syncCollection(r,p,d);tell(r,p,"Equipado com sucesso.")
  elseif k=="PlayEmote" then
   if not owns(d,"OwnedEmotes",v.id) or not emotes[v.id] then return end
-  local now=os.clock();if now-(emoteCooldown[p] or 0)<2 then return end;emoteCooldown[p]=now
+  local now=os.clock();if emoteCooldown[p] and now-emoteCooldown[p]<2 then return end;emoteCooldown[p]=now
   r:FireAllClients("PlayEmote",p.UserId,v.id)
  elseif k=="UseSoda" then
-  local now=os.clock();if now-(sodaCooldown[p] or 0)<45 then tell(r,p,"Refrigerante em recarga.");return end
+  local now=os.clock();if sodaCooldown[p] and now-sodaCooldown[p]<45 then tell(r,p,"Refrigerante em recarga.");return end
   local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");if not h or h.Health<=0 or h.Health>=h.MaxHealth then tell(r,p,"Não é possível usar agora.");return end
   sodaCooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);tell(r,p,"Refrigerante entregue: +18 HP.")
  elseif k=="RandomDrop" then
@@ -102,11 +102,11 @@ function S.Handle(p,k,v,r)
   for key,bounds in pairs(settingsNumber) do local n=v.settings[key];if typeof(n)=="number" and n==n then d.Settings[key]=math.clamp(n,bounds[1],bounds[2]) end end
   r:FireClient(p,"ClientSettings",d.Settings)
  elseif k=="GiftOffer" then
-  local now=os.clock();if now-(giftCooldown[p] or 0)<12 then tell(r,p,"Aguarde antes de enviar outro presente.");return end
+  local now=os.clock();if giftCooldown[p] and now-giftCooldown[p]<12 then tell(r,p,"Aguarde antes de enviar outro presente.");return end
   local target=Players:GetPlayerByUserId(v.target);local amount=math.floor(tonumber(v.amount) or 0);local category=v.category or "Coins";local id=v.id
   if pendingBySender[p] and pendingBySender[p].expires>now then tell(r,p,"Você já tem um presente aguardando resposta.");return end
   if target and pendingGifts[target] and pendingGifts[target].expires<=now then pendingGifts[target]=nil end
-  if not target or not Data.Get(target) or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
+  if not target or not Data.Get(target) or target==p or pendingGifts[target] or (giftCooldown[p] and now-giftCooldown[p]<12) then tell(r,p,"Destinatário indisponível.");return end
   if category=="Coins" then local td=Data.Get(target);if amount<1 or amount>1000 or d.Coins<amount or not td or td.Coins+amount>Config.MaxCoins then tell(r,p,"Quantidade inválida, saldo insuficiente ou destinatário no limite de moedas.");return end
   else
    local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or (category=="Title" and id=="Rookie") or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
@@ -133,7 +133,7 @@ function S.Handle(p,k,v,r)
   end
   syncCollection(r,p,d);syncCollection(r,from,fd);tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
  elseif k=="VoiceLine" then
-  local now=os.clock();if now-(voiceCooldown[p] or 0)<8 then return end
+  local now=os.clock();if voiceCooldown[p] and now-voiceCooldown[p]<8 then return end
   local rawIndex=tonumber(v.index) or 1;if rawIndex~=rawIndex or rawIndex==math.huge or rawIndex==-math.huge then return end
   local index=math.clamp(math.floor(rawIndex),1,#phrases);voiceCooldown[p]=now
   r:FireAllClients("VoiceLine",p.UserId,phrases[index])
