@@ -87,14 +87,16 @@ local function shop(x,name,accent)
     part(arena,name.."Header",Vector3.new(38,2,2.4),c+Vector3.new(0,7,-.3),accent)
     sign(arena,name.."Sign",name,c+Vector3.new(0,7,-1.5),Vector3.new(30,1.8,.3),C.white)
     for i=-1,1 do
-        local w=fragile(arena,name.."Glass",Vector3.new(9,8,.35),c+Vector3.new(i*11,-2,-1.2),C.glass,Enum.Material.Glass,20)
+        local w=fragile(arena,name.."Glass",Vector3.new(9,8,.35),c+Vector3.new(i*11,-2,-1.2),C.glass,
+    Enum.Material.Glass,20)
         w.Transparency=.38
     end
     part(arena,name.."InteriorFloor",Vector3.new(34,.5,18),c+Vector3.new(0,-7,7),Color3.fromRGB(238,231,218),
     Enum.Material.SmoothPlastic)
     part(arena,name.."Counter",Vector3.new(22,2,3),c+Vector3.new(0,-5,2),accent)
     for i=-1,1 do
-        local tableTop=fragile(arena,name.."CafeTable",Vector3.new(4,.35,4),c+Vector3.new(i*10,-4,10),Color3.fromRGB(177,139,
+        local tableTop=fragile(arena,name.."CafeTable",Vector3.new(4,.35,4),c+Vector3.new(i*10,-4,10),
+    Color3.fromRGB(177,139,
         110),Enum.Material.Wood,20)
         for side=-1,1,2 do
             fragile(arena,name.."CafeChair",Vector3.new(1.4,2,1.4),tableTop.Position+Vector3.new(side*3,-1,0),C.pink,
@@ -213,15 +215,18 @@ local function windowFacade(target,color,columns,rows)
 end
 
 local function cityBuilding(x,z,w,d,h,accent,far)
-    local body=part(arena,far and "PastelSkyline" or "PastelCityBuilding",Vector3.new(w,h,d),Vector3.new(x,h/2,z),accent,
+    local body=part(arena,far and "PastelSkyline" or "PastelCityBuilding",Vector3.new(w,h,d),Vector3.new(x,h/2,z),
+    accent,
     Enum.Material.SmoothPlastic)
     part(arena,"PastelRoofline",Vector3.new(w+1,1,d+1),Vector3.new(x,h+.5,z),accent,Enum.Material.SmoothPlastic)
-    local facade=part(arena,"WindowFacade",Vector3.new(w*.88,h*.82,.18),Vector3.new(x,h*.52,z-d/2-.11),Color3.fromRGB(185,
+    local facade=part(arena,"WindowFacade",Vector3.new(w*.88,h*.82,.18),Vector3.new(x,h*.52,z-d/2-.11),
+    Color3.fromRGB(185,
     220,232),Enum.Material.Glass)
     facade.CanCollide=false
     windowFacade(facade,Color3.fromRGB(25,43,58),math.clamp(math.floor(w/5),3,8),math.clamp(math.floor(h/7),3,10))
     if not far then
-        local signPanel=fragile(arena,"BreakableDistrictSign",Vector3.new(w*.72,2,.35),Vector3.new(x,h*.78,z-d/2-.22),accent,
+        local signPanel=fragile(arena,"BreakableDistrictSign",Vector3.new(w*.72,2,.35),Vector3.new(x,h*.78,z-d/2-.22),
+    accent,
         Enum.Material.SmoothPlastic,32)
         signPanel.CanCollide=false
     end
@@ -236,7 +241,8 @@ local function streetLamp(x,z)
 end
 
 local function cityTree(x,z)
-    part(arena,"ParkTreeTrunk",Vector3.new(1.3,7,1.3),Vector3.new(x,3.5,z),Color3.fromRGB(105,78,55),Enum.Material.Wood)
+    part(arena,"ParkTreeTrunk",Vector3.new(1.3,7,1.3),Vector3.new(x,3.5,z),Color3.fromRGB(105,78,55),
+    Enum.Material.Wood)
     local crown=part(arena,"ParkTreeCanopy",Vector3.new(7,7,7),Vector3.new(x,8,z),Color3.fromRGB(69,137,102),
     Enum.Material.Grass)
     crown.Shape=Enum.PartType.Ball
@@ -280,16 +286,20 @@ end
 
 local function buildCity()
     for x=130,370,40 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(40,2,34),Vector3.new(x,-1,0),C.road,Enum.Material.Asphalt,95)
+        fragile(arena,"BreakableBoulevardSection",Vector3.new(40,2,34),Vector3.new(x,-1,0),C.road,
+    Enum.Material.Asphalt,95)
     end
     for x=558.75,821.25,37.5 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(37.5,2,34),Vector3.new(x,-1,0),C.road,Enum.Material.Asphalt,95)
+        fragile(arena,"BreakableBoulevardSection",Vector3.new(37.5,2,34),Vector3.new(x,-1,0),C.road,
+    Enum.Material.Asphalt,95)
     end
     for z=135,405,38.6 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,38.6),Vector3.new(420,-1,z),C.road,Enum.Material.Asphalt,95)
+        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,38.6),Vector3.new(420,-1,z),C.road,
+    Enum.Material.Asphalt,95)
     end
     for z=-412.5,-157.5,36.25 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,36.25),Vector3.new(420,-1,z),C.road,Enum.Material.Asphalt,95)
+        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,36.25),Vector3.new(420,-1,z),C.road,
+    Enum.Material.Asphalt,95)
     end
     part(arena,"CentralCrossing",Vector3.new(230,3,230),Vector3.new(420,-2,0),Color3.fromRGB(229,222,211),
     Enum.Material.Concrete)
@@ -334,14 +344,16 @@ local function buildCity()
     for i=0,7 do
         local x=570+(i%4)*85
         local z=(i<4 and -205 or 205)
-        cityBuilding(x,z,50,38,24+(i%3)*5,({C.pink,C.yellow,C.purple,C.green,C.blue,C.cyan,C.yellow,C.pink})[i+1],true)
+        cityBuilding(x,z,50,38,24+(i%3)*5,({C.pink,C.yellow,C.purple,C.green,C.blue,C.cyan,C.yellow,C.pink})[i+1],
+    true)
     end
     for i=0,5 do
         local x=315+(i%3)*72
         local z=210+math.floor(i/3)*78
         cityBuilding(x,z,42,38,22+(i%3)*5,({C.green,C.pink,C.yellow,C.purple,C.blue,C.white})[(i%6)+1],false)
         for step=1,5 do
-            part(arena,"FireEscapeStep",Vector3.new(7,.45,2),Vector3.new(x+25,step*2.3,z-17),C.dark,Enum.Material.Metal)
+            part(arena,"FireEscapeStep",Vector3.new(7,.45,2),Vector3.new(x+25,step*2.3,z-17),C.dark,
+    Enum.Material.Metal)
         end
         fragile(arena,"AlleyCrate",Vector3.new(3,3,3),Vector3.new(x-25,1.5,z+15),Color3.fromRGB(153,119,82),
         Enum.Material.WoodPlanks,25)
@@ -369,12 +381,14 @@ local function buildCity()
     Enum.Material.SmoothPlastic)
     part(arena,"CentralFestivalTreeTrunk",Vector3.new(5,18,5),Vector3.new(420,10,0),Color3.fromRGB(126,91,66),
     Enum.Material.Wood)
-    local crown=part(arena,"CentralFestivalTreeCrown",Vector3.new(24,24,24),Vector3.new(420,23,0),Color3.fromRGB(118,184,
+    local crown=part(arena,"CentralFestivalTreeCrown",Vector3.new(24,24,24),Vector3.new(420,23,0),Color3.fromRGB(118,
+    184,
     126),Enum.Material.Grass)
     crown.Shape=Enum.PartType.Ball
     for i=1,18 do
         local angle=i*math.pi*2/18
-        local ornament=part(arena,"FestivalTreeOrnament",Vector3.new(1.4,1.4,1.4),Vector3.new(420+math.cos(angle)*10,20+(i%4)*2,
+        local ornament=part(arena,"FestivalTreeOrnament",Vector3.new(1.4,1.4,1.4),Vector3.new(420+math.cos(angle)*10,
+    20+(i%4)*2,
         math.sin(angle)*10),({C.yellow,C.pink,C.blue,C.purple})[(i%4)+1],Enum.Material.SmoothPlastic)
         ornament.Shape=Enum.PartType.Ball
     end
@@ -382,13 +396,15 @@ local function buildCity()
         local angle=i*math.pi/4
         local x=420+math.cos(angle)*19
         local z=math.sin(angle)*19
-        local gift=fragile(arena,"DestructibleFestivalGift",Vector3.new(3.5,3.5,3.5),Vector3.new(x,1.75,z),({C.pink,C.yellow,
+        local gift=fragile(arena,"DestructibleFestivalGift",Vector3.new(3.5,3.5,3.5),Vector3.new(x,1.75,z),({C.pink,
+    C.yellow,
         C.blue,C.purple,C.green})[(i%5)+1],Enum.Material.SmoothPlastic,22)
         local ribbon=part(arena,"GiftRibbon",Vector3.new(3.6,.28,.35),gift.Position,C.white)
         ribbon.CanCollide=false
     end
     for i=0,5 do
-        fragile(arena,"ParkBench",Vector3.new(10,.7,2),Vector3.new(350+i*28,1,-330),C.blue,Enum.Material.WoodPlanks,28)
+        fragile(arena,"ParkBench",Vector3.new(10,.7,2),Vector3.new(350+i*28,1,-330),C.blue,Enum.Material.WoodPlanks,
+    28)
         fragile(arena,"ParkPost",Vector3.new(.6,6,.6),Vector3.new(325+i*38,3,-470),C.dark,Enum.Material.Metal,25)
     end
     for i=1,4 do
@@ -403,16 +419,20 @@ local function buildCity()
     for _,side in ipairs({-1,1}) do
         local z=side*24
         for x=130,850,36 do
-            fragile(arena,"LongPaleSidewalk",Vector3.new(36,.65,10),Vector3.new(x,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,65)
+            fragile(arena,"LongPaleSidewalk",Vector3.new(36,.65,10),Vector3.new(x,.325,z),Color3.fromRGB(205,207,207),
+    Enum.Material.Concrete,65)
         end
-        part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
+        part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(238,237,231),
+    Enum.Material.Concrete)
         part(arena,"RoadEdgeLine",Vector3.new(730,.12,.28),Vector3.new(475,.08,side*15.5),C.white)
     end
     for _,side in ipairs({-1,1}) do
         for z=-390,390,36 do
-            fragile(arena,"CrossStreetSidewalk",Vector3.new(10,.65,36),Vector3.new(420+side*24,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,65)
+            fragile(arena,"CrossStreetSidewalk",Vector3.new(10,.65,36),Vector3.new(420+side*24,.325,z),
+    Color3.fromRGB(205,207,207),Enum.Material.Concrete,65)
         end
-        part(arena,"CrossStreetCurb",Vector3.new(.8,.8,690),Vector3.new(420+side*17.5,.4,0),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
+        part(arena,"CrossStreetCurb",Vector3.new(.8,.8,690),Vector3.new(420+side*17.5,.4,0),Color3.fromRGB(238,237,
+    231),Enum.Material.Concrete)
         part(arena,"CrossStreetEdgeLine",Vector3.new(.28,.12,690),Vector3.new(420+side*15.5,.08,0),C.white)
     end
     for _,cx in ipairs({300,540}) do
@@ -426,19 +446,24 @@ local function buildCity()
         local x=610+(i%3)*82
         local z=i<3 and -115 or 115
         local tint=({C.yellow,Color3.fromRGB(151,95,218),C.green,C.blue,C.white,C.pink})[i+1]
-        sign(arena,"DistrictBillboard",({"LUA MARKET","CAFÉ DAS ESTRELAS","JARDIM MENTA","OFICINA AZUL","CASA DO ECLIPSE","PRAÇA DO SOL"})[i+1],
+        sign(arena,"DistrictBillboard",({"LUA MARKET","CAFÉ DAS ESTRELAS","JARDIM MENTA","OFICINA AZUL",
+    "CASA DO ECLIPSE","PRAÇA DO SOL"})[i+1],
             Vector3.new(x,27,z-21),Vector3.new(24,4,.6),tint)
         for bay=1,3 do
             local frontZ=z-21.3
-            local frame=part(arena,"RecessedShopFrame",Vector3.new(11,7,.6),Vector3.new(x+(bay-2)*13,4,frontZ),C.dark,Enum.Material.Metal)
+            local frame=part(arena,"RecessedShopFrame",Vector3.new(11,7,.6),Vector3.new(x+(bay-2)*13,4,frontZ),C.dark,
+    Enum.Material.Metal)
             frame.CanCollide=false
-            local glass=fragile(arena,"PastelShopWindow",Vector3.new(9.4,5.5,.22),frame.Position+Vector3.new(0,0,-.38),tint,Enum.Material.Glass,18)
+            local glass=fragile(arena,"PastelShopWindow",Vector3.new(9.4,5.5,.22),frame.Position+Vector3.new(0,0,
+    -.38),tint,Enum.Material.Glass,18)
             glass.Transparency=.28
-            local display=part(arena,"VisibleShopInterior",Vector3.new(8.8,1,.55),Vector3.new(frame.Position.X,1.4,frontZ+.42),tint,
+            local display=part(arena,"VisibleShopInterior",Vector3.new(8.8,1,.55),Vector3.new(frame.Position.X,1.4,
+    frontZ+.42),tint,
                 Enum.Material.SmoothPlastic)
             display.CanCollide=false
             for product=1,3 do
-                local stock=part(arena,"ColorfulWindowStock",Vector3.new(1.1,1.4,.7),Vector3.new(frame.Position.X-3.2+(product-1)*3.2,2.65,frontZ+.4),({C.yellow,
+                local stock=part(arena,"ColorfulWindowStock",Vector3.new(1.1,1.4,.7),
+    Vector3.new(frame.Position.X-3.2+(product-1)*3.2,2.65,frontZ+.4),({C.yellow,
                     C.pink,C.cyan})[product],Enum.Material.SmoothPlastic)
                 stock.CanCollide=false
             end
@@ -446,8 +471,10 @@ local function buildCity()
     end
 
     -- Red vending machine; its ProximityPrompt is wired to a server-side paid heal.
-    local soda=part(arena,"EclipseSodaMachine",Vector3.new(3.2,5.5,2.2),Vector3.new(575,2.75,-25),Color3.fromRGB(194,45,52),Enum.Material.Metal)
-    local sodaFace=part(arena,"SodaMachineDisplay",Vector3.new(2.2,2.8,.12),soda.Position+Vector3.new(0,.55,-1.17),Color3.fromRGB(80,185,205),
+    local soda=part(arena,"EclipseSodaMachine",Vector3.new(3.2,5.5,2.2),Vector3.new(575,2.75,-25),Color3.fromRGB(194,
+    45,52),Enum.Material.Metal)
+    local sodaFace=part(arena,"SodaMachineDisplay",Vector3.new(2.2,2.8,.12),soda.Position+Vector3.new(0,.55,-1.17),
+    Color3.fromRGB(80,185,205),
         Enum.Material.Glass)
     sodaFace.CanCollide=false
     local sodaGui=Instance.new("SurfaceGui")
@@ -471,7 +498,8 @@ local function buildCity()
     prompt.Parent=soda
 
     -- Central clock, pale snow patches, sturdy bins and breakable benches.
-    local clock=part(arena,"CentralBuildingClock",Vector3.new(13,13,1),Vector3.new(420,31,-118),C.white,Enum.Material.SmoothPlastic)
+    local clock=part(arena,"CentralBuildingClock",Vector3.new(13,13,1),Vector3.new(420,31,-118),C.white,
+    Enum.Material.SmoothPlastic)
     clock.Shape=Enum.PartType.Cylinder
     clock.CFrame=CFrame.new(clock.Position)*CFrame.Angles(0,0,math.rad(90))
     local clockGui=Instance.new("SurfaceGui")
@@ -488,24 +516,30 @@ local function buildCity()
     for i=1,9 do
         local x=355+(i%3)*64
         local z=-55+math.floor(i/3)*55
-        local patch=part(arena,"SoftSnowPatch",Vector3.new(12,.08,8),Vector3.new(x,.08,z),Color3.fromRGB(244,247,249),Enum.Material.Snow)
+        local patch=part(arena,"SoftSnowPatch",Vector3.new(12,.08,8),Vector3.new(x,.08,z),Color3.fromRGB(244,247,249),
+    Enum.Material.Snow)
         patch.CanCollide=false
     end
     for i=1,5 do
         local x=345+i*38
-        local bin=fragile(arena,"BreakablePlazaBin",Vector3.new(2,2.8,2),Vector3.new(x,1.4,52),Color3.fromRGB(72,91,100),Enum.Material.Metal,22)
-        local lid=part(arena,"BinLid",Vector3.new(2.2,.2,2.2),bin.Position+Vector3.new(0,1.5,0),C.dark,Enum.Material.Metal)
+        local bin=fragile(arena,"BreakablePlazaBin",Vector3.new(2,2.8,2),Vector3.new(x,1.4,52),Color3.fromRGB(72,91,
+    100),Enum.Material.Metal,22)
+        local lid=part(arena,"BinLid",Vector3.new(2.2,.2,2.2),bin.Position+Vector3.new(0,1.5,0),C.dark,
+    Enum.Material.Metal)
         lid.CanCollide=false
-        fragile(arena,"BreakablePlazaBench",Vector3.new(9,.65,2),Vector3.new(x,1.2,-65),Color3.fromRGB(130,95,74),Enum.Material.WoodPlanks,28)
+        fragile(arena,"BreakablePlazaBench",Vector3.new(9,.65,2),Vector3.new(x,1.2,-65),Color3.fromRGB(130,95,74),
+    Enum.Material.WoodPlanks,28)
     end
 
     -- Striped black posts and short strings of colorful plaza lights.
     local points={}
     for i=0,5 do
         local x=320+i*40
-        local pole=fragile(arena,"StripedFestivalPost",Vector3.new(.7,10,.7),Vector3.new(x,5,-72),C.dark,Enum.Material.Metal,32)
+        local pole=fragile(arena,"StripedFestivalPost",Vector3.new(.7,10,.7),Vector3.new(x,5,-72),C.dark,
+    Enum.Material.Metal,32)
         for band=1,4 do
-            local stripe=part(arena,"PostStripe",Vector3.new(.76,.55,.76),pole.Position+Vector3.new(0,-3.8+band*1.8,0),C.white)
+            local stripe=part(arena,"PostStripe",Vector3.new(.76,.55,.76),pole.Position+Vector3.new(0,-3.8+band*1.8,
+    0),C.white)
             stripe.CanCollide=false
         end
         points[#points+1]=pole.Position+Vector3.new(0,9.5,0)
@@ -514,13 +548,15 @@ local function buildCity()
         local a=points[i]
         local b=points[i+1]
         local mid=(a+b)/2
-        local cable=part(arena,"FestivalLightCable",Vector3.new(.12,.12,(b-a).Magnitude),mid,C.dark,Enum.Material.Metal)
+        local cable=part(arena,"FestivalLightCable",Vector3.new(.12,.12,(b-a).Magnitude),mid,C.dark,
+    Enum.Material.Metal)
         cable.CFrame=CFrame.lookAt(mid,b)
         cable.CanCollide=false
         for bulb=1,4 do
             local t=bulb/5
             local pos=a:Lerp(b,t)+Vector3.new(0,-1.3*math.sin(t*math.pi),0)
-            local light=part(arena,"FestivalBulb",Vector3.new(.65,.65,.65),pos,({C.pink,C.yellow,C.cyan,C.blue})[((i+bulb-2)%4)+1],Enum.Material.Neon)
+            local light=part(arena,"FestivalBulb",Vector3.new(.65,.65,.65),pos,({C.pink,C.yellow,C.cyan,
+    C.blue})[((i+bulb-2)%4)+1],Enum.Material.Neon)
             light.Shape=Enum.PartType.Ball
             light.CanCollide=false
         end
@@ -533,11 +569,14 @@ local function buildCity()
             local px=x+(alongX and n*step or 0)
             local pz=z+(alongX and 0 or n*step)
             if n%4==0 then
-                fragile(arena,"BrickFencePier",Vector3.new(2.2,5,2.2),Vector3.new(px,2.5,pz),Color3.fromRGB(150,91,75),Enum.Material.Brick,36)
+                fragile(arena,"BrickFencePier",Vector3.new(2.2,5,2.2),Vector3.new(px,2.5,pz),Color3.fromRGB(150,91,
+    75),Enum.Material.Brick,36)
             end
-            fragile(arena,"BreakableWhiteFenceSlat",Vector3.new(.55,3.8,.55),Vector3.new(px,2,pz),C.white,Enum.Material.Wood,16)
+            fragile(arena,"BreakableWhiteFenceSlat",Vector3.new(.55,3.8,.55),Vector3.new(px,2,pz),C.white,
+    Enum.Material.Wood,16)
             if n<count-1 then
-                fragile(arena,"BreakableFenceRail",Vector3.new(alongX and step or .35,.45,alongX and .35 or step),Vector3.new(px+(alongX and step/2 or
+                fragile(arena,"BreakableFenceRail",Vector3.new(alongX and step or .35,.45,alongX and .35 or step),
+    Vector3.new(px+(alongX and step/2 or
                     0),2.5,pz+(alongX and 0 or step/2)),C.white,Enum.Material.Wood,20)
             end
         end
@@ -547,9 +586,11 @@ local function buildCity()
     for i=0,5 do
         local x=560+i*42
         local z=255+(i%2)*45
-        local trunk=part(arena,"DryTreeTrunk",Vector3.new(1.2,9,1.2),Vector3.new(x,4.5,z),Color3.fromRGB(104,72,48),Enum.Material.Wood)
+        local trunk=part(arena,"DryTreeTrunk",Vector3.new(1.2,9,1.2),Vector3.new(x,4.5,z),Color3.fromRGB(104,72,48),
+    Enum.Material.Wood)
         for branch=1,4 do
-            local limb=part(arena,"DryTreeBranch",Vector3.new(.55,5,.55),trunk.Position+Vector3.new((branch-2.5)*1.2,2.5,(branch%2==0 and 1 or
+            local limb=part(arena,"DryTreeBranch",Vector3.new(.55,5,.55),trunk.Position+Vector3.new((branch-2.5)*1.2,
+    2.5,(branch%2==0 and 1 or
                 -1)*.7),Color3.fromRGB(112,79,52),Enum.Material.Wood)
             limb.CFrame=CFrame.new(limb.Position)*CFrame.Angles(0,0,math.rad((branch-2.5)*22))
         end
@@ -558,32 +599,39 @@ local function buildCity()
     part(arena,"UnderpassFloor",Vector3.new(18,1,66),tc,Color3.fromRGB(85,91,98),Enum.Material.Metal)
     part(arena,"UnderpassCeiling",Vector3.new(18,1,66),tc+Vector3.new(0,6.5,0),C.dark,Enum.Material.Metal)
     for side=-1,1,2 do
-        local wall=part(arena,"CheckerMetalTunnelWall",Vector3.new(1,7.5,66),tc+Vector3.new(side*8.5,3.75,0),Color3.fromRGB(118,128,137),
+        local wall=part(arena,"CheckerMetalTunnelWall",Vector3.new(1,7.5,66),tc+Vector3.new(side*8.5,3.75,0),
+    Color3.fromRGB(118,128,137),
             Enum.Material.DiamondPlate)
         wall.Reflectance=.08
-        local ramp=part(arena,"UnderpassAccessRamp",Vector3.new(18,1,18),Vector3.new(555,-3.5,side*41),Color3.fromRGB(155,160,165),
+        local ramp=part(arena,"UnderpassAccessRamp",Vector3.new(18,1,18),Vector3.new(555,-3.5,side*41),
+    Color3.fromRGB(155,160,165),
             Enum.Material.Concrete)
         ramp.CFrame=CFrame.new(ramp.Position)*CFrame.Angles(math.rad(side*18),0,0)
         for step=1,5 do
-            part(arena,"UnderpassStair",Vector3.new(18,.7,2.4),Vector3.new(555,-step*1.2,side*(28+step*2)),C.white,Enum.Material.Concrete)
+            part(arena,"UnderpassStair",Vector3.new(18,.7,2.4),Vector3.new(555,-step*1.2,side*(28+step*2)),C.white,
+    Enum.Material.Concrete)
         end
     end
 
     -- Low-rise storefront glazing and signal posts add destructible street-level detail.
     for _,x in ipairs({585,670,755,840}) do
         for _,z in ipairs({-42,42}) do
-            local pane=fragile(arena,"CityStoreGlass",Vector3.new(12,7,.3),Vector3.new(x,3.5,z),C.glass,Enum.Material.Glass,20)
+            local pane=fragile(arena,"CityStoreGlass",Vector3.new(12,7,.3),Vector3.new(x,3.5,z),C.glass,
+    Enum.Material.Glass,20)
             pane.Transparency=.38
         end
     end
     for _,p in ipairs({Vector3.new(300,0,-90),Vector3.new(540,0,-90),Vector3.new(300,0,90),Vector3.new(540,0,90)}) do
         fragile(arena,"TrafficSignalPole",Vector3.new(.65,8,.65),p+Vector3.new(0,4,0),C.dark,Enum.Material.Metal,35)
-        local lamp=fragile(arena,"TrafficSignalHead",Vector3.new(1.6,3,.8),p+Vector3.new(0,8,0),Color3.fromRGB(70,85,95),
+        local lamp=fragile(arena,"TrafficSignalHead",Vector3.new(1.6,3,.8),p+Vector3.new(0,8,0),Color3.fromRGB(70,85,
+    95),
         Enum.Material.Metal,24)
-        local red=part(arena,"SignalRed",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,.75,-.5),Color3.fromRGB(225,70,75),
+        local red=part(arena,"SignalRed",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,.75,-.5),
+    Color3.fromRGB(225,70,75),
         Enum.Material.Neon)
         red.CanCollide=false
-        local green=part(arena,"SignalGreen",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,-.75,-.5),Color3.fromRGB(75,
+        local green=part(arena,"SignalGreen",Vector3.new(.55,.55,.2),lamp.Position+Vector3.new(0,-.75,-.5),
+    Color3.fromRGB(75,
         205,135),Enum.Material.Neon)
         green.CanCollide=false
     end
@@ -591,8 +639,10 @@ local function buildCity()
     Vector3.new(0,1,0)}) do
         crack(p,Color3.fromRGB(93,125,232))
     end
-    sign(arena,"SpawnWelcome","PRAÇA SEGURA • BEM-VINDO À ECLIPSE CITY",Vector3.new(0,14,-28),Vector3.new(48,6,1),C.white)
-    sign(arena,"TutorialBoard","TUTORIAL • M1 / DASH / BLOCK / SKILLS",Vector3.new(-34,8,-24),Vector3.new(14,8,1),C.cyan)
+    sign(arena,"SpawnWelcome","PRAÇA SEGURA • BEM-VINDO À ECLIPSE CITY",Vector3.new(0,14,-28),Vector3.new(48,6,1),
+    C.white)
+    sign(arena,"TutorialBoard","TUTORIAL • M1 / DASH / BLOCK / SKILLS",Vector3.new(-34,8,-24),Vector3.new(14,8,1),
+    C.cyan)
     sign(arena,"MissionBoard","MISSÕES • 10 KOs • RECOMPENSAS",Vector3.new(34,8,-24),Vector3.new(14,8,1),C.yellow)
     sign(arena,"RankingBoard","RANKING GLOBAL • TOP 10",Vector3.new(0,8,32),Vector3.new(18,8,1),C.blue)
     cityNpc(Vector3.new(-24,0,18),C.cyan,"Guia Eclipse")
@@ -643,7 +693,8 @@ function A.Build()
         part(arena,"Rail",Vector3.new(1.4,.18,210),Vector3.new(x,.05,-5),C.dark,Enum.Material.Metal)
     end
     for z=-108,92,5 do
-        part(arena,"Sleeper",Vector3.new(22,.22,1.2),Vector3.new(0,.02,z),Color3.fromRGB(110,119,122),Enum.Material.WoodPlanks)
+        part(arena,"Sleeper",Vector3.new(22,.22,1.2),Vector3.new(0,.02,z),Color3.fromRGB(110,119,122),
+    Enum.Material.WoodPlanks)
     end
     part(arena,"PlatformEdge",Vector3.new(230,.22,1.4),Vector3.new(0,.18,-103),C.yellow)
     part(arena,"MetroTrainBody",Vector3.new(68,12,18),Vector3.new(0,7,-82),C.white,Enum.Material.Metal)
@@ -658,11 +709,15 @@ function A.Build()
     for x = -96, -48, 24 do
         for z = -36, 84, 40 do
             if x == -72 and z == 44 then
-                fragile(arena, "LightStationPillar", Vector3.new(3, 15, 3), Vector3.new(x, 7.5, z), C.white, Enum.Material.Concrete, 55)
+                fragile(arena, "LightStationPillar", Vector3.new(3, 15, 3), Vector3.new(x, 7.5, z), C.white,
+    Enum.Material.Concrete, 55)
             else
-                part(arena, "StationPillar", Vector3.new(5, 23, 5), Vector3.new(x, 11.5, z), C.white, Enum.Material.Concrete)
-                part(arena, "PillarStripe", Vector3.new(5.1, 1.1, 5.1), Vector3.new(x, 18, z), (x + z) % 3 == 0 and C.cyan or C.blue)
-                part(arena, "PillarBase", Vector3.new(6, 0.8, 6), Vector3.new(x, 0.4, z), Color3.fromRGB(185, 194, 198),
+                part(arena, "StationPillar", Vector3.new(5, 23, 5), Vector3.new(x, 11.5, z), C.white,
+    Enum.Material.Concrete)
+                part(arena, "PillarStripe", Vector3.new(5.1, 1.1, 5.1), Vector3.new(x, 18, z),
+    (x + z) % 3 == 0 and C.cyan or C.blue)
+                part(arena, "PillarBase", Vector3.new(6, 0.8, 6), Vector3.new(x, 0.4, z), Color3.fromRGB(185, 194,
+    198),
                 Enum.Material.Concrete)
             end
         end
@@ -670,11 +725,14 @@ function A.Build()
     for x = 48, 96, 24 do
         for z = -36, 84, 40 do
             if x == 72 and z == 44 then
-                fragile(arena, "LightStationPillar", Vector3.new(3, 15, 3), Vector3.new(x, 7.5, z), C.white, Enum.Material.Concrete, 55)
+                fragile(arena, "LightStationPillar", Vector3.new(3, 15, 3), Vector3.new(x, 7.5, z), C.white,
+    Enum.Material.Concrete, 55)
             else
-                part(arena, "StationPillar", Vector3.new(5, 23, 5), Vector3.new(x, 11.5, z), C.white, Enum.Material.Concrete)
+                part(arena, "StationPillar", Vector3.new(5, 23, 5), Vector3.new(x, 11.5, z), C.white,
+    Enum.Material.Concrete)
                 part(arena, "PillarStripe", Vector3.new(5.1, 1.1, 5.1), Vector3.new(x, 18, z), C.blue)
-                part(arena, "PillarBase", Vector3.new(6, 0.8, 6), Vector3.new(x, 0.4, z), Color3.fromRGB(185, 194, 198),
+                part(arena, "PillarBase", Vector3.new(6, 0.8, 6), Vector3.new(x, 0.4, z), Color3.fromRGB(185, 194,
+    198),
                 Enum.Material.Concrete)
             end
         end
@@ -689,18 +747,21 @@ function A.Build()
             fragile(arena,"BenchSeat",Vector3.new(12,.7,2.2),Vector3.new(x,2.2,z),C.blue,Enum.Material.WoodPlanks,28)
             fragile(arena,"BenchBack",Vector3.new(12,2.4,.6),Vector3.new(x,3.6,z+.8),C.blue,Enum.Material.Metal,28)
             for side=-1,1,2 do
-                fragile(arena,"BenchLeg",Vector3.new(.65,2,1.5),Vector3.new(x+side*4.5,1.1,z),C.dark,Enum.Material.Metal,22)
+                fragile(arena,"BenchLeg",Vector3.new(.65,2,1.5),Vector3.new(x+side*4.5,1.1,z),C.dark,
+    Enum.Material.Metal,22)
             end
         end
     end
     for i=1,8 do
         local x=(i%2==0 and 1 or -1)*(42+(i%3)*8)
         local z=-12+math.floor(i/2)*22
-        fragile(arena,"SupplyCrate",Vector3.new(4,4,4),Vector3.new(x,2,z),Color3.fromRGB(177,145,105),Enum.Material.WoodPlanks,
+        fragile(arena,"SupplyCrate",Vector3.new(4,4,4),Vector3.new(x,2,z),Color3.fromRGB(177,145,105),
+    Enum.Material.WoodPlanks,
         30)
     end
     for _,x in ipairs({-112,112}) do
-        local w=fragile(arena,"GlassPartition",Vector3.new(.4,10,26),Vector3.new(x,5,40),C.glass,Enum.Material.Glass,22)
+        local w=fragile(arena,"GlassPartition",Vector3.new(.4,10,26),Vector3.new(x,5,40),C.glass,Enum.Material.Glass,
+    22)
         w.Transparency=.42
     end
     local zone=part(arena,"KingZoneOutline",Vector3.new(.18,48,48),Vector3.new(420,.11,0),C.blue)
@@ -711,19 +772,22 @@ function A.Build()
     zone.CanQuery=false
     for _,ang in ipairs({0,90,180,270}) do
         local r=math.rad(ang)
-        local m=part(arena,"ZoneMarker",Vector3.new(1.5,.08,7),Vector3.new(420+math.cos(r)*25,.17,math.sin(r)*25),C.blue)
+        local m=part(arena,"ZoneMarker",Vector3.new(1.5,.08,7),Vector3.new(420+math.cos(r)*25,.17,math.sin(r)*25),
+    C.blue)
         m.CFrame=CFrame.new(m.Position)*CFrame.Angles(0,r,0)
     end
     sign(arena,"Wayfinding","ECLIPSE ARENA  •  PLATAFORMA CENTRAL",Vector3.new(0,19,-122),Vector3.new(46,5,1),C.white)
     part(arena,"TrainingWalkway",Vector3.new(24,3,34),Vector3.new(0,-1.5,143),C.white,Enum.Material.Concrete)
     part(arena,"TrainingFloor",Vector3.new(90,4,72),Vector3.new(0,-2,188),C.floor,Enum.Material.Concrete)
-    sign(arena,"TrainingSign","ÁREA DE TREINO  •  ALVOS REGENERATIVOS",Vector3.new(0,13,151),Vector3.new(44,7,1),C.white)
+    sign(arena,"TrainingSign","ÁREA DE TREINO  •  ALVOS REGENERATIVOS",Vector3.new(0,13,151),Vector3.new(44,7,1),
+    C.white)
     for i=1,4 do
         dummy(Vector3.new(-27+(i-1)*18,0,188),i)
     end
     for side=-1,1,2 do
         for step=1,7 do
-            part(arena,"StationStair",Vector3.new(18,1,3),Vector3.new(side*105,step*.65,70+step*2.5),C.white,Enum.Material.Concrete)
+            part(arena,"StationStair",Vector3.new(18,1,3),Vector3.new(side*105,step*.65,70+step*2.5),C.white,
+    Enum.Material.Concrete)
         end
     end
     buildCity()
@@ -813,8 +877,7 @@ function A.CreateDomain(domainName,accent,sequence)
     string.find(lower,"ringue") then
         theme="Ringue"
     elseif
-    string.find(lower,"olho do
-        eclipse") then
+    string.find(lower,"olho do         eclipse") then
             theme="Vazio"
         elseif
         string.find(lower,"sombras") then
@@ -823,7 +886,8 @@ function A.CreateDomain(domainName,accent,sequence)
         string.find(lower,"relâmpago") or string.find(lower,"céu partido") then
             theme="Tempestade"
         end
-        local floorColor=({Sombras=Color3.fromRGB(91,91,101),Invocação=Color3.fromRGB(68,83,75),Solar=Color3.fromRGB(214,177,
+        local floorColor=({Sombras=Color3.fromRGB(91,91,101),Invocação=Color3.fromRGB(68,83,75),
+    Solar=Color3.fromRGB(214,177,
         94),Gravidade=Color3.fromRGB(57,53,78),Gelo=Color3.fromRGB(178,220,235),Vulcão=Color3.fromRGB(64,48,45),
         Maré=Color3.fromRGB(54,112,139),Flora=Color3.fromRGB(77,112,80),Vórtice=Color3.fromRGB(94,119,157),
         Forja=Color3.fromRGB(126,83,68),Voz=Color3.fromRGB(91,76,122),Pedra=Color3.fromRGB(103,102,99),
@@ -833,9 +897,12 @@ function A.CreateDomain(domainName,accent,sequence)
         Ringue=Color3.fromRGB(80,78,74),Vazio=Color3.fromRGB(35,38,57),Tempestade=Color3.fromRGB(66,78,102),
         Eclipse=Color3.fromRGB(68,73,91)})[theme]
         part(model,"DomainFloor",Vector3.new(150,5,150),center+Vector3.new(0,-3,0),floorColor,Enum.Material.Slate)
-        part(model,"DomainInnerFloor",Vector3.new(112,.3,112),center+Vector3.new(0,-.3,0),accent,Enum.Material.SmoothPlastic)
-        for _,edge in ipairs({Vector3.new(0,10,-76),Vector3.new(0,10,76),Vector3.new(-76,10,0),Vector3.new(76,10,0)}) do
-            local wall=part(model,"DomainBoundary",Vector3.new(edge.X==0 and 152 or 2,20,edge.Z==0 and 152 or 2),center+edge,
+        part(model,"DomainInnerFloor",Vector3.new(112,.3,112),center+Vector3.new(0,-.3,0),accent,
+    Enum.Material.SmoothPlastic)
+        for _,edge in ipairs({Vector3.new(0,10,-76),Vector3.new(0,10,76),Vector3.new(-76,10,0),Vector3.new(76,10,
+    0)}) do
+            local wall=part(model,"DomainBoundary",Vector3.new(edge.X==0 and 152 or 2,20,edge.Z==0 and 152 or 2),
+    center+edge,
             Color3.fromRGB(42,43,55),Enum.Material.Slate)
             wall.Transparency=.22
             wall.CanCollide=true
@@ -844,50 +911,59 @@ function A.CreateDomain(domainName,accent,sequence)
             local angle=(i-1)*math.pi/4
             local x=math.cos(angle)*62
             local z=math.sin(angle)*62
-            local pillar=part(model,"DomainPillar",Vector3.new(4,math.random(12,19),4),center+Vector3.new(x,7,z),accent,
+            local pillar=part(model,"DomainPillar",Vector3.new(4,math.random(12,19),4),center+Vector3.new(x,7,z),
+    accent,
             Enum.Material.Slate)
             pillar.CFrame*=CFrame.Angles(0,angle,math.rad((i%2==0 and 1 or -1)*5))
         end
         if theme=="Sombras" then
             for i=1,5 do
                 local x=center.X-40+i*16
-                local cross=part(model,"BrokenShadowCross",Vector3.new(2,18,2),Vector3.new(x,9,center.Z-42),Color3.fromRGB(174,174,188),
+                local cross=part(model,"BrokenShadowCross",Vector3.new(2,18,2),Vector3.new(x,9,center.Z-42),
+    Color3.fromRGB(174,174,188),
                 Enum.Material.Slate)
                 cross.CFrame*=CFrame.Angles(0,0,math.rad(12*(i%2==0 and 1 or -1)))
             end
             for i=1,12 do
                 local angle=i*math.pi/6
-                local sword=part(model,"EclipseBuriedBlade",Vector3.new(.65,9,.9),center+Vector3.new(math.cos(angle)*32,3,
+                local sword=part(model,"EclipseBuriedBlade",Vector3.new(.65,9,.9),
+    center+Vector3.new(math.cos(angle)*32,3,
                 math.sin(angle)*32),Color3.fromRGB(176,183,196),Enum.Material.Metal)
                 sword.CFrame*=CFrame.Angles(0,angle,math.rad(22))
             end
-            local shade=part(model,"GiantShadowInvocation",Vector3.new(25,32,20),center+Vector3.new(0,17,-32),Color3.fromRGB(28,29,
+            local shade=part(model,"GiantShadowInvocation",Vector3.new(25,32,20),center+Vector3.new(0,17,-32),
+    Color3.fromRGB(28,29,
             40),Enum.Material.Slate)
             shade.Shape=Enum.PartType.Ball
             shade.Transparency=.12
             for _,x in ipairs({-6,6}) do
-                local eye=part(model,"ShadowEye",Vector3.new(2,2,.5),shade.Position+Vector3.new(x,5,-9),accent,Enum.Material.Neon)
+                local eye=part(model,"ShadowEye",Vector3.new(2,2,.5),shade.Position+Vector3.new(x,5,-9),accent,
+    Enum.Material.Neon)
                 eye.CanCollide=false
             end
         elseif
         theme=="Solar" then
             for i=1,5 do
-                local band=part(model,"SolarAuroraRibbon",Vector3.new(120,.45,3),center+Vector3.new(0,20+i*3,-28+i*14),
+                local band=part(model,"SolarAuroraRibbon",Vector3.new(120,.45,3),center+Vector3.new(0,20+i*3,
+    -28+i*14),
                 Color3.fromRGB(255,221,139),Enum.Material.Glass)
                 band.Transparency=.28
                 band.CFrame*=CFrame.Angles(0,0,math.rad((i-3)*7))
             end
-            local sun=part(model,"EclipseSun",Vector3.new(24,24,24),center+Vector3.new(0,24,-52),Color3.fromRGB(255,211,116),
+            local sun=part(model,"EclipseSun",Vector3.new(24,24,24),center+Vector3.new(0,24,-52),Color3.fromRGB(255,
+    211,116),
             Enum.Material.Glass)
             sun.Shape=Enum.PartType.Ball
             sun.CanCollide=false
         elseif
         theme=="Gravidade" then
-            local core=part(model,"CollapsedEclipseCore",Vector3.new(18,18,18),center+Vector3.new(0,13,0),Color3.fromRGB(25,20,42),
+            local core=part(model,"CollapsedEclipseCore",Vector3.new(18,18,18),center+Vector3.new(0,13,0),
+    Color3.fromRGB(25,20,42),
             Enum.Material.Slate)
             core.Shape=Enum.PartType.Ball
             for i=1,3 do
-                local ring=part(model,"GravityOrbit",Vector3.new(.7,34+i*8,34+i*8),core.Position,accent,Enum.Material.Glass)
+                local ring=part(model,"GravityOrbit",Vector3.new(.7,34+i*8,34+i*8),core.Position,accent,
+    Enum.Material.Glass)
                 ring.Shape=Enum.PartType.Cylinder
                 ring.CFrame*=CFrame.Angles(math.rad(90+i*22),0,math.rad(i*28))
                 ring.Transparency=.28
@@ -897,30 +973,35 @@ function A.CreateDomain(domainName,accent,sequence)
         theme=="Gelo" then
             for i=1,18 do
                 local angle=i*math.pi*2/18
-                local spike=part(model,"GlacierSpire",Vector3.new(3,math.random(10,22),3),center+Vector3.new(math.cos(angle)*48,7,
+                local spike=part(model,"GlacierSpire",Vector3.new(3,math.random(10,22),3),
+    center+Vector3.new(math.cos(angle)*48,7,
                 math.sin(angle)*48),Color3.fromRGB(189,232,246),Enum.Material.Ice)
                 spike.Shape=Enum.PartType.Wedge
                 spike.CFrame*=CFrame.Angles(0,angle,0)
             end
-            local crystal=part(model,"GlacierHeart",Vector3.new(13,22,13),center+Vector3.new(0,10,0),accent,Enum.Material.Ice)
+            local crystal=part(model,"GlacierHeart",Vector3.new(13,22,13),center+Vector3.new(0,10,0),accent,
+    Enum.Material.Ice)
             crystal.Shape=Enum.PartType.Ball
             crystal.Transparency=.22
         elseif
         theme=="Vulcão" then
             for i=1,9 do
                 local angle=i*math.pi*2/9
-                local pool=part(model,"LavaRiver",Vector3.new(2,.28,24),center+Vector3.new(math.cos(angle)*20,-.2,math.sin(angle)*20),
+                local pool=part(model,"LavaRiver",Vector3.new(2,.28,24),center+Vector3.new(math.cos(angle)*20,-.2,
+    math.sin(angle)*20),
                 Color3.fromRGB(235,106,55),Enum.Material.Slate)
                 pool.CFrame*=CFrame.Angles(0,angle,0)
                 pool.CanCollide=false
             end
-            local vent=part(model,"VolcanicVent",Vector3.new(20,12,20),center+Vector3.new(0,4,0),Color3.fromRGB(107,54,44),
+            local vent=part(model,"VolcanicVent",Vector3.new(20,12,20),center+Vector3.new(0,4,0),Color3.fromRGB(107,
+    54,44),
             Enum.Material.Slate)
             vent.Shape=Enum.PartType.Ball
         elseif
         theme=="Maré" then
             for i=1,4 do
-                local ring=part(model,"TidalRing",Vector3.new(.5,42+i*10,42+i*10),center+Vector3.new(0,2+i*2,0),Color3.fromRGB(111,204,
+                local ring=part(model,"TidalRing",Vector3.new(.5,42+i*10,42+i*10),center+Vector3.new(0,2+i*2,0),
+    Color3.fromRGB(111,204,
                 225),Enum.Material.Glass)
                 ring.Shape=Enum.PartType.Cylinder
                 ring.CFrame*=CFrame.Angles(math.rad(90),0,math.rad(i*18))
@@ -931,17 +1012,20 @@ function A.CreateDomain(domainName,accent,sequence)
         theme=="Invocação" then
             for i=1,9 do
                 local angle=i*math.pi*2/9
-                local beast=part(model,"ShadowSummonMonolith",Vector3.new(5,13,5),center+Vector3.new(math.cos(angle)*35,6,
+                local beast=part(model,"ShadowSummonMonolith",Vector3.new(5,13,5),
+    center+Vector3.new(math.cos(angle)*35,6,
                 math.sin(angle)*35),Color3.fromRGB(38,40,49),Enum.Material.Slate)
                 beast.CFrame*=CFrame.Angles(0,angle,math.rad(8))
             end
-            local summon=part(model,"GiantEclipseSummon",Vector3.new(23,28,18),center+Vector3.new(0,15,-30),Color3.fromRGB(25,28,
+            local summon=part(model,"GiantEclipseSummon",Vector3.new(23,28,18),center+Vector3.new(0,15,-30),
+    Color3.fromRGB(25,28,
             38),Enum.Material.Slate)
             summon.Shape=Enum.PartType.Ball
         elseif
         theme=="Vórtice" or theme=="Tempestade" then
             for i=1,5 do
-                local ring=part(model,"CycloneOrbit",Vector3.new(.7,22+i*7,22+i*7),center+Vector3.new(0,4+i*3,0),accent,
+                local ring=part(model,"CycloneOrbit",Vector3.new(.7,22+i*7,22+i*7),center+Vector3.new(0,4+i*3,0),
+    accent,
                 Enum.Material.Glass)
                 ring.Shape=Enum.PartType.Cylinder
                 ring.CFrame*=CFrame.Angles(math.rad(90),0,math.rad(i*32))
@@ -951,18 +1035,21 @@ function A.CreateDomain(domainName,accent,sequence)
         elseif
         theme=="Forja" or theme=="Ringue" then
             for i=1,4 do
-                local post=part(model,"EclipseForgePillar",Vector3.new(5,18,5),center+Vector3.new((i%2==0 and 1 or -1)*43,8,
+                local post=part(model,"EclipseForgePillar",Vector3.new(5,18,5),
+    center+Vector3.new((i%2==0 and 1 or -1)*43,8,
                 (i<=2 and -1 or 1)*43),Color3.fromRGB(130,83,66),Enum.Material.Slate)
             end
             for i=1,6 do
                 local an=i*math.pi/3
-                local anvil=part(model,"ArenaForgeAnvil",Vector3.new(7,3,5),center+Vector3.new(math.cos(an)*25,1.5,math.sin(an)*25),
+                local anvil=part(model,"ArenaForgeAnvil",Vector3.new(7,3,5),center+Vector3.new(math.cos(an)*25,1.5,
+    math.sin(an)*25),
                 accent,Enum.Material.Metal)
             end
         elseif
         theme=="Voz" then
             for i=1,6 do
-                local ring=part(model,"ResonanceRing",Vector3.new(.4,28+i*8,28+i*8),center+Vector3.new(0,2+i*2,0),accent,
+                local ring=part(model,"ResonanceRing",Vector3.new(.4,28+i*8,28+i*8),center+Vector3.new(0,2+i*2,0),
+    accent,
                 Enum.Material.Glass)
                 ring.Shape=Enum.PartType.Cylinder
                 ring.CFrame*=CFrame.Angles(math.rad(90),0,math.rad(i*12))
@@ -974,21 +1061,24 @@ function A.CreateDomain(domainName,accent,sequence)
             for i=1,12 do
                 local angle=i*math.pi*2/12
                 local boulder=part(model,"StoneColossusFragment",Vector3.new(6,math.random(6,12),6),
-                center+Vector3.new(math.cos(angle)*43,4,math.sin(angle)*43),Color3.fromRGB(129,126,117),Enum.Material.Slate)
+                center+Vector3.new(math.cos(angle)*43,4,math.sin(angle)*43),Color3.fromRGB(129,126,117),
+    Enum.Material.Slate)
                 boulder.Shape=Enum.PartType.Ball
             end
         elseif
         theme=="Arsenal" then
             for i=1,16 do
                 local angle=i*math.pi/8
-                local blade=part(model,"EclipseWeaponPillar",Vector3.new(.8,13,1.4),center+Vector3.new(math.cos(angle)*43,7,
+                local blade=part(model,"EclipseWeaponPillar",Vector3.new(.8,13,1.4),
+    center+Vector3.new(math.cos(angle)*43,7,
                 math.sin(angle)*43),accent,Enum.Material.Metal)
                 blade.CFrame*=CFrame.Angles(0,angle,math.rad(18))
             end
         elseif
         theme=="Sangue" then
             for i=1,5 do
-                local pool=part(model,"CrimsonTidePool",Vector3.new(.3,24+i*12,24+i*12),center+Vector3.new(0,.2+i,0),Color3.fromRGB(151,
+                local pool=part(model,"CrimsonTidePool",Vector3.new(.3,24+i*12,24+i*12),center+Vector3.new(0,.2+i,0),
+    Color3.fromRGB(151,
                 58,75),Enum.Material.Glass)
                 pool.Shape=Enum.PartType.Cylinder
                 pool.CFrame*=CFrame.Angles(math.rad(90),0,math.rad(i*19))
@@ -999,14 +1089,16 @@ function A.CreateDomain(domainName,accent,sequence)
         theme=="Festival" or theme=="Jackpot" then
             for i=1,12 do
                 local angle=i*math.pi/6
-                local orb=part(model,"EclipseFortuneLantern",Vector3.new(4,4,4),center+Vector3.new(math.cos(angle)*39,7+(i%3)*4,
+                local orb=part(model,"EclipseFortuneLantern",Vector3.new(4,4,4),center+Vector3.new(math.cos(angle)*39,
+    7+(i%3)*4,
                 math.sin(angle)*39),i%2==0 and Color3.fromRGB(255,215,116) or accent,Enum.Material.Glass)
                 orb.Shape=Enum.PartType.Ball
             end
         elseif
         theme=="Tribunal" then
             for i=1,5 do
-                local column=part(model,"EclipseJudgementColumn",Vector3.new(5,20,5),center+Vector3.new(-40+i*20,9,-36),
+                local column=part(model,"EclipseJudgementColumn",Vector3.new(5,20,5),center+Vector3.new(-40+i*20,9,
+    -36),
                 Color3.fromRGB(146,151,166),Enum.Material.Slate)
             end
             local dais=part(model,"EclipseJudgementDais",Vector3.new(28,3,14),center+Vector3.new(0,1.5,-42),accent,
@@ -1014,7 +1106,8 @@ function A.CreateDomain(domainName,accent,sequence)
         elseif
         theme=="Quadros" then
             for i=1,7 do
-                local frame=part(model,"FrozenFramePanel",Vector3.new(18,.5,13),center+Vector3.new(0,5+i*2,-48+i*13),accent,
+                local frame=part(model,"FrozenFramePanel",Vector3.new(18,.5,13),center+Vector3.new(0,5+i*2,-48+i*13),
+    accent,
                 Enum.Material.Glass)
                 frame.Transparency=.28
                 frame.CFrame*=CFrame.Angles(0,math.rad((i%2==0 and 1 or -1)*8),0)
@@ -1022,7 +1115,8 @@ function A.CreateDomain(domainName,accent,sequence)
         elseif
         theme=="Precisão" or theme=="Águia" then
             for i=1,5 do
-                local target=part(model,"EclipseAimTarget",Vector3.new(5,5,1),center+Vector3.new(-42+i*21,7,-48),accent,
+                local target=part(model,"EclipseAimTarget",Vector3.new(5,5,1),center+Vector3.new(-42+i*21,7,-48),
+    accent,
                 Enum.Material.SmoothPlastic)
                 target.Shape=Enum.PartType.Cylinder
                 target.CFrame*=CFrame.Angles(0,math.rad(90),0)
@@ -1030,25 +1124,29 @@ function A.CreateDomain(domainName,accent,sequence)
         elseif
         theme=="Máquina" then
             for i=1,5 do
-                local gear=part(model,"MarionetteGear",Vector3.new(7,7,1),center+Vector3.new(-42+i*21,8,-35),accent,Enum.Material.Metal)
+                local gear=part(model,"MarionetteGear",Vector3.new(7,7,1),center+Vector3.new(-42+i*21,8,-35),accent,
+    Enum.Material.Metal)
                 gear.Shape=Enum.PartType.Cylinder
                 gear.CFrame*=CFrame.Angles(math.rad(90),0,0)
             end
         elseif
         theme=="Vazio" then
-            local void=part(model,"EclipseVoidCore",Vector3.new(32,32,32),center+Vector3.new(0,20,-38),Color3.fromRGB(25,27,43),
+            local void=part(model,"EclipseVoidCore",Vector3.new(32,32,32),center+Vector3.new(0,20,-38),
+    Color3.fromRGB(25,27,43),
             Enum.Material.Slate)
             void.Shape=Enum.PartType.Ball
         elseif
         theme=="Flora" then
             for i=1,14 do
                 local angle=i*math.pi*2/14
-                local vine=part(model,"EclipseRootVine",Vector3.new(1.5,14,1.5),center+Vector3.new(math.cos(angle)*38,6,
+                local vine=part(model,"EclipseRootVine",Vector3.new(1.5,14,1.5),center+Vector3.new(math.cos(angle)*38,
+    6,
                 math.sin(angle)*38),Color3.fromRGB(91,158,99),Enum.Material.Wood)
                 vine.CFrame*=CFrame.Angles(0,angle,math.rad(18))
             end
             for i=1,7 do
-                local flower=part(model,"EclipseBloom",Vector3.new(5,5,5),center+Vector3.new(math.cos(i)*22,2,math.sin(i)*22),accent,
+                local flower=part(model,"EclipseBloom",Vector3.new(5,5,5),center+Vector3.new(math.cos(i)*22,2,
+    math.sin(i)*22),accent,
                 Enum.Material.SmoothPlastic)
                 flower.Shape=Enum.PartType.Ball
             end
@@ -1076,7 +1174,8 @@ function A.CreateDomain(domainName,accent,sequence)
             if brokenCount>=6 then
                 break
             end
-            if p:IsA("BasePart") and p:IsDescendantOf(arena) and not p:GetAttribute("Broken") and (p.Position-pos).Magnitude<=10 and
+            if p:IsA("BasePart") and p:IsDescendantOf(arena) and not p:GetAttribute("Broken") and
+    (p.Position-pos).Magnitude<=10 and
             power>=15 then
                 local hp=(p:GetAttribute("BreakHP") or 30)-math.clamp(power,15,60)
                 p:SetAttribute("BreakHP",hp)
@@ -1110,7 +1209,8 @@ function A.CreateDomain(domainName,accent,sequence)
                     smoke.SpreadAngle=Vector2.new(180,180)
                     smoke.Color=ColorSequence.new(Color3.fromRGB(115,120,128))
                     smoke.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(1,0)})
-                    smoke.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),NumberSequenceKeypoint.new(1,1)})
+                    smoke.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),
+    NumberSequenceKeypoint.new(1,1)})
                     smoke.Parent=smokeAttachment
                     Debris:AddItem(smoke,1.4)
                     local sound=Instance.new("Sound")
