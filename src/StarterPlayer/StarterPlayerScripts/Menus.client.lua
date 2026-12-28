@@ -39,7 +39,7 @@ local function row(y,caption,fn) return button(body,caption,UDim2.fromOffset(3,y
 local function pageTabs(items,selected,fn)
  for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end
  local w=1/#items
- for i,name in ipairs(items) do button(tabs,name,UDim2.new((i-1)*w,2,0,0),UDim2.new(w,-4,1,0),function() fn(name) end) end
+ for i,name in ipairs(items) do local tabName=name;button(tabs,tabName,UDim2.new((i-1)*w,2,0,0),UDim2.new(w,-4,1,0),function() fn(tabName) end) end
 end
 local function show(name) activePage=name;panel.Visible=true;title.Text=name:upper();clear();for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end end
 local function syncSettings()
@@ -94,23 +94,23 @@ local function renderCollection(tab)
  local rows={}
  if tab=="Emotes" then
   for _,v in ipairs({{"Dança do Eclipse","Dance",180},{"Provocação Lunar","Taunt",220},{"Pose de Poder","Power",260},{"Reverência","Bow",120}}) do
-   local owned=table.find(inventory.emotes,v[2])~=nil
-   table.insert(rows,{v[1].." • "..(owned and "Possuído" or v[3].." moedas"),function()
-    if owned then act:FireServer("CollectionEquip",{category="Emote",id=v[2]});act:FireServer("PlayEmote",{id=v[2]}) else act:FireServer("CollectionBuy",{category="Emote",id=v[2]}) end
+   local id,name,price=v[2],v[1],v[3];local owned=table.find(inventory.emotes,id)~=nil
+   table.insert(rows,{name.." • "..(owned and "Possuído" or price.." moedas"),function()
+    if owned then act:FireServer("CollectionEquip",{category="Emote",id=id});act:FireServer("PlayEmote",{id=id}) else act:FireServer("CollectionBuy",{category="Emote",id=id}) end
    end})
   end
  elseif tab=="Skins" then
   for _,v in ipairs({{"Aurora Azul","Azure",350},{"Rosa Crepuscular","Rose",450},{"Menta Astral","Mint",500},{"Ouro Solar","Gold",800}}) do
-   local owned=table.find(inventory.skins,v[2])~=nil;table.insert(rows,{v[1].." • "..(owned and (inventory.equippedSkin==v[2] and "Equipado" or "Equipar") or v[3].." moedas"),function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Skin",id=v[2]}) end})
+   local id,name,price=v[2],v[1],v[3];local owned=table.find(inventory.skins,id)~=nil;local state=owned and (inventory.equippedSkin==id and "Equipado" or "Equipar") or price.." moedas";table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Skin",id=id}) end})
   end
  elseif tab=="Títulos" then
   for _,v in ipairs(cfg.Cosmetics.Titles) do
-   local owned=table.find(inventory.titles,v.Id)~=nil;local state=owned and (inventory.equippedTitle==v.Id and "Equipado" or "Equipar") or (v.RequiredKOs and (v.RequiredKOs.." KOs") or (v.Cost.." moedas"))
-   table.insert(rows,{v.Name.." • "..state,function() if owned then act:FireServer("CollectionEquip",{category="Title",id=v.Id}) elseif not v.RequiredKOs then act:FireServer("BuyCosmetic",{id=v.Id}) else title.Text="Requer "..v.RequiredKOs.." KOs" end end})
+   local id,name,required,cost=v.Id,v.Name,v.RequiredKOs,v.Cost;local owned=table.find(inventory.titles,id)~=nil;local state=owned and (inventory.equippedTitle==id and "Equipado" or "Equipar") or (required and (required.." KOs") or (cost.." moedas"))
+   table.insert(rows,{name.." • "..state,function() if owned then act:FireServer("CollectionEquip",{category="Title",id=id}) elseif not required then act:FireServer("BuyCosmetic",{id=id}) else title.Text="Requer "..required.." KOs" end end})
   end
  elseif tab=="Vitórias" then
   for _,v in ipairs({{"Nova de Vitória","Nova",300},{"Chuva de Pétalas","Petals",400},{"Cometa Final","Comet",650}}) do
-   local owned=table.find(inventory.flashes,v[2])~=nil;table.insert(rows,{v[1].." • "..(owned and (inventory.equippedFlash==v[2] and "Equipado" or "Equipar") or v[3].." moedas"),function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=v[2]}) end})
+   local id,name,price=v[2],v[1],v[3];local owned=table.find(inventory.flashes,id)~=nil;local state=owned and (inventory.equippedFlash==id and "Equipado" or "Equipar") or price.." moedas";table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=id}) end})
   end
  end
  if tab=="Emotes" then table.insert(rows,{"Frases dos lutadores • abrir",function() if renderVoice then renderVoice() end end}) end
@@ -124,7 +124,7 @@ local function renderShop(tab)
   local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
   button(body,"RESGATAR",UDim2.new(.68,0,#rows*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
  elseif tab=="Passes" then
-  local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
+  local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];local passId,displayName,price=pass.Id,pass.DisplayName,pass.Price;table.insert(rows,{displayName.." • "..price.." Robux",function() Marketplace:PromptGamePassPurchase(p,passId) end}) end
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
  elseif tab=="Presentear" then
   text(body,"1. Escolha o destinatário abaixo. 2. Selecione moedas ou item. 3. Confirme o envio; o outro jogador precisará aceitar.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,48))
@@ -133,11 +133,12 @@ local function renderShop(tab)
   local idBox=input(body,"ID do item (se for presente de item)",UDim2.fromOffset(4,132),UDim2.new(1,-8,0,34))
   local selected=text(body,"Destinatário: "..(selectedGiftName~="" and selectedGiftName or "nenhum"),UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
   local categories={"Coins","Emote","Skin","Title","Flash"}
-  for i,cat in ipairs(categories) do button(body,cat,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() giftCategory=cat;renderShop("Presentear") end) end
+  for i,cat in ipairs(categories) do local category=cat;button(body,category,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() giftCategory=category;renderShop("Presentear") end) end
   local y=242
   text(body,"Destinatário",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   for _,target in ipairs(Players:GetPlayers()) do if target~=p then
-   row(y,"Selecionar "..target.DisplayName.."  (@"..target.Name..")",function() selectedGiftTarget=target.UserId;selectedGiftName=target.DisplayName;selected.Text="Destinatário: "..target.DisplayName end);y+=42
+   local targetId,targetDisplay,targetName=target.UserId,target.DisplayName,target.Name
+   row(y,"Selecionar "..targetDisplay.."  (@"..targetName..")",function() selectedGiftTarget=targetId;selectedGiftName=targetDisplay;selected.Text="Destinatário: "..targetDisplay end);y+=42
   end end
   text(body,"Itens que você possui • toque para selecionar",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   local choices={}
@@ -145,7 +146,7 @@ local function renderShop(tab)
   elseif categoryBox.Text=="Skin" then for _,id in ipairs(inventory.skins) do table.insert(choices,id) end
   elseif categoryBox.Text=="Title" then for _,id in ipairs(inventory.titles) do table.insert(choices,id) end
   elseif categoryBox.Text=="Flash" then for _,id in ipairs(inventory.flashes) do table.insert(choices,id) end end
-  for _,id in ipairs(choices) do row(y,"Selecionar item • "..id,function() idBox.Text=id end);y+=40 end
+  for _,id in ipairs(choices) do local itemId=id;row(y,"Selecionar item • "..itemId,function() idBox.Text=itemId end);y+=40 end
   row(y,"CONFIRMAR E ENVIAR PRESENTE",function()
    if not selectedGiftTarget then title.Text="Escolha um destinatário primeiro.";return end
    local cat=categoryBox.Text;local amount=tonumber(amountBox.Text) or 0
@@ -161,7 +162,8 @@ local function renderCharacters(query)
   for _,v in ipairs(body:GetChildren()) do if v~=search then v:Destroy() end end
   local y=42;local q=string.lower(search.Text)
   for id,kit in pairs(cfg.Characters) do if string.find(string.lower(id.." "..kit.DisplayName),q,1,true) then
-   row(y,kit.DisplayName.." • selecionar",function() act:FireServer("SelectCharacter",{id=id});panel.Visible=false end);y+=42
+   local selectedId,displayName=id,kit.DisplayName
+   row(y,displayName.." • selecionar",function() act:FireServer("SelectCharacter",{id=selectedId});panel.Visible=false end);y+=42
   end end
  end
  search:GetPropertyChangedSignal("Text"):Connect(fill);fill()
@@ -170,7 +172,7 @@ local rankingRows={}
 local function renderRanking() show("RANKING GLOBAL");if #rankingRows==0 then text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34)) else for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.KOs or v.Value or v.value or 0).." KOs",function() end) end end end
 renderVoice=function()
  show("FRASES DO ECLIPSE");local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
- for i,v in ipairs(lines) do row((i-1)*43,v,function() act:FireServer("VoiceLine",{index=i}) end) end
+ for i,v in ipairs(lines) do local index,phrase=i,v;row((index-1)*43,phrase,function() act:FireServer("VoiceLine",{index=index}) end) end
 end
 local function renderRules()
  show("REGRAS DO ECLIPSE");local rules={"1. Proibidos trapaças, exploits, scripts externos e automações.","2. Respeite todos os jogadores; assédio, ameaças e perseguição não são aceitos.","3. Não publique nomes, mensagens ou conteúdo impróprio.","4. Não abuse de falhas para duplicar moedas, itens ou vantagens.","5. Denuncie problemas à equipe sem retaliar outros jogadores."}
@@ -189,7 +191,7 @@ for i,n in ipairs(names) do local navButton=button(top,n=="Loja" and "Loja ◈" 
  elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock",true);if lock then local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true);if cfgPanel then cfgPanel.Visible=true end;lock:Activate() else title.Text="Layout sem botão de trava disponível." end
  elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
  end
-end);if n=="Loja" then shopButton=navButton end end
+end);if menuName=="Loja" then shopButton=navButton end end
 local function refreshShopBalance()
  local stats=p:FindFirstChild("leaderstats");local coins=stats and stats:FindFirstChild("Coins")
  if shopButton and coins then shopButton.Text="Loja ◈ "..tostring(coins.Value) end
