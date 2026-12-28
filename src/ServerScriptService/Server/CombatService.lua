@@ -1405,6 +1405,9 @@ function Combat.ResetCharacterState(player)
     local state = stateFor(player)
     state.block = false
     state.blockAt = 0
+    state.blockStamina = 100
+    state.blockRegenToken += 1
+    state.evasiveUntil = 0
     state.evasion = Config.EvasionMax
     state.killstreak = 0
     state.blockStartedAt = 0
@@ -1414,6 +1417,7 @@ function Combat.ResetCharacterState(player)
         character:SetAttribute("Blocking", false)
         character:SetAttribute("Ragdolled", false)
         character:SetAttribute("BlockBroken", false)
+        character:SetAttribute("BlockStamina", 100)
     end
 end
 
