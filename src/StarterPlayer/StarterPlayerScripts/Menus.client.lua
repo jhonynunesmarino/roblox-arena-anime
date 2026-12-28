@@ -8,10 +8,17 @@ local RunService=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
 local TweenService=game:GetService("TweenService")
 local p=Players.LocalPlayer
-local cfg=require(RS.Shared.GameConfig)
-local rem=RS:WaitForChild("EclipseRemotes")
-local act=rem:WaitForChild("Action")
-local notify=rem:WaitForChild("Notify")
+local configOk,cfg=pcall(require,RS.Shared.GameConfig)
+if not configOk or typeof(cfg)~="table" then
+    warn("[EclipseMenus] GameConfig indisponível; menus em modo de segurança: "..tostring(cfg))
+    cfg={Characters={},Cosmetics={Titles={}},Gamepasses={DoubleCoins={Id=0,DisplayName="Moedas em dobro",Price=0},
+        VIP={Id=0,DisplayName="VIP",Price=0},FastAwakening={Id=0,DisplayName="Despertar rápido",Price=0}}}
+end
+local rem=RS:WaitForChild("EclipseRemotes",10)
+local actionRemote=rem and rem:WaitForChild("Action",5)
+local notifyRemote=rem and rem:WaitForChild("Notify",5)
+local act=actionRemote or {FireServer=function() warn("[EclipseMenus] Remote Action indisponível.") end}
+local notifySignal=notifyRemote and notifyRemote.OnClientEvent or Instance.new("BindableEvent").Event
 local pg=p:WaitForChild("PlayerGui")
 local gui=Instance.new("ScreenGui")
 gui.Name="EclipseMenus"
@@ -586,7 +593,7 @@ task.spawn(function() local stats=p:WaitForChild("leaderstats",20)
     end
 end)
 button(panel,"REGRAS DO JOGO",UDim2.new(0,10,1,-36),UDim2.new(.5,-15,0,28),renderRules)
-notify.OnClientEvent:Connect(function(k,a,b,c,d)
+notifySignal:Connect(function(k,a,b,c,d)
     if k=="ClientSettings" and typeof(a)=="table" then
         for key,value in pairs(a) do
             settings[key]=value
