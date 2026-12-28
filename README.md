@@ -209,3 +209,16 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   os sistemas anteriores.
 - Validação pendente: abrir no Roblox Studio para conferir proporções, colisões e acesso real ao túnel, interação
   da máquina, streaming e desempenho em aparelhos móveis. Não foi executado teste de runtime neste commit.
+
+
+## Lote 13 — recuperação de spawn, piso e HUD
+- Causa identificada na revisão: o HUD continha uma quebra de linha física dentro de uma string Lua no texto do tutorial, erro de sintaxe que impedia o LocalScript inteiro de iniciar. O layout da cidade também não tinha uma baseplate contínua sob todos os distritos; o piso central era apenas uma plataforma local, deixando áreas fora dela sem garantia de colisão.
+- Criada uma baseplate sólida de concreto, abrangendo estação, praça e todos os distritos, antes da geração de objetos e SpawnLocations. Um piso de emergência independente também é criado no bootstrap do servidor antes dos módulos.
+- O carregamento automático de personagens foi desativado. O servidor constrói o mapa primeiro, configura o perfil e os eventos de CharacterAdded, e só então chama LoadCharacterAsync. O personagem é ancorado, reposicionado na praça central e liberado após a estabilização.
+- Se a construção procedural falhar, o bootstrap mantém o piso e cria um SpawnLocation de emergência; a falha é registrada sem interromper o restante do bootstrap.
+- Failsafe server-side verifica queda abaixo de Y=-20 e ausência persistente de chão perto do nível da rua. Recupera o personagem para a praça, zera velocidades e restaura a vida.
+- HUD e menus agora carregam GameConfig via pcall, com configuração mínima de contingência. A espera pelos remotes tem timeout; o HUD visual pode iniciar mesmo quando o canal de rede não estiver disponível.
+- Corrigida a string do tutorial que continha newline literal e quebrava a sintaxe de HUD.client.lua.
+- Auditoria estática dos 14 arquivos Luau em Server, StarterPlayerScripts e Shared: nenhuma string entre aspas atravessando linha, bloco/delimitador sem par detectado. Isso não substitui análise do parser Luau nem teste em Roblox Studio.
+- StreamingEnabled continua ativo; a baseplate é uma única peça grande e o mapa mantém streaming espacial para a geometria detalhada.
+- Pendente: abrir a experiência no Roblox Studio e validar spawn real, queda/recuperação, streaming em cliente novo, HUD em mobile/PC e ausência de erros no Output. Nenhum teste de runtime Roblox foi executado nesta alteração.
