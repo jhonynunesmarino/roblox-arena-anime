@@ -95,96 +95,96 @@ local cards={}
 local order={"Renjiro","Kurogane","Takeshi","Shikuro","Aiko","Kaito","Mira","Rook","Renzo","Goro","Yuna","Daichi","Sora","Kenta","Hina","Ryuji",
     "Yuki","Flora","Raiden","Kenji","Nara","Momo","Saki","KaitoMare"}
 for index,id in ipairs(order) do
-local info=Config.Characters[id]
-local card=Instance.new("TextButton")
-card.Name="Card_"..id
-card.LayoutOrder=index
-cards[#cards+1]={button=card,info=info,id=id}
-card.BackgroundColor3=Color3.fromRGB(24,34,53)
-card.Text=""
-card.Parent=list
-Instance.new("UICorner",card).CornerRadius=UDim.new(0,12)
-local outline=Instance.new("UIStroke")
-outline.Color=info.Accent
-outline.Transparency=.35
-outline.Parent=card
-local stripe=Instance.new("Frame")
-stripe.Size=UDim2.new(0,5,1,-14)
-stripe.Position=UDim2.fromOffset(6,7)
-stripe.BackgroundColor3=info.Accent
-stripe.BorderSizePixel=0
-stripe.Parent=card
-Instance.new("UICorner",stripe).CornerRadius=UDim.new(1,0)
-local name=Instance.new("TextLabel")
-name.Size=UDim2.new(1,-24,0,28)
-name.Position=UDim2.fromOffset(17,7)
-name.BackgroundTransparency=1
-name.Text=info.DisplayName
-name.TextColor3=info.Accent
-name.Font=Enum.Font.GothamBlack
-name.TextSize=13
-name.TextXAlignment=Enum.TextXAlignment.Left
-name.TextTruncate=Enum.TextTruncate.AtEnd
-name.Parent=card
-local role=Instance.new("TextLabel")
-role.Size=UDim2.new(1,-24,0,17)
-role.Position=UDim2.fromOffset(17,34)
-role.BackgroundTransparency=1
-role.Text=info.Role.." • "..info.Title
-role.TextColor3=Color3.fromRGB(205,216,235)
-role.Font=Enum.Font.GothamBold
-role.TextSize=9
-role.TextXAlignment=Enum.TextXAlignment.Left
-role.TextTruncate=Enum.TextTruncate.AtEnd
-role.Parent=card
-local desc=Instance.new("TextLabel")
-desc.Size=UDim2.new(1,-24,0,43)
-desc.Position=UDim2.fromOffset(17,54)
-desc.BackgroundTransparency=1
-desc.Text=info.Description
-desc.TextColor3=Color3.fromRGB(165,181,205)
-desc.Font=Enum.Font.Gotham
-desc.TextSize=10
-desc.TextWrapped=true
-desc.TextXAlignment=Enum.TextXAlignment.Left
-desc.TextYAlignment=Enum.TextYAlignment.Top
-desc.Parent=card
-local domain=Instance.new("TextLabel")
-domain.Size=UDim2.new(1,-24,0,22)
-domain.Position=UDim2.fromOffset(17,101)
-domain.BackgroundTransparency=1
-domain.Text="ECLIPSE TOTAL: "..info.Ultimate.Name
-domain.TextColor3=info.Accent
-domain.Font=Enum.Font.GothamBold
-domain.TextSize=9
-domain.TextXAlignment=Enum.TextXAlignment.Left
-domain.TextTruncate=Enum.TextTruncate.AtEnd
-domain.Parent=card
-card.Activated:Connect(function() footer.Text="Solicitando troca para "..info.DisplayName.."..."
-    actionRemote:FireServer("SelectCharacter",{id=id})
-end)
+    local info=Config.Characters[id]
+    local card=Instance.new("TextButton")
+    card.Name="Card_"..id
+    card.LayoutOrder=index
+    cards[#cards+1]={button=card,info=info,id=id}
+    card.BackgroundColor3=Color3.fromRGB(24,34,53)
+    card.Text=""
+    card.Parent=list
+    Instance.new("UICorner",card).CornerRadius=UDim.new(0,12)
+    local outline=Instance.new("UIStroke")
+    outline.Color=info.Accent
+    outline.Transparency=.35
+    outline.Parent=card
+    local stripe=Instance.new("Frame")
+    stripe.Size=UDim2.new(0,5,1,-14)
+    stripe.Position=UDim2.fromOffset(6,7)
+    stripe.BackgroundColor3=info.Accent
+    stripe.BorderSizePixel=0
+    stripe.Parent=card
+    Instance.new("UICorner",stripe).CornerRadius=UDim.new(1,0)
+    local name=Instance.new("TextLabel")
+    name.Size=UDim2.new(1,-24,0,28)
+    name.Position=UDim2.fromOffset(17,7)
+    name.BackgroundTransparency=1
+    name.Text=info.DisplayName
+    name.TextColor3=info.Accent
+    name.Font=Enum.Font.GothamBlack
+    name.TextSize=13
+    name.TextXAlignment=Enum.TextXAlignment.Left
+    name.TextTruncate=Enum.TextTruncate.AtEnd
+    name.Parent=card
+    local role=Instance.new("TextLabel")
+    role.Size=UDim2.new(1,-24,0,17)
+    role.Position=UDim2.fromOffset(17,34)
+    role.BackgroundTransparency=1
+    role.Text=info.Role.." • "..info.Title
+    role.TextColor3=Color3.fromRGB(205,216,235)
+    role.Font=Enum.Font.GothamBold
+    role.TextSize=9
+    role.TextXAlignment=Enum.TextXAlignment.Left
+    role.TextTruncate=Enum.TextTruncate.AtEnd
+    role.Parent=card
+    local desc=Instance.new("TextLabel")
+    desc.Size=UDim2.new(1,-24,0,43)
+    desc.Position=UDim2.fromOffset(17,54)
+    desc.BackgroundTransparency=1
+    desc.Text=info.Description
+    desc.TextColor3=Color3.fromRGB(165,181,205)
+    desc.Font=Enum.Font.Gotham
+    desc.TextSize=10
+    desc.TextWrapped=true
+    desc.TextXAlignment=Enum.TextXAlignment.Left
+    desc.TextYAlignment=Enum.TextYAlignment.Top
+    desc.Parent=card
+    local domain=Instance.new("TextLabel")
+    domain.Size=UDim2.new(1,-24,0,22)
+    domain.Position=UDim2.fromOffset(17,101)
+    domain.BackgroundTransparency=1
+    domain.Text="ECLIPSE TOTAL: "..info.Ultimate.Name
+    domain.TextColor3=info.Accent
+    domain.Font=Enum.Font.GothamBold
+    domain.TextSize=9
+    domain.TextXAlignment=Enum.TextXAlignment.Left
+    domain.TextTruncate=Enum.TextTruncate.AtEnd
+    domain.Parent=card
+    card.Activated:Connect(function() footer.Text="Solicitando troca para "..info.DisplayName.."..."
+        actionRemote:FireServer("SelectCharacter",{id=id})
+    end)
 end
 
 -- Filter locally; the server validates every selection request.
 search:GetPropertyChangedSignal("Text"):Connect(function()
     local query=string.lower(search.Text)
     for _,entry in ipairs(cards) do
-    local haystack=string.lower(entry.info.DisplayName.." "..entry.info.Title.." "..entry.info.Role.." "..entry.info.Description)
-    local matches=(query=="" or string.find(haystack,query,1,true)~=nil)
-    entry.button.Parent=matches and list or nil
-end
+        local haystack=string.lower(entry.info.DisplayName.." "..entry.info.Title.." "..entry.info.Role.." "..entry.info.Description)
+        local matches=(query=="" or string.find(haystack,query,1,true)~=nil)
+        entry.button.Parent=matches and list or nil
+    end
 end)
 
 -- Listen for server confirmation and release the connection on teardown.
 local selectedConnection=notifyRemote.OnClientEvent:Connect(function(kind,value)
     if kind=="Selected" then
-    gui.Enabled=false
-    footer.Text="Lutador equipado: "..(Config.Characters[value] and Config.Characters[value].DisplayName or value)
-elseif kind=="Message" and typeof(value)=="string" then
-footer.Text=value
-end
+        gui.Enabled=false
+        footer.Text="Lutador equipado: "..(Config.Characters[value] and Config.Characters[value].DisplayName or value)
+    elseif kind=="Message" and typeof(value)=="string" then
+        footer.Text=value
+    end
 end)
 script.Destroying:Connect(function() if selectedConnection.Connected then
-    selectedConnection:Disconnect()
-end
+        selectedConnection:Disconnect()
+    end
 end)
