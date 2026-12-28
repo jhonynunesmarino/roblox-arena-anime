@@ -188,4 +188,27 @@ end
 
 Players.PlayerRemoving:Connect(DataService.Remove)
 
+-- Periodic snapshots protect purchases and settings if a server closes unexpectedly.
+task.spawn(function()
+    while true do
+        task.wait(90)
+        for _, player in ipairs(Players:GetPlayers()) do
+            task.spawn(DataService.Save, player)
+        end
+    end
+end)
+
+game:BindToClose(function()
+    local pending = 0
+    for _, player in ipairs(Players:GetPlayers()) do
+        pending += 1
+        task.spawn(function()
+            DataService.Save(player)
+            pending -= 1
+        end)
+    end
+    local deadline = os.clock() + 25
+    while pending > 0 and os.clock() < deadline do task.wait(0.1) end
+end)
+
 return DataService
