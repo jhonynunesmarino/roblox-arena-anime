@@ -51,7 +51,7 @@ local function syncSettings()
  grade.Saturation=settings.invert and -0.9 or 0;grade.Contrast=settings.invert and -.45 or settings.dark and .32 or 0
  grade.TintColor=settings.invert and Color3.fromRGB(185,210,255) or settings.sunset and Color3.fromRGB(255,190,145) or Color3.new(1,1,1)
  Lighting.ClockTime=settings.dark and .35 or settings.sunset and 17.5 or 13.2;Lighting.Brightness=settings.dark and .65 or 2
- local fov=workspace.CurrentCamera;if fov then fov.FieldOfView=settings.gravity and 73 or 70 end
+ local fov=workspace.CurrentCamera;if fov and not pg:FindFirstChild("EclipseDomainCinematic") then fov.FieldOfView=settings.gravity and 73 or 70 end
  for _,obj in ipairs(game:GetDescendants()) do if obj:IsA("Sound") then local n=string.lower(obj.Name);local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and "EclipseCombat" or "EclipseEffects";local g=SoundService:FindFirstChild(group);if g then obj.SoundGroup=g end end end
  for _,d in ipairs(workspace:GetDescendants()) do
   if d:IsA("ParticleEmitter") and (string.find(string.lower(d.Name),"smoke") or string.find(string.lower(d.Name),"debris")) then d.Enabled=settings.smoke end
@@ -178,7 +178,8 @@ end
 local saveSettingsLocal
 task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15);if old then local nav=old:FindFirstChild("TopPill");if nav then nav.Visible=false end end end)
 local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
-for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
+local shopButton
+for i,n in ipairs(names) do local navButton=button(top,n=="Loja" and "Loja ◈" or n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
  if n=="Personagens" or n=="Buscar lutador" then renderCharacters("")
  elseif n=="Loja" then renderShop("Loja")
  elseif n=="Configurações" then renderSettings("Geral")
@@ -187,7 +188,13 @@ for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,
  elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock",true);if lock then local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true);if cfgPanel then cfgPanel.Visible=true end;lock:Activate() else title.Text="Layout sem botão de trava disponível." end
  elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
  end
-end) end
+end);if n=="Loja" then shopButton=navButton end end
+local function refreshShopBalance()
+ local stats=p:FindFirstChild("leaderstats");local coins=stats and stats:FindFirstChild("Coins")
+ if shopButton and coins then shopButton.Text="Loja ◈ "..tostring(coins.Value) end
+end
+refreshShopBalance()
+task.spawn(function() local stats=p:WaitForChild("leaderstats",20);local coins=stats and stats:WaitForChild("Coins",10);if coins then coins.Changed:Connect(refreshShopBalance);refreshShopBalance() end end)
 button(panel,"REGRAS DO JOGO",UDim2.new(0,10,1,-36),UDim2.new(.5,-15,0,28),renderRules)
 notify.OnClientEvent:Connect(function(k,a,b,c,d)
  if k=="ClientSettings" and typeof(a)=="table" then for key,value in pairs(a) do settings[key]=value end;saveSettingsLocal()
@@ -235,4 +242,4 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 saveSettingsLocal=function() syncSettings();updateRain() end
 syncSettings();updateRain()
-act:FireServer("RequestMenuData",{})
+task.spawn(function() while not p:GetAttribute("DataReady") do task.wait(.1) end;act:FireServer("RequestMenuData",{}) end)
