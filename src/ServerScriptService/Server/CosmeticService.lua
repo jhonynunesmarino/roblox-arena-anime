@@ -1,49 +1,129 @@
+-- Eclipse Arena: server-authoritative collection, settings, gifts and voice lines.
 local Players=game:GetService("Players")
 local Data=require(script.Parent.DataService)
+local Config=require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 local S={}
-local cooldown={}
+local sodaCooldown,voiceCooldown,giftCooldown,pendingGifts={},{},{},{}
 local emotes={Dance={Name="Dança do Eclipse",Cost=180},Taunt={Name="Provocação Lunar",Cost=220},Power={Name="Pose de Poder",Cost=260},Bow={Name="Reverência",Cost=120}}
-local skins={Azure={Name="Aurora Azul",Cost=350},Rose={Name="Rosa Crepuscular",Cost=450},Mint={Name="Menta Astral",Cost=500},Gold={Name="Ouro Solar",Cost=800}}
+local skins={
+ Azure={Name="Aurora Azul",Cost=350,Color=Color3.fromRGB(70,155,255)},
+ Rose={Name="Rosa Crepuscular",Cost=450,Color=Color3.fromRGB(245,115,170)},
+ Mint={Name="Menta Astral",Cost=500,Color=Color3.fromRGB(100,220,180)},
+ Gold={Name="Ouro Solar",Cost=800,Color=Color3.fromRGB(255,205,85)}
+}
 local flashes={Nova={Name="Nova de Vitória",Cost=300},Petals={Name="Chuva de Pétalas",Cost=400},Comet={Name="Cometa Final",Cost=650}}
-local phrases={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!"}
-local function tell(r,p,s) r:FireClient(p,"Message",s) end
+local phrases={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
+local function tell(r,p,msg) r:FireClient(p,"Message",msg) end
+local function syncCoins(p,d) local ls=p:FindFirstChild("leaderstats");local c=ls and ls:FindFirstChild("Coins");if c then c.Value=d.Coins end end
+local function catalog(category)
+ if category=="Emote" then return emotes,"OwnedEmotes" end
+ if category=="Skin" then return skins,"OwnedSkins" end
+ if category=="Flash" then return flashes,"OwnedFlashes" end
+ if category=="Title" then return Config.Cosmetics.Titles,"OwnedTitles" end
+end
+local function titleItem(id) for _,v in ipairs(Config.Cosmetics.Titles) do if v.Id==id then return v end end end
+local function owns(d,field,id) return table.find(d[field],id)~=nil end
+local function setTitleVisual(p,id)
+ local ch=p.Character;local head=ch and ch:FindFirstChild("Head");if not head then return end
+ local old=head:FindFirstChild("EclipseTitle");if old then old:Destroy() end
+ local it=titleItem(id);local bb=Instance.new("BillboardGui");bb.Name="EclipseTitle";bb.Size=UDim2.fromOffset(150,20);bb.StudsOffset=Vector3.new(0,3.35,0);bb.MaxDistance=70;bb.Parent=head
+ local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Text=it and it.Name or "Novato";t.TextColor3=it and it.Color or Color3.new(1,1,1);t.TextStrokeTransparency=.5;t.Font=Enum.Font.GothamBold;t.TextSize=11;t.Parent=bb
+ p:SetAttribute("EquippedTitle",id)
+end
+function S.GetSkinColor(id) local item=skins[id];return item and item.Color or nil end
+function S.ApplyEquippedTitle(p) local d=Data.Get(p);if d then setTitleVisual(p,d.EquippedTitle) end end
+function S.AwardKO(p,remote)
+ local d=Data.Get(p);if not d then return end
+ for _,it in ipairs(Config.Cosmetics.Titles) do
+  if it.RequiredKOs and d.KOs>=it.RequiredKOs and not owns(d,"OwnedTitles",it.Id) then
+   table.insert(d.OwnedTitles,it.Id);tell(remote,p,"Título desbloqueado: "..it.Name.." • Coleção > Títulos")
+   remote:FireClient(p,"TitleUnlocked",it.Id,it.Name)
+  end
+ end
+ local flash=d.EquippedFlash
+ if flash~="" and flashes[flash] then remote:FireAllClients("VictoryFlash",p.UserId,flash) end
+end
+local function setOwned(p,d,category,id)
+ local cat,field=catalog(category);local item
+ if category=="Title" then item=titleItem(id) else item=cat and cat[id] end
+ if not item or not owns(d,field,id) then return false end
+ local equipField=({Emote="EquippedEmote",Skin="EquippedSkin",Flash="EquippedFlash",Title="EquippedTitle"})[category]
+ d[equipField]=id
+ if category=="Title" then setTitleVisual(p,id) end
+ if category=="Skin" then p:SetAttribute("EquippedSkin",id);remoteSkinRefresh(p) end
+ return true
+end
+function remoteSkinRefresh(p) p:SetAttribute("EclipseRefreshAppearance",os.clock()) end
+local settingsBoolean={damage=true,shake=true,auto=true,shadows=true,smoke=true,stats=true,invert=true,gravity=true,sunset=true,dark=true,rain=true}
+local settingsNumber={scale={.75,1.35},sfx={0,1},music={0,1},combat={0,1}}
 function S.Handle(p,k,v,r)
  local d=Data.Get(p);if not d then return end
  if k=="CollectionBuy" then
-  local cat=v.category;local catalog=cat=="Emote" and emotes or cat=="Skin" and skins or cat=="Flash" and flashes
-  local item=catalog and catalog[v.id];local field=cat=="Emote" and "OwnedEmotes" or cat=="Skin" and "OwnedSkins" or "OwnedFlashes"
-  if not item then return end
-  if table.find(d[field],v.id) then tell(r,p,"Você já possui esse item.");return end
+  local cat,field=catalog(v.category);local item=v.category=="Title" and titleItem(v.id) or cat and cat[v.id]
+  if not item or v.category=="Title" and item.RequiredKOs then return end
+  if owns(d,field,v.id) then tell(r,p,"Você já possui esse item.");return end
   if d.Coins<item.Cost then tell(r,p,"Moedas insuficientes.");return end
-  d.Coins-=item.Cost;table.insert(d[field],v.id);local ls=p:FindFirstChild("leaderstats");local c=ls and ls:FindFirstChild("Coins");if c then c.Value=d.Coins end;tell(r,p,"Adquirido: "..item.Name)
+  d.Coins-=item.Cost;table.insert(d[field],v.id);syncCoins(p,d);tell(r,p,"Adquirido: "..item.Name)
  elseif k=="CollectionEquip" then
-  local f=v.category=="Emote" and {"OwnedEmotes","EquippedEmote"} or v.category=="Skin" and {"OwnedSkins","EquippedSkin"} or v.category=="Flash" and {"OwnedFlashes","EquippedFlash"}
-  if f and table.find(d[f[1]],v.id) then d[f[2]]=v.id;tell(r,p,"Item equipado.") end
+  if not setOwned(p,d,v.category,v.id) then tell(r,p,"Item ainda não desbloqueado.");return end
+  tell(r,p,"Equipado com sucesso.")
  elseif k=="PlayEmote" then
-  if table.find(d.OwnedEmotes,v.id) and emotes[v.id] then r:FireAllClients("PlayEmote",p.UserId,v.id) end
+  if not owns(d,"OwnedEmotes",v.id) or not emotes[v.id] then return end
+  local now=os.clock();if now-(voiceCooldown[p.."emote"] or 0)<2 then return end;voiceCooldown[p.."emote"]=now
+  r:FireAllClients("PlayEmote",p.UserId,v.id)
  elseif k=="UseSoda" then
-  local now=os.clock();if now-(cooldown[p] or 0)<45 then tell(r,p,"Refrigerante em recarga.");return end
+  local now=os.clock();if now-(sodaCooldown[p] or 0)<45 then tell(r,p,"Refrigerante em recarga.");return end
   local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");if not h or h.Health<=0 or h.Health>=h.MaxHealth then tell(r,p,"Não é possível usar agora.");return end
-  cooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);tell(r,p,"Refrigerante entregue: +18 HP.")
+  sodaCooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);tell(r,p,"Refrigerante entregue: +18 HP.")
  elseif k=="RandomDrop" then
   if d.Coins<250 then tell(r,p,"São necessárias 250 moedas.");return end
-  d.Coins-=250;local choices={{"OwnedEmotes","Dance"},{"OwnedSkins","Azure"},{"OwnedFlashes","Nova"}};local pick=choices[math.random(1,#choices)]
-  if not table.find(d[pick[1]],pick[2]) then table.insert(d[pick[1]],pick[2]) end
-  local ls=p:FindFirstChild("leaderstats");local c=ls and ls:FindFirstChild("Coins");if c then c.Value=d.Coins end;tell(r,p,"Entrega surpresa: "..pick[2])
+  local options={}
+  for id in pairs(emotes) do if not owns(d,"OwnedEmotes",id) then table.insert(options,{"Emote",id}) end end
+  for id in pairs(skins) do if not owns(d,"OwnedSkins",id) then table.insert(options,{"Skin",id}) end end
+  for id in pairs(flashes) do if not owns(d,"OwnedFlashes",id) then table.insert(options,{"Flash",id}) end end
+  if #options==0 then tell(r,p,"Você já possui todos os itens desta entrega.");return end
+  local pick=options[math.random(1,#options)];local _,field=catalog(pick[1]);d.Coins-=250;table.insert(d[field],pick[2]);syncCoins(p,d);tell(r,p,"Entrega surpresa: "..pick[2])
+ elseif k=="SaveSettings" then
+  if typeof(v.settings)~="table" then return end
+  for key in pairs(settingsBoolean) do if typeof(v.settings[key])=="boolean" then d.Settings[key]=v.settings[key] end end
+  for key,bounds in pairs(settingsNumber) do local n=v.settings[key];if typeof(n)=="number" and n==n then d.Settings[key]=math.clamp(n,bounds[1],bounds[2]) end end
+  r:FireClient(p,"ClientSettings",d.Settings)
  elseif k=="GiftOffer" then
-  local target=Players:GetPlayerByUserId(v.target);local amount=math.floor(v.amount)
-  if not target or target==p or amount<1 or amount>1000 or d.Coins<amount or target:GetAttribute("GiftPending") then tell(r,p,"Presente indisponível.");return end
-  target:SetAttribute("GiftPending",true);target:SetAttribute("GiftFrom",p.UserId);target:SetAttribute("GiftAmount",amount);tell(r,p,"Pedido enviado.");r:FireClient(target,"GiftOffer",p.UserId,p.DisplayName,amount)
- elseif k=="GiftAccept" then
-  local from=Players:GetPlayerByUserId(p:GetAttribute("GiftFrom") or 0);local amount=p:GetAttribute("GiftAmount") or 0;p:SetAttribute("GiftPending",false);p:SetAttribute("GiftFrom",nil);p:SetAttribute("GiftAmount",nil)
-  local fd=from and Data.Get(from);if not fd or amount<1 or fd.Coins<amount then tell(r,p,"Presente expirado.");return end
-  fd.Coins-=amount;d.Coins=math.min(2000000,d.Coins+amount)
-  for _,pl in ipairs({from,p}) do local pr=Data.Get(pl);local ls=pl:FindFirstChild("leaderstats");local c=ls and ls:FindFirstChild("Coins");if c and pr then c.Value=pr.Coins end end
-  tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue.")
+  local now=os.clock();if now-(giftCooldown[p] or 0)<12 then tell(r,p,"Aguarde antes de enviar outro presente.");return end
+  local target=Players:GetPlayerByUserId(v.target);local amount=math.floor(tonumber(v.amount) or 0);local category=v.category or "Coins";local id=v.id
+  if not target or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
+  if category=="Coins" then if amount<1 or amount>1000 or d.Coins<amount then tell(r,p,"Quantidade inválida ou saldo insuficiente.");return end
+  else
+   local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
+   local td=Data.Get(target);if not td or owns(td,field,id) then tell(r,p,"O destinatário já possui este item.");return end
+  end
+  giftCooldown[p]=now;pendingGifts[target]={from=p,category=category,id=id,amount=amount,expires=now+25}
+  r:FireClient(target,"GiftOffer",p.UserId,p.DisplayName,category=="Coins" and amount or id,category)
+  tell(r,p,"Pedido de presente enviado. Aguardando confirmação.")
+ elseif k=="GiftAccept" or k=="GiftDecline" then
+  local offer=pendingGifts[p];if not offer then return end;pendingGifts[p]=nil
+  if k=="GiftDecline" then tell(r,offer.from,"Presente recusado.");return end
+  local from=offer.from;local fd=from and from.Parent and Data.Get(from)
+  if os.clock()>offer.expires or not fd then tell(r,p,"Pedido expirado.");return end
+  if offer.category=="Coins" then
+   if fd.Coins<offer.amount then tell(r,p,"Saldo do remetente mudou; presente cancelado.");return end
+   fd.Coins-=offer.amount;d.Coins=math.min(Config.MaxCoins,d.Coins+offer.amount);syncCoins(from,fd);syncCoins(p,d)
+  else
+   local _,field=catalog(offer.category);if not field or not owns(fd,field,offer.id) or owns(d,field,offer.id) then tell(r,p,"Item não pode mais ser transferido.");return end
+   table.remove(fd[field],table.find(fd[field],offer.id));table.insert(d[field],offer.id)
+   if offer.category=="Title" and fd.EquippedTitle==offer.id then fd.EquippedTitle="Rookie";S.ApplyEquippedTitle(from) end
+   if offer.category=="Skin" and fd.EquippedSkin==offer.id then fd.EquippedSkin="";from:SetAttribute("EquippedSkin","");remoteSkinRefresh(from) end
+  end
+  tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
  elseif k=="VoiceLine" then
-  local now=os.clock();if now-(cooldown[p.."voice"] or 0)<8 then return end;cooldown[p.."voice"]=now
-  r:FireAllClients("VoiceLine",p.UserId,phrases[math.clamp(math.floor(v.index),1,#phrases)])
+  local now=os.clock();if now-(voiceCooldown[p] or 0)<8 then return end
+  local index=math.clamp(math.floor(tonumber(v.index) or 1),1,#phrases);voiceCooldown[p]=now
+  r:FireAllClients("VoiceLine",p.UserId,phrases[index])
  end
 end
-Players.PlayerRemoving:Connect(function(p) cooldown[p]=nil end)
+Players.PlayerRemoving:Connect(function(p)
+ sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil
+ pendingGifts[p]=nil
+ for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil;r= nil end end
+end)
 return S
