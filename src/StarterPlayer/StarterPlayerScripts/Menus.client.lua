@@ -124,14 +124,13 @@ local function renderShop(tab)
   local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
  elseif tab=="Presentear" then
-  selectedGiftTarget=nil
   text(body,"1. Escolha o destinatário abaixo. 2. Selecione moedas ou item. 3. Confirme o envio; o outro jogador precisará aceitar.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,48))
   local amountBox=input(body,"Quantidade de moedas (1 a 1000)",UDim2.fromOffset(4,52),UDim2.new(1,-8,0,34))
-  local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text="Coins"
+  local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text=giftCategory
   local idBox=input(body,"ID do item (se for presente de item)",UDim2.fromOffset(4,132),UDim2.new(1,-8,0,34))
   local selected=text(body,"Destinatário: nenhum",UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
   local categories={"Coins","Emote","Skin","Title","Flash"}
-  for i,cat in ipairs(categories) do button(body,cat,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() categoryBox.Text=cat end) end
+  for i,cat in ipairs(categories) do button(body,cat,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() giftCategory=cat;renderShop("Presentear") end) end
   local y=242
   text(body,"Destinatário",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   for _,target in ipairs(Players:GetPlayers()) do if target~=p then
