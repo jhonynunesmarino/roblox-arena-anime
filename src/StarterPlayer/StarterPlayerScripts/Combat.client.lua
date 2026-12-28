@@ -496,6 +496,21 @@ local function onInputEnded(input)
         sendAction("Sprint", { enabled = false })
     end
 end
+local lastTouchSprintTap=0
+table.insert(connections,UserInputService.TouchTap:Connect(function(positions,processed)
+    if processed or not UserInputService.TouchEnabled or not positions or not positions[1] then return end
+    local camera=workspace.CurrentCamera
+    local width=camera and camera.ViewportSize.X or 720
+    if positions[1].X>width*.46 then return end
+    local now=os.clock()
+    if now-lastTouchSprintTap<=.32 then
+        sprinting=not sprinting
+        if not shiftHeld then sendAction("Sprint",{enabled=sprinting}) end
+        lastTouchSprintTap=0
+    else
+        lastTouchSprintTap=now
+    end
+end))
 table.insert(connections, UserInputService.InputBegan:Connect(onInputBegan))
 table.insert(connections, UserInputService.InputEnded:Connect(onInputEnded))
 table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d, e)
