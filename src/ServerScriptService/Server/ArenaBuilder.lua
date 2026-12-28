@@ -1,307 +1,92 @@
--- Builds the original Eclipse Arena battleground and its training district.
-local Lighting = game:GetService("Lighting")
-
-local ArenaBuilder = {}
-
-local COLORS = {
-    Deep = Color3.fromRGB(18, 25, 43),
-    Stone = Color3.fromRGB(40, 55, 77),
-    Teal = Color3.fromRGB(55, 225, 210),
-    Gold = Color3.fromRGB(255, 195, 75),
-    Violet = Color3.fromRGB(185, 115, 255),
-    White = Color3.fromRGB(225, 240, 255),
-}
-
--- Creates an anchored decorative or structural part.
-local function makePart(parent, name, size, position, color, material, shape)
-    local part = Instance.new("Part")
-    part.Name = name
-    part.Size = size
-    part.Position = position
-    part.Anchored = true
-    part.Color = color
-    part.Material = material or Enum.Material.Slate
-    part.Shape = shape or Enum.PartType.Block
-    part.TopSurface = Enum.SurfaceType.Smooth
-    part.BottomSurface = Enum.SurfaceType.Smooth
-    part.Parent = parent
-    return part
+-- Original Eclipse Station: daylight urban plaza, all built from code.
+local Lighting=game:GetService("Lighting")
+local CollectionService=game:GetService("CollectionService")
+local Debris=game:GetService("Debris")
+local A={}
+local C={floor=Color3.fromRGB(211,218,222),white=Color3.fromRGB(247,249,248),dark=Color3.fromRGB(30,43,55),blue=Color3.fromRGB(38,105,158),cyan=Color3.fromRGB(70,177,190),yellow=Color3.fromRGB(246,190,55),glass=Color3.fromRGB(157,207,218),green=Color3.fromRGB(83,150,126)}
+local arena
+local windowStart,brokenCount=os.clock(),0
+local function part(parent,n,s,p,c,m)
+ local x=Instance.new("Part");x.Name=n;x.Size=s;x.Position=p;x.Anchored=true;x.Color=c;x.Material=m or Enum.Material.SmoothPlastic;x.TopSurface=Enum.SurfaceType.Smooth;x.BottomSurface=Enum.SurfaceType.Smooth;x.Parent=parent;return x
 end
-
--- Adds a glowing crystal cluster to a colored combat zone.
-local function addCrystal(parent, position, color, index)
-    local base = makePart(parent, "CrystalPedestal" .. index, Vector3.new(5, 2, 5),
-        position, COLORS.Stone, Enum.Material.Metal)
-    base.CFrame *= CFrame.Angles(0, math.rad(index * 27), 0)
-
-    local crystal = makePart(parent, "EclipseCrystal" .. index, Vector3.new(2.2, 8, 2.2),
-        position + Vector3.new(0, 5, 0), color, Enum.Material.Neon)
-    crystal.CFrame *= CFrame.Angles(math.rad(8), math.rad(index * 19), math.rad(12))
-
-    local light = Instance.new("PointLight")
-    light.Color = color
-    light.Range = 22
-    light.Brightness = 2.4
-    light.Parent = crystal
+local function sign(parent,n,txt,pos,size,color)
+ local p=part(parent,n,size,pos,C.dark);local g=Instance.new("SurfaceGui");g.Face=Enum.NormalId.Front;g.LightInfluence=0;g.Parent=p
+ local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Text=txt;t.TextColor3=color;t.Font=Enum.Font.GothamBold;t.TextScaled=true;t.Parent=g
 end
-
--- Creates a floating arena sign with original game branding.
-local function addSign(parent, position, rotation)
-    local board = makePart(parent, "EclipseArenaSign", Vector3.new(34, 8, 1),
-        position, Color3.fromRGB(12, 19, 35), Enum.Material.Metal)
-    board.CFrame *= CFrame.Angles(0, rotation, 0)
-
-    local gui = Instance.new("SurfaceGui")
-    gui.Face = Enum.NormalId.Front
-    gui.LightInfluence = 0
-    gui.Parent = board
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.fromScale(1, 1)
-    label.BackgroundTransparency = 1
-    label.Text = "E C L I P S E   A R E N A"
-    label.TextColor3 = COLORS.White
-    label.TextStrokeTransparency = 0.35
-    label.Font = Enum.Font.GothamBlack
-    label.TextScaled = true
-    label.Parent = gui
+local function fragile(parent,n,s,p,c,m,hp)
+ local x=part(parent,n,s,p,c,m);x:SetAttribute("BreakHP",hp or 30);x:SetAttribute("BreakMaxHP",hp or 30);CollectionService:AddTag(x,"EclipseBreakable");return x
 end
-
--- Creates a simple server-owned training dummy with regenerating health.
-local function addTrainingDummy(parent, position, index)
-    local model = Instance.new("Model")
-    model.Name = "TrainingDummy" .. index
-    model:SetAttribute("TrainingDummy", true)
-    model.Parent = parent
-
-    local root = makePart(model, "HumanoidRootPart", Vector3.new(2, 2, 1),
-        position + Vector3.new(0, 3, 0), Color3.fromRGB(80, 90, 110), Enum.Material.Metal)
-    root.Transparency = 1
-    root.CanCollide = false
-
-    local torso = makePart(model, "Torso", Vector3.new(2.5, 3, 1.3),
-        position + Vector3.new(0, 3, 0), Color3.fromRGB(90, 125, 145), Enum.Material.Metal)
-    local head = makePart(model, "Head", Vector3.new(1.7, 1.7, 1.7),
-        position + Vector3.new(0, 5.4, 0), Color3.fromRGB(215, 205, 180), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-    local humanoid = Instance.new("Humanoid")
-    humanoid.MaxHealth = 250
-    humanoid.Health = 250
-    humanoid.DisplayName = "Alvo de treino"
-    humanoid.Parent = model
-
-    local rootWeld = Instance.new("WeldConstraint")
-    rootWeld.Part0 = root
-    rootWeld.Part1 = torso
-    rootWeld.Parent = root
-
-    local headWeld = Instance.new("WeldConstraint")
-    headWeld.Part0 = torso
-    headWeld.Part1 = head
-    headWeld.Parent = torso
-
-    model.PrimaryPart = root
-    task.spawn(function()
-        while model.Parent and humanoid.Health > 0 do
-            task.wait(1)
-            if humanoid.Health < humanoid.MaxHealth then
-                humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 12)
-            end
-        end
-        while model.Parent and humanoid.Health <= 0 do
-            task.wait(3)
-            if model.Parent then
-                humanoid.Health = humanoid.MaxHealth
-            end
-        end
-    end)
+local function poster(pos,title,copy,accent)
+ local p=part(arena,"OriginalPoster",Vector3.new(8,10,.3),pos,C.white);local g=Instance.new("SurfaceGui");g.Face=Enum.NormalId.Front;g.Parent=p
+ local a=Instance.new("TextLabel");a.Size=UDim2.new(1,-8,.4,0);a.Position=UDim2.fromOffset(4,5);a.BackgroundTransparency=1;a.Text=title;a.TextColor3=accent;a.TextScaled=true;a.Font=Enum.Font.GothamBlack;a.Parent=g
+ local b=Instance.new("TextLabel");b.Size=UDim2.new(1,-12,.5,0);b.Position=UDim2.new(0,6,.45,0);b.BackgroundTransparency=1;b.Text=copy;b.TextColor3=C.dark;b.TextWrapped=true;b.TextScaled=true;b.Parent=g
 end
-
--- Adds the atmospheric eclipse lighting stack without darkening gameplay visibility.
-local function configureLighting()
-    Lighting.ClockTime = 17.4
-    Lighting.Brightness = 3
-    Lighting.ExposureCompensation = 0.25
-    Lighting.Ambient = Color3.fromRGB(115, 125, 165)
-    Lighting.OutdoorAmbient = Color3.fromRGB(100, 110, 150)
-    Lighting.EnvironmentDiffuseScale = 0.45
-    Lighting.EnvironmentSpecularScale = 0.65
-
-    local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-    atmosphere.Density = 0.22
-    atmosphere.Offset = 0.1
-    atmosphere.Color = Color3.fromRGB(185, 195, 235)
-    atmosphere.Decay = Color3.fromRGB(80, 95, 145)
-    atmosphere.Glare = 0.18
-    atmosphere.Haze = 0.8
-    atmosphere.Parent = Lighting
-
-    local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-    bloom.Intensity = 0.55
-    bloom.Size = 28
-    bloom.Threshold = 1.15
-    bloom.Parent = Lighting
-
-    local correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
-    correction.Brightness = 0.08
-    correction.Contrast = 0.12
-    correction.Saturation = 0.12
-    correction.TintColor = Color3.fromRGB(220, 225, 255)
-    correction.Parent = Lighting
-
-    local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
-    sky.CelestialBodiesShown = true
-    sky.StarCount = 3500
-    sky.SunAngularSize = 8
-    sky.MoonAngularSize = 18
-    sky.Parent = Lighting
+local function shop(x,name,accent)
+ local c=Vector3.new(x,8,-112);part(arena,name.."Facade",Vector3.new(38,16,2),c,C.white,Enum.Material.Concrete);part(arena,name.."Header",Vector3.new(38,2,2.4),c+Vector3.new(0,7,-.3),accent)
+ sign(arena,name.."Sign",name,c+Vector3.new(0,7,-1.5),Vector3.new(30,1.8,.3),C.white)
+ for i=-1,1 do local w=fragile(arena,name.."Glass",Vector3.new(9,8,.35),c+Vector3.new(i*11,-2,-1.2),C.glass,Enum.Material.Glass,20);w.Transparency=.38 end
+ part(arena,name.."Counter",Vector3.new(28,2,4),c+Vector3.new(0,-5,-4),C.blue)
 end
-
--- Builds the central arena, spectator structure, and separate training zone.
-function ArenaBuilder.Build()
-    if workspace:FindFirstChild("EclipseArena") then
-        configureLighting()
-        return
-    end
-
-    configureLighting()
-
-    local arena = Instance.new("Model")
-    arena.Name = "EclipseArena"
-    arena.Parent = workspace
-
-    makePart(arena, "MainPlatform", Vector3.new(260, 6, 260),
-        Vector3.new(0, -3, 0), COLORS.Deep, Enum.Material.Slate)
-
-    -- Alternating radial floor inlays make the combat space readable.
-    for index = 1, 16 do
-        local angle = math.rad(index * 22.5)
-        local tile = makePart(arena, "FloorInlay" .. index, Vector3.new(5, 0.18, 112),
-            Vector3.new(0, 0.12, 0), index % 2 == 0 and Color3.fromRGB(38, 70, 90) or Color3.fromRGB(65, 52, 92),
-            Enum.Material.Neon)
-        tile.CFrame = CFrame.new(0, 0.12, 0) * CFrame.Angles(0, angle, 0)
-        tile.Transparency = 0.5
-        tile.CanCollide = false
-    end
-
-    -- A layered eclipse sigil glows beneath the center of the arena.
-    local outerRing = makePart(arena, "EclipseOuterRing", Vector3.new(0.3, 52, 52),
-        Vector3.new(0, 0.25, 0), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder)
-    outerRing.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-    outerRing.Transparency = 0.25
-
-    local coreDisk = makePart(arena, "EclipseCore", Vector3.new(0.34, 30, 30),
-        Vector3.new(0, 0.42, 0), Color3.fromRGB(30, 40, 72), Enum.Material.Neon, Enum.PartType.Cylinder)
-    coreDisk.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-    coreDisk.Transparency = 0.12
-
-    local innerRing = makePart(arena, "EclipseInner", Vector3.new(0.38, 17, 17),
-        Vector3.new(0, 0.62, 0), COLORS.Teal, Enum.Material.Neon, Enum.PartType.Cylinder)
-    innerRing.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-    innerRing.Transparency = 0.3
-
-    local boundary = Color3.fromRGB(80, 115, 155)
-    local walls = {
-        { Vector3.new(260, 28, 5), Vector3.new(0, 12, -130) },
-        { Vector3.new(90, 28, 5), Vector3.new(-85, 12, 130) },
-        { Vector3.new(90, 28, 5), Vector3.new(85, 12, 130) },
-        { Vector3.new(5, 28, 260), Vector3.new(-130, 12, 0) },
-        { Vector3.new(5, 28, 260), Vector3.new(130, 12, 0) },
-    }
-    for index, wall in ipairs(walls) do
-        local part = makePart(arena, "ArenaBoundary" .. index, wall[1], wall[2],
-            boundary, Enum.Material.ForceField)
-        part.Transparency = 0.55
-    end
-
-    -- Raised combat platforms, crystals, and cover create distinct fight lanes.
-    local zoneColors = { COLORS.Teal, COLORS.Gold, COLORS.Violet }
-    for index = 1, 12 do
-        local angle = math.rad((index - 1) * 30)
-        local position = Vector3.new(math.cos(angle) * 83, 0, math.sin(angle) * 83)
-        makePart(arena, "RaisedPlatform" .. index, Vector3.new(25, 3, 22),
-            position + Vector3.new(0, 5, 0), COLORS.Stone, Enum.Material.Metal)
-        makePart(arena, "Pillar" .. index, Vector3.new(7, 20, 7),
-            position + Vector3.new(0, -7, 0), COLORS.Stone, Enum.Material.Slate)
-        addCrystal(arena, position + Vector3.new(0, 7, 0), zoneColors[(index - 1) % 3 + 1], index)
-    end
-
-    for index = 1, 8 do
-        local angle = math.rad((index - 1) * 45 + 22.5)
-        local position = Vector3.new(math.cos(angle) * 42, 0, math.sin(angle) * 42)
-        makePart(arena, "Cover" .. index, Vector3.new(12, 12, 12),
-            position + Vector3.new(0, 5, 0), Color3.fromRGB(45, 57, 82), Enum.Material.Slate)
-    end
-
-    -- Perimeter stands give the arena a visible battleground silhouette.
-    for tier = 1, 3 do
-        local radius = 142 + tier * 7
-        for segment = 1, 24 do
-            local angle = math.rad((segment - 1) * 15)
-            local seat = makePart(arena, "SpectatorStand", Vector3.new(13, 3, 7),
-                Vector3.new(math.cos(angle) * radius, tier * 4, math.sin(angle) * radius),
-                tier == 2 and COLORS.Gold or COLORS.Stone, Enum.Material.Metal)
-            seat.CFrame = CFrame.lookAt(seat.Position, Vector3.new(0, seat.Position.Y, 0))
-        end
-    end
-
-    -- A suspended eclipse sculpture provides a recognizable skyline landmark.
-    local eclipseMoon = makePart(arena, "SkyEclipseMoon", Vector3.new(34, 34, 34),
-        Vector3.new(0, 142, -176), Color3.fromRGB(12, 18, 35), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-    eclipseMoon.CanCollide = false
-    local moonLight = Instance.new("PointLight")
-    moonLight.Color = COLORS.Teal
-    moonLight.Range = 45
-    moonLight.Brightness = 1.8
-    moonLight.Parent = eclipseMoon
-
-    local eclipseHalo = makePart(arena, "SkyEclipseHalo", Vector3.new(2, 46, 46),
-        Vector3.new(0, 142, -176), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder)
-    eclipseHalo.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-    eclipseHalo.Transparency = 0.2
-    eclipseHalo.CanCollide = false
-
-    addSign(arena, Vector3.new(0, 23, -118), 0)
-    addSign(arena, Vector3.new(0, 23, 118), math.pi)
-
-    -- Spawn pads sit around the outside of the main fighting circle.
-    for index = 1, 8 do
-        local angle = math.rad((index - 1) * 45)
-        local spawn = Instance.new("SpawnLocation")
-        spawn.Name = "ArenaSpawn" .. index
-        spawn.Size = Vector3.new(10, 1, 10)
-        spawn.Position = Vector3.new(math.cos(angle) * 108, 1, math.sin(angle) * 108)
-        spawn.Anchored = true
-        spawn.Neutral = true
-        spawn.Duration = 2
-        spawn.Color = zoneColors[(index - 1) % 3 + 1]
-        spawn.Material = Enum.Material.Neon
-        spawn.Parent = arena
-    end
-
-    -- Training yard is isolated from the FFA combat ring.
-    local trainingCenter = Vector3.new(0, 0, 188)
-    makePart(arena, "TrainingWalkway", Vector3.new(24, 3, 34),
-        Vector3.new(0, -1.5, 143), Color3.fromRGB(34, 66, 76), Enum.Material.Metal)
-    makePart(arena, "TrainingFloor", Vector3.new(90, 4, 72),
-        trainingCenter + Vector3.new(0, -2, 0), Color3.fromRGB(29, 53, 66), Enum.Material.Slate)
-
-    local trainingSign = makePart(arena, "TrainingSign", Vector3.new(46, 9, 1),
-        trainingCenter + Vector3.new(0, 14, -31), Color3.fromRGB(12, 22, 38), Enum.Material.Metal)
-    local surface = Instance.new("SurfaceGui")
-    surface.Face = Enum.NormalId.Front
-    surface.Parent = trainingSign
-    local signText = Instance.new("TextLabel")
-    signText.Size = UDim2.fromScale(1, 1)
-    signText.BackgroundTransparency = 1
-    signText.Text = "ÁREA DE TREINO • ALVOS REGENERATIVOS"
-    signText.TextColor3 = COLORS.Teal
-    signText.TextScaled = true
-    signText.Font = Enum.Font.GothamBold
-    signText.Parent = surface
-
-    for index = 1, 4 do
-        addTrainingDummy(arena, trainingCenter + Vector3.new(-27 + (index - 1) * 18, 0, 3), index)
-    end
+local function dummy(pos,index)
+ local model=Instance.new("Model");model.Name="TrainingDummy"..index;model:SetAttribute("TrainingDummy",true);model.Parent=arena
+ local root=part(model,"HumanoidRootPart",Vector3.new(2,2,1),pos+Vector3.new(0,3,0),C.dark);root.Transparency=1;root.CanCollide=false
+ local torso=part(model,"Torso",Vector3.new(2.5,3,1.3),pos+Vector3.new(0,3,0),C.blue,Enum.Material.Metal)
+ local head=part(model,"Head",Vector3.new(1.5,1.5,1.5),pos+Vector3.new(0,5.3,0),C.white);head.Shape=Enum.PartType.Ball
+ local h=Instance.new("Humanoid");h.MaxHealth=250;h.Health=250;h.DisplayName="Alvo de treino";h.Parent=model
+ for _,pair in ipairs({{root,torso},{torso,head}}) do local w=Instance.new("WeldConstraint");w.Part0=pair[1];w.Part1=pair[2];w.Parent=pair[1] end
+ model.PrimaryPart=root
+ task.spawn(function() while model.Parent do task.wait(1);if h.Health<=0 then task.wait(2);if model.Parent then h.Health=h.MaxHealth end elseif h.Health<h.MaxHealth then h.Health=math.min(h.MaxHealth,h.Health+12) end end end)
 end
-
-return ArenaBuilder
+local function setupLight()
+ Lighting.ClockTime=13.2;Lighting.Brightness=3;Lighting.ExposureCompensation=.1;Lighting.Ambient=Color3.fromRGB(155,165,172);Lighting.OutdoorAmbient=Color3.fromRGB(175,185,190);Lighting.EnvironmentDiffuseScale=.8;Lighting.EnvironmentSpecularScale=.35
+ local a=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere");a.Density=.12;a.Offset=.15;a.Color=Color3.fromRGB(215,232,241);a.Decay=Color3.fromRGB(175,196,208);a.Glare=.05;a.Haze=.25;a.Parent=Lighting
+ local b=Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect");b.Intensity=.12;b.Size=18;b.Threshold=1.6;b.Parent=Lighting
+ local cc=Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect");cc.Brightness=.02;cc.Contrast=.04;cc.Saturation=-.02;cc.TintColor=Color3.fromRGB(245,249,250);cc.Parent=Lighting
+ local sky=Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky");sky.CelestialBodiesShown=true;sky.StarCount=0;sky.SunAngularSize=12;sky.MoonAngularSize=0;sky.Parent=Lighting
+end
+function A.Build()
+ local old=workspace:FindFirstChild("EclipseArena");if old then old:Destroy() end;setupLight()
+ arena=Instance.new("Model");arena.Name="EclipseArena";arena.Parent=workspace
+ part(arena,"StationPlazaFloor",Vector3.new(260,6,260),Vector3.new(0,-3,0),C.floor,Enum.Material.Concrete)
+ for x=-120,120,20 do part(arena,"PavingJoint",Vector3.new(.12,.03,250),Vector3.new(x,.04,0),Color3.fromRGB(185,194,198)) end
+ for z=-120,120,20 do part(arena,"PavingJoint",Vector3.new(250,.03,.12),Vector3.new(0,.04,z),Color3.fromRGB(185,194,198)) end
+ for _,z in ipairs({-54,54}) do part(arena,"TactileStrip",Vector3.new(210,.08,2.2),Vector3.new(0,.12,z),C.yellow);for x=-100,100,4 do part(arena,"TactileRidge",Vector3.new(.12,.04,1.8),Vector3.new(x,.19,z),Color3.fromRGB(255,220,120)) end end
+ for _,x in ipairs({-9,9}) do part(arena,"Rail",Vector3.new(1.4,.18,210),Vector3.new(x,.05,-5),C.dark,Enum.Material.Metal) end
+ for z=-108,92,5 do part(arena,"Sleeper",Vector3.new(22,.22,1.2),Vector3.new(0,.02,z),Color3.fromRGB(110,119,122),Enum.Material.WoodPlanks) end
+ part(arena,"PlatformEdge",Vector3.new(230,.22,1.4),Vector3.new(0,.18,-103),C.yellow)
+ part(arena,"MetroTrainBody",Vector3.new(68,12,18),Vector3.new(0,7,-82),C.white,Enum.Material.Metal);part(arena,"TrainBlueBand",Vector3.new(68.2,2,18.2),Vector3.new(0,3,-82),C.blue)
+ for x=-27,27,9 do local w=part(arena,"TrainWindow",Vector3.new(7,4,.3),Vector3.new(x,8,-72.7),C.glass,Enum.Material.Glass);w.Transparency=.35 end
+ for x=-72,72,24 do for z=-36,84,40 do part(arena,"StationPillar",Vector3.new(5,23,5),Vector3.new(x,11.5,z),C.white,Enum.Material.Concrete);part(arena,"PillarStripe",Vector3.new(5.1,1.1,5.1),Vector3.new(x,18,z),(x+z)%3==0 and C.cyan or C.blue);part(arena,"PillarBase",Vector3.new(6,.8,6),Vector3.new(x,.4,z),Color3.fromRGB(185,194,198),Enum.Material.Concrete) end end
+ shop(-72,"ECLIPSE STORE",C.blue);shop(0,"CAFÉ LUNAR",C.cyan);shop(72,"ARENA SHOP",C.green)
+ poster(Vector3.new(-119,8,-30),"ESTAÇÃO ECLIPSE","Conecte-se. Treine. Supere seus limites.",C.blue);poster(Vector3.new(119,8,-30),"DESAFIO DIÁRIO","Entre na arena e conquiste seu lugar.",C.cyan)
+ for _,z in ipairs({-28,30,90}) do for _,x in ipairs({-96,96}) do fragile(arena,"BenchSeat",Vector3.new(12,.7,2.2),Vector3.new(x,2.2,z),C.blue,Enum.Material.WoodPlanks,28);fragile(arena,"BenchBack",Vector3.new(12,2.4,.6),Vector3.new(x,3.6,z+.8),C.blue,Enum.Material.Metal,28);for side=-1,1,2 do fragile(arena,"BenchLeg",Vector3.new(.65,2,1.5),Vector3.new(x+side*4.5,1.1,z),C.dark,Enum.Material.Metal,22) end end end
+ for i=1,8 do local x=(i%2==0 and 1 or -1)*(42+(i%3)*8);local z=-12+math.floor(i/2)*22;fragile(arena,"SupplyCrate",Vector3.new(4,4,4),Vector3.new(x,2,z),Color3.fromRGB(177,145,105),Enum.Material.WoodPlanks,30) end
+ for _,x in ipairs({-112,112}) do local w=fragile(arena,"GlassPartition",Vector3.new(.4,10,26),Vector3.new(x,5,40),C.glass,Enum.Material.Glass,22);w.Transparency=.42 end
+ local zone=part(arena,"KingZoneOutline",Vector3.new(.18,48,48),Vector3.new(0,.11,0),C.blue);zone.Shape=Enum.PartType.Cylinder;zone.CFrame*=CFrame.Angles(0,0,math.pi/2);zone.Transparency=.62;zone.CanCollide=false;zone.CanQuery=false
+ for _,ang in ipairs({0,90,180,270}) do local r=math.rad(ang);local m=part(arena,"ZoneMarker",Vector3.new(1.5,.08,7),Vector3.new(math.cos(r)*25,.17,math.sin(r)*25),C.blue);m.CFrame=CFrame.new(m.Position)*CFrame.Angles(0,r,0) end
+ sign(arena,"Wayfinding","ECLIPSE ARENA  •  PLATAFORMA CENTRAL",Vector3.new(0,19,-122),Vector3.new(46,5,1),C.white)
+ part(arena,"TrainingWalkway",Vector3.new(24,3,34),Vector3.new(0,-1.5,143),C.white,Enum.Material.Concrete);part(arena,"TrainingFloor",Vector3.new(90,4,72),Vector3.new(0,-2,188),C.floor,Enum.Material.Concrete)
+ sign(arena,"TrainingSign","ÁREA DE TREINO  •  ALVOS REGENERATIVOS",Vector3.new(0,13,151),Vector3.new(44,7,1),C.white)
+ for i=1,4 do dummy(Vector3.new(-27+(i-1)*18,0,188),i) end
+ for side=-1,1,2 do for step=1,7 do part(arena,"StationStair",Vector3.new(18,1,3),Vector3.new(side*105,step*.65,70+step*2.5),C.white,Enum.Material.Concrete) end end
+ for i=1,8 do local a=math.rad((i-1)*45);local s=Instance.new("SpawnLocation");s.Name="ArenaSpawn"..i;s.Size=Vector3.new(8,.6,8);s.Position=Vector3.new(math.cos(a)*106,.3,math.sin(a)*106);s.Anchored=true;s.Neutral=true;s.Duration=2;s.Color=C.blue;s.Material=Enum.Material.SmoothPlastic;s.Parent=arena end
+end
+function A.DamageAt(pos,power)
+ if not arena or typeof(pos)~="Vector3" or typeof(power)~="number" then return 0 end
+ local now=os.clock();if now-windowStart>=1 then windowStart,brokenCount=now,0 end
+ local total=0
+ for _,p in ipairs(CollectionService:GetTagged("EclipseBreakable")) do
+  if brokenCount>=6 then break end
+  if p:IsA("BasePart") and p:IsDescendantOf(arena) and not p:GetAttribute("Broken") and (p.Position-pos).Magnitude<=10 and power>=15 then
+   local hp=(p:GetAttribute("BreakHP") or 30)-math.clamp(power,15,60);p:SetAttribute("BreakHP",hp)
+   if hp<=0 then
+    p:SetAttribute("Broken",true);brokenCount+=1;total+=1;local parent=p.Parent;local template=p:Clone();template.Anchored=true;template:SetAttribute("Broken",false);template:SetAttribute("BreakHP",template:GetAttribute("BreakMaxHP") or 30);CollectionService:RemoveTag(p,"EclipseBreakable")
+    p.Anchored=false;p.CanCollide=true;p.AssemblyLinearVelocity=Vector3.new(math.random(-24,24),math.random(12,28),math.random(-24,24));p.AssemblyAngularVelocity=Vector3.new(math.random(-8,8),math.random(-8,8),math.random(-8,8))
+    local sound=Instance.new("Sound");sound.SoundId="rbxasset://sounds/switch.wav";sound.Volume=.35;sound.Parent=p;sound:Play();Debris:AddItem(p,7)
+    task.delay(30,function() if parent and parent.Parent and arena and arena.Parent then local replacement=template:Clone();replacement.CFrame=template.CFrame;replacement.Parent=parent;CollectionService:AddTag(replacement,"EclipseBreakable") end;template:Destroy() end)
+   end
+  end
+ end
+ return total
+end
+return A

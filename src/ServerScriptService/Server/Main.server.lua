@@ -100,19 +100,20 @@ local function applyTitle(player, character, data)
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "EclipseTitle"
-    billboard.Size = UDim2.fromOffset(190, 30)
-    billboard.StudsOffset = Vector3.new(0, 2.8, 0)
-    billboard.AlwaysOnTop = true
+    billboard.Size = UDim2.fromOffset(118, 18)
+    billboard.StudsOffset = Vector3.new(0, 3.35, 0)
+    billboard.AlwaysOnTop = false
+    billboard.MaxDistance = 65
     billboard.Parent = head
-
     local label = Instance.new("TextLabel")
     label.Size = UDim2.fromScale(1, 1)
     label.BackgroundTransparency = 1
     label.Text = titleName
     label.TextColor3 = titleColor
-    label.TextStrokeTransparency = 0.3
-    label.Font = Enum.Font.GothamBold
-    label.TextScaled = true
+    label.TextStrokeTransparency = 0.65
+    label.Font = Enum.Font.GothamMedium
+    label.TextSize = 11
+    label.TextScaled = false
     label.Parent = billboard
 
     if isVip and root and not root:FindFirstChild("EclipseVIPAura") then
@@ -178,32 +179,18 @@ local function applyFighterAppearance(player, character)
     aura.Name = "EclipseFighterAura"
     aura.Parent = root
 
-    local ornament = Instance.new("Part")
-    ornament.Name = characterId .. "SignatureOrnament"
-    ornament.Anchored = false
-    ornament.CanCollide = false
-    ornament.Massless = true
-    ornament.Material = Enum.Material.Neon
-    ornament.Color = kit.Accent
-    ornament.Size = characterId == "Mira" and Vector3.new(0.35, 0.35, 2.8)
-        or characterId == "Sable" and Vector3.new(1.5, 0.25, 1.5)
-        or Vector3.new(0.45, 2.2, 0.8)
-    ornament.Shape = characterId == "Mira" and Enum.PartType.Cylinder
-        or characterId == "Sable" and Enum.PartType.Ball or Enum.PartType.Block
-    ornament.CFrame = head.CFrame * CFrame.new(0, characterId == "Mira" and 1.25
-        or characterId == "Sable" and 0.9 or 0.1, -0.65)
-    ornament.Parent = look
+    -- Avatar body palette replaces the misplaced teal face ornament.
+    local bodyColors = character:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors")
+    local baseColor = kit.Accent:Lerp(Color3.fromRGB(34, 45, 62), 0.72)
+    local lightColor = kit.Accent:Lerp(Color3.fromRGB(235, 240, 242), 0.55)
+    bodyColors.HeadColor3 = lightColor
+    bodyColors.TorsoColor3 = baseColor
+    bodyColors.LeftArmColor3 = baseColor
+    bodyColors.RightArmColor3 = baseColor
+    bodyColors.LeftLegColor3 = Color3.fromRGB(42, 52, 66)
+    bodyColors.RightLegColor3 = Color3.fromRGB(42, 52, 66)
+    bodyColors.Parent = character
 
-    local weld = Instance.new("WeldConstraint")
-    weld.Part0 = head
-    weld.Part1 = ornament
-    weld.Parent = ornament
-
-    local light = Instance.new("PointLight")
-    light.Color = kit.Accent
-    light.Range = 10
-    light.Brightness = 0.8
-    light.Parent = ornament
 end
 
 -- Resets character flags and connects death handling for the new life.

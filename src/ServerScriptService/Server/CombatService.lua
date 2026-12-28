@@ -6,6 +6,7 @@ local DataService = require(script.Parent.DataService)
 local Ragdoll = require(script.Parent.Ragdoll)
 local GamepassService = require(script.Parent.GamepassService)
 local Progression = require(script.Parent.ProgressionService)
+local ArenaBuilder = require(script.Parent.ArenaBuilder)
 
 local Combat = {}
 local states = {}
@@ -418,6 +419,7 @@ function Combat.Handle(player, action, payload, remote)
         end
 
         if finisher then
+            ArenaBuilder.DamageAt(root.Position + root.CFrame.LookVector * 5, 22)
             remote:FireAllClients("Finisher", player.DisplayName, finisherType, root.Position, kit.Accent)
         end
 
