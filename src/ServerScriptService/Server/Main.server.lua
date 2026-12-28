@@ -323,8 +323,12 @@ local function onPlayerAdded(player)
     player:SetAttribute("Killstreak", 0)
     local topRows = Progression.GetGlobalTop()
     notifyRemote:FireClient(player, "GlobalTop", topRows)
-    notifyRemote:FireClient(player, "ClientSettings", data.Settings)
-    notifyRemote:FireClient(player, "CollectionData", {titles=data.OwnedTitles,emotes=data.OwnedEmotes,skins=data.OwnedSkins,flashes=data.OwnedFlashes,equippedTitle=data.EquippedTitle,equippedEmote=data.EquippedEmote,equippedSkin=data.EquippedSkin,equippedFlash=data.EquippedFlash})
+    task.delay(1.5, function()
+        if player.Parent then
+            notifyRemote:FireClient(player, "ClientSettings", data.Settings)
+            notifyRemote:FireClient(player, "CollectionData", {titles=data.OwnedTitles,emotes=data.OwnedEmotes,skins=data.OwnedSkins,flashes=data.OwnedFlashes,equippedTitle=data.EquippedTitle,equippedEmote=data.EquippedEmote,equippedSkin=data.EquippedSkin,equippedFlash=data.EquippedFlash})
+        end
+    end)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
