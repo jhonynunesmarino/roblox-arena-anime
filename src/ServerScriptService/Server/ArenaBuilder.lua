@@ -653,8 +653,8 @@ function A.Build()
         w.Transparency=.35
     end
 
-    -- Breakable pillars are single pieces
-    intact pillars alone keep decorative stripes and bases.
+    -- Breakable pillars are single pieces.
+    -- Intact pillars alone keep decorative stripes and bases.
     for x = -96, -48, 24 do
         for z = -36, 84, 40 do
             if x == -72 and z == 44 then
