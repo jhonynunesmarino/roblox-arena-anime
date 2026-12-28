@@ -256,10 +256,10 @@ sign(model,"NPCLabel",name,pos+Vector3.new(0,6.2,-.2),Vector3.new(4,.5,.2),C.whi
 end
 -- Connected city districts and navigation landmarks.
 local function buildCity()
-fragile(arena,"BreakableBoulevardWest",Vector3.new(280,2,34),Vector3.new(250,-1,0),C.road,Enum.Material.Asphalt,180)
-fragile(arena,"BreakableBoulevardEast",Vector3.new(300,2,34),Vector3.new(690,-1,0),C.road,Enum.Material.Asphalt,180)
-fragile(arena,"BreakableBoulevardNorth",Vector3.new(34,2,270),Vector3.new(420,-1,270),C.road,Enum.Material.Asphalt,180)
-fragile(arena,"BreakableBoulevardSouth",Vector3.new(34,2,290),Vector3.new(420,-1,-285),C.road,Enum.Material.Asphalt,180)
+for x=130,370,40 do fragile(arena,"BreakableBoulevardSection",Vector3.new(40,2,34),Vector3.new(x,-1,0),C.road,Enum.Material.Asphalt,95) end
+for x=558.75,821.25,37.5 do fragile(arena,"BreakableBoulevardSection",Vector3.new(37.5,2,34),Vector3.new(x,-1,0),C.road,Enum.Material.Asphalt,95) end
+for z=135,405,38.6 do fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,38.6),Vector3.new(420,-1,z),C.road,Enum.Material.Asphalt,95) end
+for z=-412.5,-157.5,36.25 do fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,36.25),Vector3.new(420,-1,z),C.road,Enum.Material.Asphalt,95) end
 part(arena,"CentralCrossing",Vector3.new(230,3,230),Vector3.new(420,-2,0),Color3.fromRGB(229,222,211),
     Enum.Material.Concrete)
 for lane=-3,3 do
@@ -370,12 +370,12 @@ end
 -- Continuous boulevard sidewalks, raised curbs and white road-edge markings.
 for _,side in ipairs({-1,1}) do
  local z=side*24
- fragile(arena,"LongPaleSidewalk",Vector3.new(730,.65,10),Vector3.new(475,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,150)
+ for x=130,850,36 do fragile(arena,"LongPaleSidewalk",Vector3.new(36,.65,10),Vector3.new(x,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,65) end
  part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
  part(arena,"RoadEdgeLine",Vector3.new(730,.12,.28),Vector3.new(475,.08,side*15.5),C.white)
 end
 for _,side in ipairs({-1,1}) do
- fragile(arena,"CrossStreetSidewalk",Vector3.new(10,.65,690),Vector3.new(420+side*24,.325,0),Color3.fromRGB(205,207,207),Enum.Material.Concrete,150)
+ for z=-390,390,36 do fragile(arena,"CrossStreetSidewalk",Vector3.new(10,.65,36),Vector3.new(420+side*24,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,65) end
  part(arena,"CrossStreetCurb",Vector3.new(.8,.8,690),Vector3.new(420+side*17.5,.4,0),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
  part(arena,"CrossStreetEdgeLine",Vector3.new(.28,.12,690),Vector3.new(420+side*15.5,.08,0),C.white)
 end
@@ -420,8 +420,8 @@ fenceRun(300,-465,14,8,true);fenceRun(300,-465,14,8,false)
 for i=0,5 do local x=560+i*42;local z=255+(i%2)*45;local trunk=part(arena,"DryTreeTrunk",Vector3.new(1.2,9,1.2),Vector3.new(x,4.5,z),Color3.fromRGB(104,72,48),Enum.Material.Wood);for branch=1,4 do local limb=part(arena,"DryTreeBranch",Vector3.new(.55,5,.55),trunk.Position+Vector3.new((branch-2.5)*1.2,2.5,(branch%2==0 and 1 or -1)*.7),Color3.fromRGB(112,79,52),Enum.Material.Wood);limb.CFrame=CFrame.new(limb.Position)*CFrame.Angles(0,0,math.rad((branch-2.5)*22)) end end
 local tc=Vector3.new(555,-8,0)
 part(arena,"UnderpassFloor",Vector3.new(18,1,66),tc,Color3.fromRGB(85,91,98),Enum.Material.Metal)
-part(arena,"UnderpassCeiling",Vector3.new(18,1,66),tc+Vector3.new(0,9,0),C.dark,Enum.Material.Metal)
-for side=-1,1,2 do local wall=part(arena,"CheckerMetalTunnelWall",Vector3.new(1,9,66),tc+Vector3.new(side*8.5,4.5,0),Color3.fromRGB(118,128,137),Enum.Material.DiamondPlate);wall.Reflectance=.08;local ramp=part(arena,"UnderpassAccessRamp",Vector3.new(18,1,18),Vector3.new(555,-3.5,side*41),Color3.fromRGB(155,160,165),Enum.Material.Concrete);ramp.CFrame=CFrame.new(ramp.Position)*CFrame.Angles(math.rad(side*18),0,0);for step=1,5 do part(arena,"UnderpassStair",Vector3.new(18,.7,2.4),Vector3.new(555,-step*1.2,side*(28+step*2)),C.white,Enum.Material.Concrete) end end
+part(arena,"UnderpassCeiling",Vector3.new(18,1,66),tc+Vector3.new(0,6.5,0),C.dark,Enum.Material.Metal)
+for side=-1,1,2 do local wall=part(arena,"CheckerMetalTunnelWall",Vector3.new(1,7.5,66),tc+Vector3.new(side*8.5,3.75,0),Color3.fromRGB(118,128,137),Enum.Material.DiamondPlate);wall.Reflectance=.08;local ramp=part(arena,"UnderpassAccessRamp",Vector3.new(18,1,18),Vector3.new(555,-3.5,side*41),Color3.fromRGB(155,160,165),Enum.Material.Concrete);ramp.CFrame=CFrame.new(ramp.Position)*CFrame.Angles(math.rad(side*18),0,0);for step=1,5 do part(arena,"UnderpassStair",Vector3.new(18,.7,2.4),Vector3.new(555,-step*1.2,side*(28+step*2)),C.white,Enum.Material.Concrete) end end
 -- Low-rise storefront glazing and signal posts add destructible street-level detail.
 for _,x in ipairs({585,670,755,840}) do
 for _,z in ipairs({-42,42}) do
@@ -928,6 +928,7 @@ brokenCount+=1
 total+=1
 local parent=p.Parent
 local template=p:Clone()
+if string.find(p.Name,"BoulevardSection") then p.Color=Color3.fromRGB(118,123,130);p.Material=Enum.Material.Concrete end
 template.Anchored=true
 template:SetAttribute("Broken",false)
 template:SetAttribute("BreakHP",template:GetAttribute("BreakMaxHP") or 30)
