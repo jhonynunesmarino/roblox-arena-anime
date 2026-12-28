@@ -233,3 +233,4 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 saveSettingsLocal=function() syncSettings();updateRain() end
 syncSettings();updateRain()
+act:FireServer("RequestMenuData",{})
