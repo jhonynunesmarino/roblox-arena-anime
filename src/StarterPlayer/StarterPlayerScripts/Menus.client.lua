@@ -1,49 +1,214 @@
+-- Eclipse Arena original menus: collection, shop, gifts, settings and voice.
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local Lighting=game:GetService("Lighting")
 local Marketplace=game:GetService("MarketplaceService")
-local TweenService=game:GetService("TweenService")
-local p=Players.LocalPlayer;local cfg=require(RS.Shared.GameConfig);local rem=RS:WaitForChild("EclipseRemotes");local act=rem:WaitForChild("Action");local notify=rem:WaitForChild("Notify");local pg=p:WaitForChild("PlayerGui")
+local SoundService=game:GetService("SoundService")
+local RunService=game:GetService("RunService")
+local UIS=game:GetService("UserInputService")
+local p=Players.LocalPlayer
+local cfg=require(RS.Shared.GameConfig)
+local rem=RS:WaitForChild("EclipseRemotes")
+local act=rem:WaitForChild("Action")
+local notify=rem:WaitForChild("Notify")
+local pg=p:WaitForChild("PlayerGui")
 local gui=Instance.new("ScreenGui");gui.Name="EclipseMenus";gui.ResetOnSpawn=false;gui.DisplayOrder=40;gui.Parent=pg
-local function corner(o) local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,9);c.Parent=o end
-local function btn(parent,txt,pos,size,fn) local b=Instance.new("TextButton");b.Text=txt;b.Position=pos;b.Size=size;b.BackgroundColor3=Color3.fromRGB(38,51,68);b.TextColor3=Color3.new(1,1,1);b.Font=Enum.Font.GothamBold;b.TextSize=11;b.TextWrapped=true;b.Parent=parent;corner(b);b.Activated:Connect(fn);return b end
-local top=Instance.new("Frame");top.Size=UDim2.new(.98,0,0,42);top.Position=UDim2.new(.01,0,0,5);top.BackgroundColor3=Color3.fromRGB(8,11,17);top.Parent=gui;corner(top)
-local panel=Instance.new("Frame");panel.Size=UDim2.new(.86,0,.76,0);panel.Position=UDim2.new(.07,0,.14,0);panel.BackgroundColor3=Color3.fromRGB(13,20,31);panel.Visible=false;panel.Parent=gui;corner(panel)
-local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-48,0,40);title.Position=UDim2.fromOffset(12,4);title.BackgroundTransparency=1;title.Text="ECLIPSE ARENA";title.TextColor3=Color3.new(1,1,1);title.Font=Enum.Font.GothamBlack;title.TextSize=17;title.Parent=panel
-btn(panel,"×",UDim2.new(1,-38,0,6),UDim2.fromOffset(30,30),function() panel.Visible=false end)
-local body=Instance.new("ScrollingFrame");body.Position=UDim2.fromOffset(10,48);body.Size=UDim2.new(1,-20,1,-58);body.BackgroundTransparency=1;body.AutomaticCanvasSize=Enum.AutomaticSize.Y;body.CanvasSize=UDim2.new();body.Parent=panel
+local scale=Instance.new("UIScale");scale.Parent=gui
+local function corner(o,r) local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,r or 8);c.Parent=o end
+local function button(parent,txt,pos,size,fn)
+ local b=Instance.new("TextButton");b.Text=txt;b.Position=pos;b.Size=size;b.BackgroundColor3=Color3.fromRGB(39,52,69);b.TextColor3=Color3.fromRGB(242,246,252);b.Font=Enum.Font.GothamBold;b.TextSize=11;b.TextWrapped=true;b.AutoButtonColor=true;b.Parent=parent;corner(b);b.Activated:Connect(fn);return b
+end
+local function text(parent,txt,pos,size)
+ local t=Instance.new("TextLabel");t.Text=txt;t.Position=pos;t.Size=size;t.BackgroundTransparency=1;t.TextColor3=Color3.fromRGB(225,235,246);t.Font=Enum.Font.GothamMedium;t.TextSize=12;t.TextWrapped=true;t.TextXAlignment=Enum.TextXAlignment.Left;t.Parent=parent;return t
+end
+local function input(parent,placeholder,pos,size)
+ local t=Instance.new("TextBox");t.PlaceholderText=placeholder;t.Text="";t.Position=pos;t.Size=size;t.BackgroundColor3=Color3.fromRGB(26,36,51);t.TextColor3=Color3.new(1,1,1);t.PlaceholderColor3=Color3.fromRGB(155,168,184);t.Font=Enum.Font.Gotham;t.TextSize=12;t.ClearTextOnFocus=false;t.Parent=parent;corner(t);return t
+end
+local top=Instance.new("Frame");top.Name="TopPill";top.Size=UDim2.new(.985,0,0,42);top.Position=UDim2.new(.0075,0,0,5);top.BackgroundColor3=Color3.fromRGB(7,10,16);top.Parent=gui;corner(top,22)
+local panel=Instance.new("Frame");panel.Size=UDim2.new(.88,0,.78,0);panel.Position=UDim2.new(.06,0,.13,0);panel.BackgroundColor3=Color3.fromRGB(12,19,30);panel.Visible=false;panel.Parent=gui;corner(panel,14)
+local title=text(panel,"ECLIPSE ARENA",UDim2.fromOffset(14,7),UDim2.new(1,-60,0,30));title.Font=Enum.Font.GothamBlack;title.TextSize=18
+button(panel,"×",UDim2.new(1,-42,0,6),UDim2.fromOffset(32,30),function() panel.Visible=false end)
+local tabs=Instance.new("Frame");tabs.Position=UDim2.fromOffset(10,42);tabs.Size=UDim2.new(1,-20,0,34);tabs.BackgroundTransparency=1;tabs.Parent=panel
+local body=Instance.new("ScrollingFrame");body.Position=UDim2.fromOffset(10,82);body.Size=UDim2.new(1,-20,1,-92);body.BackgroundTransparency=1;body.BorderSizePixel=0;body.ScrollBarThickness=5;body.AutomaticCanvasSize=Enum.AutomaticSize.Y;body.CanvasSize=UDim2.new();body.Parent=panel
+local inventory={titles={"Rookie"},emotes={},skins={},flashes={},equippedTitle="Rookie",equippedEmote="",equippedSkin="",equippedFlash=""}
+local settings={damage=true,shake=true,auto=false,scale=1,sfx=.7,music=.7,combat=.8,shadows=true,smoke=true,stats=false,invert=false,gravity=false,sunset=false,dark=false,rain=false}
+local activePage="";local selectedGiftTarget=nil;local giftCategory="Coins";local giftItem="";local giftAmount=100;local sprint=false
 local function clear() for _,v in ipairs(body:GetChildren()) do v:Destroy() end end
-local function item(y,text,fn) btn(body,text,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn) end
-local function open(name,rows) panel.Visible=true;title.Text=name;clear();for i,x in ipairs(rows) do item((i-1)*43,x[1],x[2]) end end
-local function shop()
- local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Entrega de Refrigerante • cura 18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens",function() act:FireServer("RandomDrop",{}) end}}
- for _,k in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local v=cfg.Gamepasses[k];table.insert(rows,{v.DisplayName.." • "..v.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,v.Id) end}) end
- table.insert(rows,{"Recompensa diária",function() act:FireServer("ClaimDaily",{}) end});open("LOJA",rows)
+local function row(y,caption,fn) return button(body,caption,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn) end
+local function pageTabs(items,selected,fn)
+ for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end
+ local w=1/#items
+ for i,name in ipairs(items) do button(tabs,name,UDim2.new((i-1)*w,2,0,0),UDim2.new(w,-4,1,0),function() fn(name) end) end
 end
-local function collection()
- local rows={};for _,v in ipairs({{"Dança","Dance"},{"Provocação","Taunt"},{"Pose de Poder","Power"},{"Reverência","Bow"}}) do table.insert(rows,{v[1].." • adquirir/equipar",function() act:FireServer("CollectionBuy",{category="Emote",id=v[2]}) end}) end
- for _,v in ipairs({{"Aurora Azul","Azure"},{"Rosa Crepuscular","Rose"},{"Menta Astral","Mint"},{"Ouro Solar","Gold"}}) do table.insert(rows,{v[1].." • skin",function() act:FireServer("CollectionBuy",{category="Skin",id=v[2]}) end}) end
- for _,v in ipairs({{"Nova de Vitória","Nova"},{"Chuva de Pétalas","Petals"},{"Cometa Final","Comet"}}) do table.insert(rows,{v[1].." • flash",function() act:FireServer("CollectionBuy",{category="Flash",id=v[2]}) end}) end
- for _,v in ipairs({{"Dança","Dance"},{"Provocação","Taunt"},{"Pose","Power"},{"Reverência","Bow"}}) do table.insert(rows,{ "Usar "..v[1],function() act:FireServer("PlayEmote",{id=v[2]}) end}) end
- open("COLEÇÃO • EMOTES / SKINS / VITÓRIAS",rows)
+local function show(name) activePage=name;panel.Visible=true;title.Text=name:upper();clear();for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end end
+local function syncSettings()
+ p:SetAttribute("EclipseSetting_damage",settings.damage);p:SetAttribute("EclipseSetting_shake",settings.shake)
+ scale.Scale=settings.scale
+ Lighting.GlobalShadows=settings.shadows
+ local grade=Lighting:FindFirstChild("EclipseLocalGrade") or Instance.new("ColorCorrectionEffect");grade.Name="EclipseLocalGrade";grade.Parent=Lighting
+ grade.Saturation=settings.invert and -0.9 or 0;grade.Contrast=settings.dark and .32 or 0
+ grade.TintColor=settings.sunset and Color3.fromRGB(255,190,145) or Color3.new(1,1,1)
+ local fov=workspace.CurrentCamera;if fov then fov.FieldOfView=settings.gravity and 73 or 70 end
+ for _,d in ipairs(workspace:GetDescendants()) do
+  if d:IsA("ParticleEmitter") and (string.find(string.lower(d.Name),"smoke") or string.find(string.lower(d.Name),"debris")) then d.Enabled=settings.smoke end
+ end
+ for _,groupName in ipairs({"EclipseEffects","EclipseMusic","EclipseCombat"}) do
+  local g=SoundService:FindFirstChild(groupName);if not g then g=Instance.new("SoundGroup");g.Name=groupName;g.Parent=SoundService end
+  g.Volume=groupName=="EclipseEffects" and settings.sfx or groupName=="EclipseMusic" and settings.music or settings.combat
+ end
 end
-local settings={damage=true,shake=true,auto=false,shadows=true,smoke=true,stats=false,invert=false,gravity=false,sunset=false,dark=false,rain=false,scale=1}
-local function config()
- local rows={};for _,v in ipairs({{"Contador de dano","damage"},{"Tremor de tela","shake"},{"Correr automático","auto"},{"Sombras","shadows"},{"Fumaça","smoke"},{"FPS / ping","stats"},{"Inverter cores","invert"},{"Gravidade visual","gravity"},{"Pôr do sol","sunset"},{"Escuridão","dark"},{"Chuva","rain"}}) do table.insert(rows,{v[1].." • "..(settings[v[2]] and "ON" or "OFF"),function() settings[v[2]]=not settings[v[2]];local c=Lighting:FindFirstChild("EclipseLocalGrade") or Instance.new("ColorCorrectionEffect");c.Name="EclipseLocalGrade";c.Parent=Lighting;c.Saturation=settings.invert and -0.8 or 0;c.Contrast=settings.dark and .3 or 0;c.TintColor=settings.sunset and Color3.fromRGB(255,190,140) or Color3.new(1,1,1);Lighting.GlobalShadows=settings.shadows;config() end}) end
- table.insert(rows,{"Escala UI • alterar",function() settings.scale=settings.scale>=1.2 and .8 or settings.scale+.1;gui.UIScale.Scale=settings.scale;config() end});open("CONFIGURAÇÕES",rows)
+local rainPart
+local function updateRain()
+ if settings.rain and not rainPart then
+  rainPart=Instance.new("Part");rainPart.Name="EclipseLocalRain";rainPart.Anchored=true;rainPart.CanCollide=false;rainPart.CanTouch=false;rainPart.CanQuery=false;rainPart.Transparency=1;rainPart.Size=Vector3.new(1,1,1);rainPart.Parent=workspace
+  local a=Instance.new("Attachment");a.Parent=rainPart
+  local e=Instance.new("ParticleEmitter");e.Name="EclipseRain";e.Texture="rbxasset://textures/particles/sparkles_main.dds";e.Rate=150;e.Lifetime=NumberRange.new(.65,1.1);e.Speed=NumberRange.new(45,60);e.Acceleration=Vector3.new(0,-18,0);e.SpreadAngle=Vector2.new(8,8);e.EmissionDirection=Enum.NormalId.Bottom;e.Size=NumberSequence.new(.045);e.Transparency=NumberSequence.new(.25);e.Parent=a
+ elseif not settings.rain and rainPart then rainPart:Destroy();rainPart=nil end
+end
+local function saveSettings()
+ syncSettings();updateRain();act:FireServer("SaveSettings",{settings=settings})
+end
+local function addToggle(rows,label,key)
+ table.insert(rows,{label.." • "..(settings[key] and "LIGADO" or "DESLIGADO"),function() settings[key]=not settings[key];saveSettings();renderSettings(activeSettingsTab) end})
+end
+local activeSettingsTab="Geral"
+local function renderSettings(tab)
+ activeSettingsTab=tab;show("CONFIGURAÇÕES");pageTabs({"Geral","Controles","Áudio","Desempenho","Diversão"},tab,function(n) renderSettings(n) end)
+ local rows={}
+ if tab=="Geral" then addToggle(rows,"Contador de dano","damage");addToggle(rows,"Tremor de tela","shake");addToggle(rows,"Correr automático","auto")
+ elseif tab=="Controles" then table.insert(rows,{"Correr automático • "..(settings.auto and "ON" or "OFF"),function() settings.auto=not settings.auto;saveSettings();renderSettings("Controles") end});table.insert(rows,{"Bloqueio de layout: use o botão superior para travar/destravar",function() end})
+ elseif tab=="Áudio" then
+  for _,v in ipairs({{"Efeitos","sfx"},{"Música","music"},{"Combate","combat"}}) do table.insert(rows,{v[1].." • "..math.floor(settings[v[2]]*100).."%",function() settings[v[2]]=settings[v[2]]<=0 and 1 or math.max(0,settings[v[2]]-.1);saveSettings();renderSettings("Áudio") end}) end
+ elseif tab=="Desempenho" then addToggle(rows,"Sombras","shadows");addToggle(rows,"Fumaça de destruição","smoke");addToggle(rows,"Contador FPS / ping","stats")
+ elseif tab=="Diversão" then addToggle(rows,"Inverter cores","invert");addToggle(rows,"Gravidade visual (câmera)","gravity");addToggle(rows,"Pôr do sol","sunset");addToggle(rows,"Escuridão","dark");addToggle(rows,"Chuva local","rain")
+ end
+ table.insert(rows,{"Escala da interface • "..string.format("%.2f",settings.scale),function() settings.scale=settings.scale>=1.3 and .75 or math.min(1.35,settings.scale+.1);saveSettings();renderSettings(tab) end})
+ for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
+end
+local function renderCollection(tab)
+ show("COLEÇÃO");pageTabs({"Emotes","Skins","Títulos","Vitórias"},tab,function(n) renderCollection(n) end)
+ local rows={}
+ if tab=="Emotes" then
+  for _,v in ipairs({{"Dança do Eclipse","Dance",180},{"Provocação Lunar","Taunt",220},{"Pose de Poder","Power",260},{"Reverência","Bow",120}}) do
+   local owned=table.find(inventory.emotes,v[2])~=nil
+   table.insert(rows,{v[1].." • "..(owned and "Possuído" or v[3].." moedas"),function()
+    if owned then act:FireServer("CollectionEquip",{category="Emote",id=v[2]});act:FireServer("PlayEmote",{id=v[2]}) else act:FireServer("CollectionBuy",{category="Emote",id=v[2]}) end
+   end})
+  end
+ elseif tab=="Skins" then
+  for _,v in ipairs({{"Aurora Azul","Azure",350},{"Rosa Crepuscular","Rose",450},{"Menta Astral","Mint",500},{"Ouro Solar","Gold",800}}) do
+   local owned=table.find(inventory.skins,v[2])~=nil;table.insert(rows,{v[1].." • "..(owned and (inventory.equippedSkin==v[2] and "Equipado" or "Equipar") or v[3].." moedas"),function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Skin",id=v[2]}) end})
+  end
+ elseif tab=="Títulos" then
+  for _,v in ipairs(cfg.Cosmetics.Titles) do
+   local owned=table.find(inventory.titles,v.Id)~=nil;local state=owned and (inventory.equippedTitle==v.Id and "Equipado" or "Equipar") or (v.RequiredKOs and (v.RequiredKOs.." KOs") or (v.Cost.." moedas"))
+   table.insert(rows,{v.Name.." • "..state,function() if owned then act:FireServer("CollectionEquip",{category="Title",id=v.Id}) elseif not v.RequiredKOs then act:FireServer("BuyCosmetic",{id=v.Id}) else title.Text="Requer "..v.RequiredKOs.." KOs" end end})
+  end
+ elseif tab=="Vitórias" then
+  for _,v in ipairs({{"Nova de Vitória","Nova",300},{"Chuva de Pétalas","Petals",400},{"Cometa Final","Comet",650}}) do
+   local owned=table.find(inventory.flashes,v[2])~=nil;table.insert(rows,{v[1].." • "..(owned and (inventory.equippedFlash==v[2] and "Equipado" or "Equipar") or v[3].." moedas"),function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=v[2]}) end})
+  end
+ end
+ for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
+end
+local function renderShop(tab)
+ show("LOJA");pageTabs({"Loja","Passes","Presentear"},tab,function(n) renderShop(n) end)
+ if tab=="Loja" then
+  local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
+  for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
+  local code=input(body,"Código promocional",UDim2.fromOffset(4,rows.length*43),UDim2.new(.65,0,0,34))
+  button(body,"RESGATAR",UDim2.new(.68,0,rows.length*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
+ elseif tab=="Passes" then
+  local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
+  for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
+ elseif tab=="Presentear" then
+  text(body,"1. Escolha o destinatário abaixo. 2. Selecione moedas ou item. 3. Confirme o envio; o outro jogador precisará aceitar.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,48))
+  local amountBox=input(body,"Quantidade de moedas (1 a 1000)",UDim2.fromOffset(4,52),UDim2.new(1,-8,0,34))
+  local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text="Coins"
+  local idBox=input(body,"ID do item (se for presente de item)",UDim2.fromOffset(4,132),UDim2.new(1,-8,0,34))
+  local selected=text(body,"Destinatário: nenhum",UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
+  local y=205
+  for _,target in ipairs(Players:GetPlayers()) do if target~=p then
+   row(y,"Selecionar "..target.DisplayName.."  (@"..target.Name..")",function() selectedGiftTarget=target.UserId;selected.Text="Destinatário: "..target.DisplayName end);y+=42
+  end end
+  row(y,"CONFIRMAR E ENVIAR PRESENTE",function()
+   if not selectedGiftTarget then title.Text="Escolha um destinatário primeiro.";return end
+   local cat=categoryBox.Text;local amount=tonumber(amountBox.Text) or 0
+   if cat~="Coins" and cat~="Emote" and cat~="Skin" and cat~="Title" and cat~="Flash" then title.Text="Tipo de presente inválido.";return end
+   act:FireServer("GiftOffer",{target=selectedGiftTarget,category=cat,amount=amount,id=idBox.Text})
+  end)
+ end
+end
+local function renderCharacters(query)
+ show("BUSCAR LUTADOR");local search=input(body,"Digite o nome do lutador",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,36));search.Text=query or ""
+ local function fill()
+  for _,v in ipairs(body:GetChildren()) do if v~=search then v:Destroy() end end
+  local y=42;local q=string.lower(search.Text)
+  for id,kit in pairs(cfg.Characters) do if string.find(string.lower(id.." "..kit.DisplayName),q,1,true) then
+   row(y,kit.DisplayName.." • selecionar",function() act:FireServer("SelectCharacter",{id=id});panel.Visible=false end);y+=42
+  end end
+ end
+ search:GetPropertyChangedSignal("Text"):Connect(fill);fill()
+end
+local function renderVoice()
+ show("FRASES DO ECLIPSE");local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
+ for i,v in ipairs(lines) do row((i-1)*43,v,function() act:FireServer("VoiceLine",{index=i}) end) end
+end
+local function renderRules()
+ show("REGRAS DO ECLIPSE");local rules={"1. Proibidos trapaças, exploits, scripts externos e automações.","2. Respeite todos os jogadores; assédio, ameaças e perseguição não são aceitos.","3. Não publique nomes, mensagens ou conteúdo impróprio.","4. Não abuse de falhas para duplicar moedas, itens ou vantagens.","5. Denuncie problemas à equipe sem retaliar outros jogadores."}
+ for i,v in ipairs(rules) do text(body,v,UDim2.fromOffset(5,(i-1)*48),UDim2.new(1,-10,0,42)) end
 end
 local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
-for i,n in ipairs(names) do btn(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
- if n=="Personagens" or n=="Buscar lutador" then local g=pg:FindFirstChild("EclipseSelect");if g then g.Enabled=not g.Enabled end
- elseif n=="Loja" then shop() elseif n=="Configurações" then config() elseif n=="Emotes" then collection()
- elseif n=="Ranking" then local g=pg:FindFirstChild("EclipseHUD");local s=g and g:FindFirstChild("ScorePanel");if s then s.Visible=not s.Visible end
- elseif n=="Correr" then act:FireServer("Sprint",{enabled=true}) end
+for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
+ if n=="Personagens" or n=="Buscar lutador" then renderCharacters("")
+ elseif n=="Loja" then renderShop("Loja")
+ elseif n=="Configurações" then renderSettings("Geral")
+ elseif n=="Emotes" then renderCollection("Emotes")
+ elseif n=="Ranking" then local h=pg:FindFirstChild("EclipseHUD");local score=h and h:FindFirstChild("ScorePanel");if score then score.Visible=not score.Visible else renderRules() end
+ elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock");if lock then lock:Activate() else title.Text="Layout sem botão de trava disponível." end
+ elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
+ end
 end) end
-btn(panel,"REGRAS DO JOGO",UDim2.fromOffset(10,50),UDim2.new(1,-20,0,32),function() open("REGRAS",{{"Sem trapaças, exploits ou automações.",function() end},{"Respeite todos; assédio não é permitido.",function() end},{"Sem conteúdo impróprio ou ofensivo.",function() end},{"Não abuse de falhas para obter vantagens.",function() end}}) end)
-notify.OnClientEvent:Connect(function(k,a,b,c)
- if k=="Message" then title.Text=tostring(a)
- elseif k=="GiftOffer" then open("PRESENTE DE "..tostring(b),{{"ACEITAR • "..tostring(c).." moedas",function() act:FireServer("GiftAccept",{}) end}})
- elseif k=="PlayEmote" then local pl=Players:GetPlayerByUserId(a);local ch=pl and pl.Character;local hum=ch and ch:FindFirstChildOfClass("Humanoid");if hum then local motors={};for _,m in ipairs(ch:GetDescendants()) do if m:IsA("Motor6D") and (m.Name=="LeftShoulder" or m.Name=="RightShoulder" or m.Name=="Waist" or m.Name=="Root") then table.insert(motors,m) end end;local originals={};for _,m in ipairs(motors) do originals[m]=m.Transform end;local tilt=b=="Dance" and math.rad(28) or b=="Taunt" and math.rad(-35) or b=="Power" and math.rad(48) or math.rad(-18);for _,m in ipairs(motors) do local z=(m.Name=="LeftShoulder" and -1 or 1);TweenService:Create(m,TweenInfo.new(.28,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(tilt*z,0,tilt)}):Play() end;task.delay(1.25,function() for m,cf in pairs(originals) do if m.Parent then TweenService:Create(m,TweenInfo.new(.35),{Transform=cf}):Play() end end end) end
- elseif k=="VoiceLine" then local pl=Players:GetPlayerByUserId(a);local h=pl and pl.Character and pl.Character:FindFirstChild("Head");if h then local bb=Instance.new("BillboardGui");bb.Size=UDim2.fromOffset(220,48);bb.StudsOffset=Vector3.new(0,3.5,0);bb.Adornee=h;bb.AlwaysOnTop=true;bb.Parent=gui;local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.Text=b;t.TextWrapped=true;t.BackgroundColor3=Color3.fromRGB(10,15,25);t.TextColor3=Color3.new(1,1,1);t.Parent=bb;corner(t);task.delay(3,function() bb:Destroy() end) end end
+button(panel,"REGRAS DO JOGO",UDim2.new(0,10,1,-36),UDim2.new(.5,-15,0,28),renderRules)
+notify.OnClientEvent:Connect(function(k,a,b,c,d)
+ if k=="ClientSettings" and typeof(a)=="table" then for key,value in pairs(a) do settings[key]=value end;saveSettingsLocal()
+ elseif k=="CollectionData" and typeof(a)=="table" then inventory=a
+ elseif k=="Message" then title.Text=tostring(a)
+ elseif k=="GiftOffer" then
+  show("CONFIRMAR PRESENTE");text(body,"De: "..tostring(b).." • "..tostring(c).." ("..tostring(d)..")",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,42))
+  row(48,"ACEITAR PRESENTE",function() act:FireServer("GiftAccept",{});panel.Visible=false end)
+  row(92,"RECUSAR PRESENTE",function() act:FireServer("GiftDecline",{});panel.Visible=false end)
+ elseif k=="TitleUnlocked" then title.Text="Novo título: "..tostring(b)
+ elseif k=="VoiceLine" then
+  local pl=Players:GetPlayerByUserId(a);local head=pl and pl.Character and pl.Character:FindFirstChild("Head")
+  if head then local bb=Instance.new("BillboardGui");bb.Size=UDim2.fromOffset(235,52);bb.StudsOffset=Vector3.new(0,3.6,0);bb.Adornee=head;bb.AlwaysOnTop=true;bb.Parent=gui
+   local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.Text=tostring(b);t.TextWrapped=true;t.BackgroundColor3=Color3.fromRGB(10,15,25);t.TextColor3=Color3.new(1,1,1);t.Font=Enum.Font.GothamBold;t.TextSize=12;t.Parent=bb;corner(t);task.delay(3,function() bb:Destroy() end)
+  end
+ elseif k=="PlayEmote" then
+  local pl=Players:GetPlayerByUserId(a);local ch=pl and pl.Character
+  if ch then local tilt=b=="Dance" and .42 or b=="Taunt" and -.55 or b=="Power" and .7 or -.3
+   for _,m in ipairs(ch:GetDescendants()) do if m:IsA("Motor6D") and (m.Name=="LeftShoulder" or m.Name=="RightShoulder" or m.Name=="Waist" or m.Name=="Root") then
+    local sign=m.Name=="LeftShoulder" and -1 or 1;local original=m.Transform
+    local tw=game:GetService("TweenService"):Create(m,TweenInfo.new(.25,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(tilt*sign,0,tilt)});tw:Play()
+    task.delay(1.1,function() if m.Parent then game:GetService("TweenService"):Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
+   end end
+  end
+ elseif k=="VictoryFlash" then
+  local pl=Players:GetPlayerByUserId(a);local root=pl and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+  if root then local part=Instance.new("Part");part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.Transparency=1;part.Position=root.Position;part.Parent=workspace
+   local att=Instance.new("Attachment");att.Parent=part;local em=Instance.new("ParticleEmitter");em.Texture="rbxasset://textures/particles/sparkles_main.dds";em.Rate=0;em.Speed=NumberRange.new(12,22);em.Lifetime=NumberRange.new(.4,.9);em.SpreadAngle=Vector2.new(180,180);em.Color=ColorSequence.new(b=="Petals" and Color3.fromRGB(255,140,190) or b=="Comet" and Color3.fromRGB(100,205,255) or Color3.fromRGB(255,220,100));em.Parent=att;em:Emit(45);task.delay(1.2,function() part:Destroy() end)
+  end
+ end
 end)
-local scale=Instance.new("UIScale");scale.Parent=gui
+local statsLabel=text(gui,"",UDim2.new(1,-150,0,50),UDim2.fromOffset(140,40));statsLabel.Position=UDim2.new(1,-145,0,52);statsLabel.Visible=false
+local last=0;local frames=0
+RunService.RenderStepped:Connect(function(dt)
+ frames+=1;if os.clock()-last>=1 then
+  local fps=frames;frames=0;last=os.clock()
+  if settings.stats then local ping="—";pcall(function() ping=tostring(math.floor(Players.LocalPlayer:GetNetworkPing()*1000)) end);statsLabel.Text="FPS "..fps.."  •  Ping "..ping.." ms";statsLabel.Visible=true else statsLabel.Visible=false end
+ end
+ if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=sprint then sprint=moving;act:FireServer("Sprint",{enabled=sprint}) end end
+ if rainPart and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then rainPart.Position=p.Character.HumanoidRootPart.Position+Vector3.new(0,24,0) end
+end)
+local function saveSettingsLocal() syncSettings();updateRain() end
+syncSettings();updateRain()
