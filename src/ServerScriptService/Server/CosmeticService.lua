@@ -88,6 +88,14 @@ function S.Handle(p,k,v,r)
   local now=os.clock();if sodaCooldown[p] and now-sodaCooldown[p]<45 then tell(r,p,"Refrigerante em recarga.");return end
   local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");if not h or h.Health<=0 or h.Health>=h.MaxHealth then tell(r,p,"Não é possível usar agora.");return end
   sodaCooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);tell(r,p,"Refrigerante entregue: +18 HP.")
+ elseif k=="BuySoda" then
+  local now=os.clock();if sodaCooldown[p] and now-sodaCooldown[p]<45 then tell(r,p,"Máquina em recarga: aguarde.");return end
+  local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+  local price=Config.VendingSodaCost or 35
+  if not h or h.Health<=0 or h.Health>=h.MaxHealth then tell(r,p,"Você não precisa de refrigerante agora.");return end
+  if d.Coins<price then tell(r,p,"Moedas insuficientes: são necessárias "..price..".");return end
+  d.Coins-=price;sodaCooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);syncCoins(p,d)
+  tell(r,p,"Refrigerante comprado: +"..price.." moedas • +18 HP.")
  elseif k=="RandomDrop" then
   if d.Coins<250 then tell(r,p,"São necessárias 250 moedas.");return end
   local options={};local wanted=v.category
