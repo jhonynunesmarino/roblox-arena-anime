@@ -223,8 +223,14 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
   if ch then local tilt=b=="Dance" and .42 or b=="Taunt" and -.55 or b=="Power" and .7 or -.3
    for _,m in ipairs(ch:GetDescendants()) do if m:IsA("Motor6D") and (m.Name=="LeftShoulder" or m.Name=="RightShoulder" or m.Name=="Waist" or m.Name=="Root") then
     local sign=m.Name=="LeftShoulder" and -1 or 1;local original=m.Transform
-    local tw=TweenService:Create(m,TweenInfo.new(.25,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(tilt*sign,0,tilt)});tw:Play()
-    task.delay(1.1,function() if m.Parent then TweenService:Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
+    local function pose(angle,duration) if m.Parent then TweenService:Create(m,TweenInfo.new(duration,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(angle*sign,0,angle)}):Play() end end
+    pose(tilt,.25)
+    if b=="Dance" then
+     task.delay(.28,function() pose(-tilt,.22) end);task.delay(.54,function() pose(tilt,.22) end)
+     task.delay(.82,function() if m.Parent then TweenService:Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
+    else
+     task.delay(1.1,function() if m.Parent then TweenService:Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
+    end
    end end
   end
  elseif k=="VictoryFlash" then
