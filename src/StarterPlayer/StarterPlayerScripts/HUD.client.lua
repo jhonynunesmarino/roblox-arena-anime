@@ -73,8 +73,8 @@ local function makePanel(name, size, position, parent)
     return panel
 end
 
-local title = makeLabel(gui, "ECLIPSE ARENA", UDim2.fromOffset(240, 30),
-    UDim2.new(0.5, -120, 0, 138), Color3.fromRGB(165, 235, 245), 22)
+local title = makeLabel(gui, "ECLIPSE ARENA", UDim2.fromOffset(180, 30),
+    UDim2.new(0.5, -90, 0, 138), Color3.fromRGB(165, 235, 245), 22)
 title.Visible = false
 
 local statusPanel = makePanel("PlayerStatus", UDim2.fromOffset(220, 84), UDim2.fromOffset(10, 8))
@@ -120,7 +120,7 @@ Carregando...",
 globalText.TextYAlignment = Enum.TextYAlignment.Top
 
 local missionText = makeLabel(gui, "MISSÃO 0/10 KOs",
-    UDim2.fromOffset(190, 24), UDim2.new(0.5, -95, 0, 171),
+    UDim2.fromOffset(170, 24), UDim2.new(0.5, -85, 0, 171),
     Color3.fromRGB(255, 220, 145), 13)
 
 local cooldowns = {}
