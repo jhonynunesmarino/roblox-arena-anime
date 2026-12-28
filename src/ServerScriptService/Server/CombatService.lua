@@ -6,6 +6,7 @@ local DataService = require(script.Parent.DataService)
 local Ragdoll = require(script.Parent.Ragdoll)
 local GamepassService = require(script.Parent.GamepassService)
 local Progression = require(script.Parent.ProgressionService)
+local Cosmetics = require(script.Parent.CosmeticService)
 local ArenaBuilder = require(script.Parent.ArenaBuilder)
 
 local Combat = {}
@@ -193,6 +194,7 @@ local function awardKO(attacker, defeatedCharacter, remote)
     end
 
     data.KOs += 1
+    Cosmetics.AwardKO(attacker, remote)
     local reward = math.floor(25 * GamepassService.CoinMultiplier(attacker))
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     local missionReward, missionProgress = Progression.RecordKO(attacker)
