@@ -445,7 +445,7 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
     elseif kind ~= "M1" and kind ~= "Dash" and kind ~= "Awaken" and kind ~= "Special"
         and kind ~= "Ultimate" and kind ~= "ClaimDaily" and kind ~= "CollectionBuy" and kind ~= "CollectionEquip"
         and kind ~= "PlayEmote" and kind ~= "UseSoda" and kind ~= "RandomDrop" and kind ~= "GiftOffer"
-        and kind ~= "GiftAccept" and kind ~= "GiftDecline" and kind ~= "VoiceLine" and kind ~= "SaveSettings" then
+        and kind ~= "GiftAccept" and kind ~= "GiftDecline" and kind ~= "VoiceLine" and kind ~= "SaveSettings" and kind ~= "RequestMenuData" then
         return
     end
 
@@ -455,8 +455,9 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         handleCosmetic(player, kind, payload)
     elseif kind == "ClaimDaily" or kind == "RedeemCode" then
         handleProgression(player, kind, payload)
-    elseif kind == "CollectionBuy" or kind == "CollectionEquip" or kind == "PlayEmote" or kind == "UseSoda" or kind == "RandomDrop" or kind == "GiftOffer" or kind == "GiftAccept" or kind == "GiftDecline" or kind == "VoiceLine" or kind == "SaveSettings" then
+    elseif kind == "CollectionBuy" or kind == "CollectionEquip" or kind == "PlayEmote" or kind == "UseSoda" or kind == "RandomDrop" or kind == "GiftOffer" or kind == "GiftAccept" or kind == "GiftDecline" or kind == "VoiceLine" or kind == "SaveSettings" or kind == "RequestMenuData" then
         Cosmetics.Handle(player, kind, payload, notifyRemote)
+        if kind == "RequestMenuData" then notifyRemote:FireClient(player, "GlobalTop", Progression.GetGlobalTop()) end
     else
         Combat.Handle(player, kind, payload, notifyRemote)
     end
