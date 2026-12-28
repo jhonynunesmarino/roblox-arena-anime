@@ -376,8 +376,9 @@ local function viewport() local cam=workspace.CurrentCamera
     status.Position=UDim2.new(.5,touch and -155 or -195,1,-142)
     dock.Position=UDim2.new(.5,touch and -158 or -195,1,-64)
 end
+local viewportConnection
 if workspace.CurrentCamera then
-    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(viewport)
+    viewportConnection = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(viewport)
 end
 viewport()
 local stats=player:WaitForChild("leaderstats",15)
@@ -385,8 +386,9 @@ local coins=stats and stats:WaitForChild("Coins",10)
 
 local function updateCoins() nav[3].Text="◈ "..tostring(coins and coins.Value or 0)
 end
+local coinsConnection
 if coins then
-    coins.Changed:Connect(updateCoins)
+    coinsConnection = coins.Changed:Connect(updateCoins)
 end
 updateCoins()
 
@@ -521,6 +523,12 @@ script.Destroying:Connect(function() if charAdded.Connected then
     end
     for _,c in ipairs(characterConnections) do
         c:Disconnect()
+    end
+    if viewportConnection and viewportConnection.Connected then
+        viewportConnection:Disconnect()
+    end
+    if coinsConnection and coinsConnection.Connected then
+        coinsConnection:Disconnect()
     end
 end
 )
