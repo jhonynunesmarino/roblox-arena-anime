@@ -149,7 +149,7 @@ local function applyFighterAppearance(player, character)
 
     local characterId = player:GetAttribute("SelectedCharacter") or "Kaito"
     local kit = Config.Characters[characterId] or Config.Characters.Kaito
-    local skinAccent = Cosmetics.GetSkinColor(DataService.Get(player) and DataService.Get(player).EquippedSkin) or skinAccent
+    local skinAccent = Cosmetics.GetSkinColor(DataService.Get(player) and DataService.Get(player).EquippedSkin) or kit.Accent
     local look = Instance.new("Folder")
     look.Name = "EclipseFighterLook"
     look.Parent = character
@@ -310,6 +310,9 @@ local function onPlayerAdded(player)
     playerConnections[player] = {
         player.CharacterAdded:Connect(function(character)
             onCharacterAdded(player, character, data)
+        end),
+        player:GetAttributeChangedSignal("EclipseRefreshAppearance"):Connect(function()
+            if player.Character then applyFighterAppearance(player, player.Character) end
         end),
     }
 
