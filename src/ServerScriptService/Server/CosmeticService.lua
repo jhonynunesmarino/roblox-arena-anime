@@ -30,7 +30,7 @@ local function setTitleVisual(p,id)
  local ch=p.Character;local head=ch and ch:FindFirstChild("Head");if not head then return end
  local old=head:FindFirstChild("EclipseTitle");if old then old:Destroy() end
  local it=titleItem(id);local bb=Instance.new("BillboardGui");bb.Name="EclipseTitle";bb.Size=UDim2.fromOffset(150,20);bb.StudsOffset=Vector3.new(0,3.35,0);bb.MaxDistance=70;bb.Parent=head
- local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Text=it and it.Name or "Novato";t.TextColor3=it and it.Color or Color3.new(1,1,1);t.TextStrokeTransparency=.5;t.Font=Enum.Font.GothamBold;t.TextSize=11;t.Parent=bb
+ local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Text=(p:GetAttribute("IsVIP") and "VIP • " or "")..(it and it.Name or "Novato");t.TextColor3=p:GetAttribute("IsVIP") and Color3.fromRGB(255,215,95) or (it and it.Color or Color3.new(1,1,1));t.TextStrokeTransparency=.5;t.Font=Enum.Font.GothamBold;t.TextSize=11;t.Parent=bb
  p:SetAttribute("EquippedTitle",id)
 end
 function S.GetSkinColor(id) local item=skins[id];return item and item.Color or nil end
@@ -39,7 +39,7 @@ function S.AwardKO(p,remote)
  local d=Data.Get(p);if not d then return end
  for _,it in ipairs(Config.Cosmetics.Titles) do
   if it.RequiredKOs and d.KOs>=it.RequiredKOs and not owns(d,"OwnedTitles",it.Id) then
-   table.insert(d.OwnedTitles,it.Id);tell(remote,p,"Título desbloqueado: "..it.Name.." • Coleção > Títulos")
+   table.insert(d.OwnedTitles,it.Id);syncCollection(remote,p,d);tell(remote,p,"Título desbloqueado: "..it.Name.." • Coleção > Títulos")
    remote:FireClient(p,"TitleUnlocked",it.Id,it.Name)
   end
  end
@@ -81,12 +81,12 @@ function S.Handle(p,k,v,r)
   sodaCooldown[p]=now;h.Health=math.min(h.MaxHealth,h.Health+18);tell(r,p,"Refrigerante entregue: +18 HP.")
  elseif k=="RandomDrop" then
   if d.Coins<250 then tell(r,p,"São necessárias 250 moedas.");return end
-  local options={}
-  for id in pairs(emotes) do if not owns(d,"OwnedEmotes",id) then table.insert(options,{"Emote",id}) end end
-  for id in pairs(skins) do if not owns(d,"OwnedSkins",id) then table.insert(options,{"Skin",id}) end end
-  for id in pairs(flashes) do if not owns(d,"OwnedFlashes",id) then table.insert(options,{"Flash",id}) end end
+  local options={};local wanted=v.category
+  if not wanted or wanted=="Emote" then for id in pairs(emotes) do if not owns(d,"OwnedEmotes",id) then table.insert(options,{"Emote",id}) end end end
+  if not wanted or wanted=="Skin" then for id in pairs(skins) do if not owns(d,"OwnedSkins",id) then table.insert(options,{"Skin",id}) end end end
+  if not wanted or wanted=="Flash" then for id in pairs(flashes) do if not owns(d,"OwnedFlashes",id) then table.insert(options,{"Flash",id}) end end end
   if #options==0 then tell(r,p,"Você já possui todos os itens desta entrega.");return end
-  local pick=options[math.random(1,#options)];local _,field=catalog(pick[1]);d.Coins-=250;table.insert(d[field],pick[2]);syncCoins(p,d);tell(r,p,"Entrega surpresa: "..pick[2])
+  local pick=options[math.random(1,#options)];local _,field=catalog(pick[1]);d.Coins-=250;table.insert(d[field],pick[2]);syncCoins(p,d);syncCollection(r,p,d);tell(r,p,"Entrega surpresa: "..pick[2])
  elseif k=="SaveSettings" then
   if typeof(v.settings)~="table" then return end
   for key in pairs(settingsBoolean) do if typeof(v.settings[key])=="boolean" then d.Settings[key]=v.settings[key] end end
