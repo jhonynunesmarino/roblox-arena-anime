@@ -98,6 +98,9 @@ local function sanitize(raw)
         data[field] = target
     end
     for _, field in ipairs({"EquippedEmote","EquippedSkin","EquippedFlash"}) do if typeof(raw[field]) == "string" and #raw[field] <= 24 then data[field] = raw[field] end end
+    if not table.find(data.OwnedEmotes, data.EquippedEmote) then data.EquippedEmote = "" end
+    if not table.find(data.OwnedSkins, data.EquippedSkin) then data.EquippedSkin = "" end
+    if not table.find(data.OwnedFlashes, data.EquippedFlash) then data.EquippedFlash = "" end
 
     if typeof(raw.Character) == "string" then
         local legacyCharacter = raw.Character == "Kael" and "Kaito" or raw.Character == "Sable" and "Kurogane" or raw.Character
