@@ -3,7 +3,7 @@ local Players=game:GetService("Players")
 local Data=require(script.Parent.DataService)
 local Config=require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 local S={}
-local sodaCooldown,voiceCooldown,giftCooldown,pendingGifts={},{},{},{}
+local sodaCooldown,voiceCooldown,giftCooldown,pendingGifts,pendingBySender={},{},{},{},{}
 local emotes={Dance={Name="Dança do Eclipse",Cost=180},Taunt={Name="Provocação Lunar",Cost=220},Power={Name="Pose de Poder",Cost=260},Bow={Name="Reverência",Cost=120}}
 local skins={
  Azure={Name="Aurora Azul",Cost=350,Color=Color3.fromRGB(70,155,255)},
@@ -95,17 +95,19 @@ function S.Handle(p,k,v,r)
  elseif k=="GiftOffer" then
   local now=os.clock();if now-(giftCooldown[p] or 0)<12 then tell(r,p,"Aguarde antes de enviar outro presente.");return end
   local target=Players:GetPlayerByUserId(v.target);local amount=math.floor(tonumber(v.amount) or 0);local category=v.category or "Coins";local id=v.id
-  if not target or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
+  if pendingBySender[p] and pendingBySender[p].expires>now then tell(r,p,"Você já tem um presente aguardando resposta.");return end
+  if target and pendingGifts[target] and pendingGifts[target].expires<=now then pendingGifts[target]=nil end
+  if not target or not Data.Get(target) or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
   if category=="Coins" then if amount<1 or amount>1000 or d.Coins<amount then tell(r,p,"Quantidade inválida ou saldo insuficiente.");return end
   else
    local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
    local td=Data.Get(target);if not td or owns(td,field,id) then tell(r,p,"O destinatário já possui este item.");return end
   end
-  giftCooldown[p]=now;pendingGifts[target]={from=p,category=category,id=id,amount=amount,expires=now+25}
+  giftCooldown[p]=now;pendingGifts[target]={from=p,category=category,id=id,amount=amount,expires=now+25};pendingBySender[p]=pendingGifts[target]
   r:FireClient(target,"GiftOffer",p.UserId,p.DisplayName,category=="Coins" and amount or id,category)
   tell(r,p,"Pedido de presente enviado. Aguardando confirmação.")
  elseif k=="GiftAccept" or k=="GiftDecline" then
-  local offer=pendingGifts[p];if not offer then return end;pendingGifts[p]=nil
+  local offer=pendingGifts[p];if not offer then return end;pendingGifts[p]=nil;pendingBySender[offer.from]=nil
   if k=="GiftDecline" then tell(r,offer.from,"Presente recusado.");return end
   local from=offer.from;local fd=from and from.Parent and Data.Get(from)
   if os.clock()>offer.expires or not fd then tell(r,p,"Pedido expirado.");return end
@@ -117,6 +119,8 @@ function S.Handle(p,k,v,r)
    table.remove(fd[field],table.find(fd[field],offer.id));table.insert(d[field],offer.id)
    if offer.category=="Title" and fd.EquippedTitle==offer.id then fd.EquippedTitle="Rookie";S.ApplyEquippedTitle(from) end
    if offer.category=="Skin" and fd.EquippedSkin==offer.id then fd.EquippedSkin="";from:SetAttribute("EquippedSkin","");remoteSkinRefresh(from) end
+   if offer.category=="Emote" and fd.EquippedEmote==offer.id then fd.EquippedEmote="" end
+   if offer.category=="Flash" and fd.EquippedFlash==offer.id then fd.EquippedFlash="" end
   end
   syncCollection(r,p,d);syncCollection(r,from,fd);tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
  elseif k=="VoiceLine" then
@@ -127,7 +131,8 @@ function S.Handle(p,k,v,r)
 end
 Players.PlayerRemoving:Connect(function(p)
  sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil
- pendingGifts[p]=nil
+ local ownOffer=pendingGifts[p];if ownOffer then pendingBySender[ownOffer.from]=nil end
+ pendingGifts[p]=nil;pendingBySender[p]=nil
  for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil end end
 end)
 return S
