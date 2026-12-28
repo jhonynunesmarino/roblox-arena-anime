@@ -132,6 +132,7 @@ local actionButtonDefaults = {}
 local actionCooldownEnds = {}
 local actionButtons = {}
 local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
+local hasSelectedFighter = false
 
 -- Builds a large touch action button that sends only a server intent.
 local function makeActionButton(name, text, position, color, callback, width, height)
@@ -173,6 +174,7 @@ local function buildSkillButtons()
                 actionRemote:FireServer("Skill", { slot = slot })
             end, 116, 44)
         button.TextStrokeTransparency = 0.65
+        button.Visible = hasSelectedFighter
 
         local bar = Instance.new("Frame")
         bar.Name = "CooldownBar"
@@ -208,20 +210,22 @@ local function buildActionButtons()
         local button = makeActionButton(item[1], item[2],
             UDim2.new(1, xOffset, yOffset, 0),
             item[5], item[6], 68, 42)
+        button.Visible = hasSelectedFighter
         table.insert(actionButtons, button)
         actionButtonByName[item[1]] = button
         actionButtonDefaults[item[1]] = item[2]
     end
 
     local shopButton = makeActionButton("OpenShop", "LOJA",
-        UDim2.new(1, -88, 0, 145), Color3.fromRGB(45, 95, 115), function()
+        UDim2.new(0.5, -38, 1, -82), Color3.fromRGB(45, 95, 115), function()
             local shop = player.PlayerGui:FindFirstChild("EclipseShop")
             if shop then
                 shop.Enabled = not shop.Enabled
             end
         end, 76, 38)
-    shopButton.Position = UDim2.new(1, -88, 0, 145)
+    shopButton.Position = UDim2.new(0.5, -38, 1, -82)
     table.insert(actionButtons, shopButton)
+    shopButton.Visible = true
 end
 
 buildSkillButtons()
@@ -327,8 +331,14 @@ local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b,
         evasionText.Text = string.format("EVASÃO %d%%", math.floor((a or 0) / math.max(b or 100, 1) * 100))
     elseif kind == "Selected" then
         characterId = a
+        hasSelectedFighter = true
         title.Visible = true
         buildSkillButtons()
+        for _, button in ipairs(actionButtons) do
+            if button.Name ~= "OpenShop" then
+                button.Visible = true
+            end
+        end
     elseif kind == "Killstreak" then
         title.Text = string.format("%s  •  %d KOs EM SEQUÊNCIA!", tostring(a), tonumber(b) or 0)
     elseif kind == "StreakEnded" then
