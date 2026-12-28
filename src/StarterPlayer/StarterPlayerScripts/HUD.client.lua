@@ -411,7 +411,7 @@ viewport()
 local stats=player:WaitForChild("leaderstats",15)
 local coins=stats and stats:WaitForChild("Coins",10)
 
-local function updateCoins() nav[3].Text="◈ "..tostring(coins and coins.Value or 0)
+local function updateCoins() nav[3].Text="M "..tostring(coins and coins.Value or 0)
 end
 local coinsConnection
 if coins then
