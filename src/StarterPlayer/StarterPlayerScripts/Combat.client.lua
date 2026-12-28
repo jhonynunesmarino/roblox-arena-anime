@@ -10,6 +10,8 @@ local actionRemote = remotes:WaitForChild("Action")
 local notifyRemote = remotes:WaitForChild("Notify")
 
 local blocking = false
+local sprinting = false
+local lastWPress = 0
 local connections = {}
 
 -- Sends an action request without sending damage, currency, or cooldown values.
@@ -139,6 +141,23 @@ local function onInputBegan(input, processed)
         sendAction("Skill", { slot = 4 })
     elseif input.KeyCode == Enum.KeyCode.G or input.KeyCode == Enum.KeyCode.ButtonY then
         sendAction("Awaken")
+    elseif input.KeyCode == Enum.KeyCode.R then
+        sendAction("Special")
+    elseif input.KeyCode == Enum.KeyCode.T then
+        sendAction("Ultimate")
+    elseif input.KeyCode == Enum.KeyCode.LeftShift then
+        sprinting = true
+        sendAction("Sprint", { enabled = true })
+    elseif input.KeyCode == Enum.KeyCode.LeftAlt then
+        UserInputService.MouseBehavior = UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+            and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
+    elseif input.KeyCode == Enum.KeyCode.W then
+        local now = os.clock()
+        if now - lastWPress <= 0.32 and not sprinting then
+            sprinting = true
+            sendAction("Sprint", { enabled = true })
+        end
+        lastWPress = now
     elseif input.KeyCode == Enum.KeyCode.B then
         local shop = player.PlayerGui:FindFirstChild("EclipseShop")
         if shop then
@@ -151,6 +170,11 @@ end
 local function onInputEnded(input)
     if input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonL2 then
         stopBlocking()
+    elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.W then
+        if sprinting then
+            sprinting = false
+            sendAction("Sprint", { enabled = false })
+        end
     end
 end
 

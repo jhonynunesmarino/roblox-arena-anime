@@ -184,11 +184,11 @@ function ArenaBuilder.Build()
     end
 
     -- A layered eclipse sigil glows beneath the center of the arena.
-    makePart(arena, "EclipseOuterRing", Vector3.new(52, 0.3, 52),
+    makePart(arena, "EclipseOuterRing", Vector3.new(0.3, 52, 52),
         Vector3.new(0, 0.25, 0), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.25
-    makePart(arena, "EclipseCore", Vector3.new(30, 0.34, 30),
+    makePart(arena, "EclipseCore", Vector3.new(0.34, 30, 30),
         Vector3.new(0, 0.42, 0), Color3.fromRGB(30, 40, 72), Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.12
-    makePart(arena, "EclipseInner", Vector3.new(17, 0.38, 17),
+    makePart(arena, "EclipseInner", Vector3.new(0.38, 17, 17),
         Vector3.new(0, 0.62, 0), COLORS.Teal, Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.3
 
     local boundary = Color3.fromRGB(80, 115, 155)
@@ -255,6 +255,8 @@ function ArenaBuilder.Build()
 
     -- Training yard is isolated from the FFA combat ring.
     local trainingCenter = Vector3.new(0, 0, 188)
+    makePart(arena, "TrainingWalkway", Vector3.new(24, 3, 34),
+        Vector3.new(0, -1.5, 143), Color3.fromRGB(34, 66, 76), Enum.Material.Metal)
     makePart(arena, "TrainingFloor", Vector3.new(90, 4, 72),
         trainingCenter + Vector3.new(0, -2, 0), Color3.fromRGB(29, 53, 66), Enum.Material.Slate)
 

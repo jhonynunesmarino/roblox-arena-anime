@@ -167,8 +167,11 @@ local function applyFighterAppearance(player, character)
         NumberSequenceKeypoint.new(0, 0.28),
         NumberSequenceKeypoint.new(1, 0),
     })
-    aura.Parent = root
-    aura.Parent = look
+    local previousAura = root:FindFirstChild("EclipseFighterAura")
+    if previousAura then
+        previousAura:Destroy()
+    end
+    aura.Name = "EclipseFighterAura"
     aura.Parent = root
 
     local ornament = Instance.new("Part")

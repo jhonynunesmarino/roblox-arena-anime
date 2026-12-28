@@ -154,6 +154,8 @@ local function awardKO(attacker, defeatedCharacter, remote)
     attacker:SetAttribute("RoundKOs", (attacker:GetAttribute("RoundKOs") or 0) + 1)
     local state = stateFor(attacker)
     state.killstreak += 1
+    attacker:SetAttribute("Killstreak", state.killstreak)
+    attacker:SetAttribute("LastCombatAt", os.clock())
     if state.killstreak == 3 or state.killstreak == 5 or state.killstreak % 10 == 0 then
         remote:FireAllClients("Killstreak", attacker.DisplayName, state.killstreak)
     end
@@ -242,6 +244,10 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
             Combat.AddAwakening(attacker, awakeningGain)
             local now = os.clock()
             attackerState.lastCombatAt = now
+            attacker:SetAttribute("LastCombatAt", now)
+            if targetPlayer then
+                targetPlayer:SetAttribute("LastCombatAt", now)
+            end
             attackerState.evasion = math.min(Config.EvasionMax, attackerState.evasion + Config.EvasionRegenPerHit)
             attackerState.lastEvasionAt = now
             if targetState then
@@ -293,6 +299,9 @@ function Combat.Handle(player, action, payload, remote)
 
     local state = stateFor(player)
     local now = os.clock()
+    local evasionElapsed = math.max(0, now - state.lastEvasionAt)
+    state.evasion = math.min(Config.EvasionMax, state.evasion + evasionElapsed * Config.EvasionRegenPerSecond)
+    state.lastEvasionAt = now
     if now < state.stunnedUntil then
         return
     end
