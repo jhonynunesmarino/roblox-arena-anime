@@ -122,6 +122,21 @@ local function targetsInRadius(attacker, center, radius)
         end
     end
 
+    -- Training dummies share the same server-side radius hit detection.
+    local overlap = OverlapParams.new()
+    overlap.FilterType = Enum.RaycastFilterType.Exclude
+    overlap.FilterDescendantsInstances = { attacker.Character }
+    local seenDummies = {}
+
+    for _, part in ipairs(workspace:GetPartBoundsInRadius(center, radius, overlap)) do
+        local model = part:FindFirstAncestorOfClass("Model")
+        if model and model:GetAttribute("TrainingDummy") and not seenDummies[model]
+            and validTarget(attacker, model) then
+            seenDummies[model] = true
+            table.insert(targets, model)
+        end
+    end
+
     return targets
 end
 

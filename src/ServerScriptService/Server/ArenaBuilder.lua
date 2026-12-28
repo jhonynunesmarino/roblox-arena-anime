@@ -202,7 +202,8 @@ function ArenaBuilder.Build()
     local boundary = Color3.fromRGB(80, 115, 155)
     local walls = {
         { Vector3.new(260, 28, 5), Vector3.new(0, 12, -130) },
-        { Vector3.new(260, 28, 5), Vector3.new(0, 12, 130) },
+        { Vector3.new(90, 28, 5), Vector3.new(-85, 12, 130) },
+        { Vector3.new(90, 28, 5), Vector3.new(85, 12, 130) },
         { Vector3.new(5, 28, 260), Vector3.new(-130, 12, 0) },
         { Vector3.new(5, 28, 260), Vector3.new(130, 12, 0) },
     }
