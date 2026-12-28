@@ -31,6 +31,8 @@ local DEFAULT = {
     Deaths = 0,
     Character = "Kaito",
     OwnedTitles = { "Rookie" },
+    OwnedEmotes = {}, OwnedSkins = {}, OwnedFlashes = {},
+    EquippedEmote = "", EquippedSkin = "", EquippedFlash = "",
     EquippedTitle = "Rookie",
     DailyLastClaimDay = -1,
     DailyLastClaimAt = 0,
@@ -67,6 +69,13 @@ local function sanitize(raw)
     data.DailyStreak = sanitizeInteger(raw.DailyStreak, 0, Config.DailyRewardMaxStreak, 0)
     data.MissionKOs = sanitizeInteger(raw.MissionKOs, 0, Config.MissionKOGoal - 1, 0)
     data.TutorialSeen = raw.TutorialSeen == true
+    for _, field in ipairs({"OwnedEmotes","OwnedSkins","OwnedFlashes"}) do
+        local source = typeof(raw[field]) == "table" and raw[field] or {}
+        local target = {}
+        for _, id in ipairs(source) do if typeof(id) == "string" and #id <= 24 and #target < 100 and not table.find(target,id) then table.insert(target,id) end end
+        data[field] = target
+    end
+    for _, field in ipairs({"EquippedEmote","EquippedSkin","EquippedFlash"}) do if typeof(raw[field]) == "string" and #raw[field] <= 24 then data[field] = raw[field] end end
 
     if typeof(raw.Character) == "string" then
         local legacyCharacter = raw.Character == "Kael" and "Kaito" or raw.Character == "Sable" and "Kurogane" or raw.Character
