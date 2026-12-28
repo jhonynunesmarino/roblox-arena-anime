@@ -40,7 +40,12 @@ if city then
     for _,object in ipairs(city:GetDescendants()) do
         if object:IsA("ProximityPrompt") and object.Name=="EclipseVendingPrompt" then
             object.Triggered:Connect(function(player)
-                Cosmetics.Handle(player,"BuySoda",{},notifyRemote)
+                local character=player.Character
+                local root=character and character:FindFirstChild("HumanoidRootPart")
+                local machine=object.Parent
+                if root and machine and machine:IsA("BasePart") and (root.Position-machine.Position).Magnitude<=12 then
+                    Cosmetics.Handle(player,"BuySoda",{},notifyRemote)
+                end
             end)
         end
     end
