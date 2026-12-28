@@ -690,7 +690,7 @@ function A.Build()
     setupLight()
     arena=Instance.new("Model")
     arena.Name="EclipseArena"
-    arena.ModelStreamingMode=Enum.ModelStreamingMode.Persistent
+    pcall(function() arena.ModelStreamingMode=Enum.ModelStreamingMode.Persistent end)
     arena.Parent=workspace
     -- A single permanent collision floor covers the station, plaza and every city district.
     -- It is created before decorative geometry or spawn locations.
