@@ -653,7 +653,7 @@ local function buildCity()
         local spawn=Instance.new("SpawnLocation")
         spawn.Name="CitySafeSpawn"..i
         spawn.Size=Vector3.new(7,.6,7)
-        spawn.Position=Vector3.new(420+math.cos(angle)*34,.3,math.sin(angle)*34)
+        spawn.Position=Vector3.new(420+math.cos(angle)*34,1.2,math.sin(angle)*34)
         spawn.Anchored=true
         spawn.Neutral=true
         spawn.Duration=3
@@ -676,6 +676,14 @@ function A.Build()
     arena=Instance.new("Model")
     arena.Name="EclipseArena"
     arena.Parent=workspace
+    -- A single permanent collision floor covers the station, plaza and every city district.
+    -- It is created before decorative geometry or spawn locations.
+    local worldBase=part(arena,"EclipseWorldBaseplate",Vector3.new(1500,4,1300),Vector3.new(420,-6,0),
+        Color3.fromRGB(104,111,119),Enum.Material.Concrete)
+    worldBase.TopSurface=Enum.SurfaceType.Smooth
+    worldBase.BottomSurface=Enum.SurfaceType.Smooth
+    worldBase:SetAttribute("WorldSafetyFloor",true)
+    arena:SetAttribute("WorldBaseplateReady",true)
     part(arena,"StationPlazaFloor",Vector3.new(260,6,260),Vector3.new(0,-3,0),C.floor,Enum.Material.Concrete)
     for x=-120,120,20 do
         part(arena,"PavingJoint",Vector3.new(.12,.03,250),Vector3.new(x,.04,0),Color3.fromRGB(185,194,198))
@@ -798,6 +806,7 @@ function A.Build()
         end
     end
     arena:SetAttribute("GeneratedPartCount",parts)
+    arena:SetAttribute("WorldReady",true)
     print(string.format("[EclipseArena] City generated: %d BaseParts",parts))
 end
 
