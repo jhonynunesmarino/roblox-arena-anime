@@ -415,6 +415,9 @@ task.spawn(function()
         end
 
         notifyRemote:FireAllClients("Winner", winner and winner.Name or "Sem vencedor", math.max(bestKOs, 0))
+        if winner then
+            notifyRemote:FireAllClients("VictoryFX", winner.UserId)
+        end
         task.wait(7)
     end
 end)

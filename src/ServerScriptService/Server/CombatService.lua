@@ -172,7 +172,7 @@ local function awardKO(attacker, defeatedCharacter, remote)
     attacker:SetAttribute("Killstreak", state.killstreak)
     attacker:SetAttribute("LastCombatAt", os.clock())
     if state.killstreak == 3 or state.killstreak == 5 or state.killstreak % 10 == 0 then
-        remote:FireAllClients("Killstreak", attacker.DisplayName, state.killstreak)
+        remote:FireAllClients("Killstreak", attacker.DisplayName, state.killstreak, attacker.UserId)
     end
 
     local stats = attacker:FindFirstChild("leaderstats")

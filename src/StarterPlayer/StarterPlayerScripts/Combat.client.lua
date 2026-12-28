@@ -191,6 +191,10 @@ table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b
         createAwakeningAura(a, b, c)
     elseif kind == "Awakened" then
         print("DESPERTAR:", a)
+    elseif kind == "Killstreak" then
+        createAwakeningAura(c, Color3.fromRGB(255, 205, 95), 2.5)
+    elseif kind == "VictoryFX" then
+        createAwakeningAura(a, Color3.fromRGB(255, 235, 145), 5)
     elseif kind == "Parry" then
         print("PARRY PERFEITO!")
     elseif kind == "Parried" then
