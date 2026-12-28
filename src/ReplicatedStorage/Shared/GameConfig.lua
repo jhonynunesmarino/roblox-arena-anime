@@ -20,6 +20,17 @@ Config.RemoteRate = 16
 Config.RemoteWindow = 2
 Config.RoundDuration = 180
 Config.IntermissionDuration = 12
+Config.DailyRewardBase = 100
+Config.DailyRewardStep = 50
+Config.DailyRewardMaxStreak = 7
+Config.MissionKOGoal = 10
+Config.MissionReward = 300
+Config.GlobalRankingRefresh = 60
+Config.Gamepasses = {
+    DoubleCoins = { Id = 0 },
+    VIP = { Id = 0 },
+    FastAwakening = { Id = 0 },
+}
 
 Config.Characters = {
     Kael = {
