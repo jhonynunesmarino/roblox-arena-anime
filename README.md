@@ -44,3 +44,17 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 - HUD em pill superior, missão separada, placar recolhível, HP/Eclipse central inferior, quatro skills e controles circulares touch. O layout pode ser arrastado, bloqueado e redefinido durante a sessão.
 - Título sobre o personagem foi reduzido; ornamento preso ao rosto removido e substituído por paleta corporal por lutador.
 - Limitação: Roblox LocalScripts não têm acesso a armazenamento local persistente arbitrário; posições personalizadas dos botões permanecem durante a sessão, mas não são garantidas entre sessões.
+
+
+## Lote 6 — Eclipse City
+- Mapa expandido em distritos conectados: Estação Eclipse, Avenida Neon, Cruzamento Central (zona do Rei do Eclipse), Becos/Ruelas, Telhados de parkour e Parque/Praça.
+- Cidade original montada por código; prédios próximos usam fachadas SurfaceGui com grade de janelas e skyline distante usa caixas LOD simples.
+- StreamingEnabled configurado no projeto Rojo (raio mínimo 128 / alvo 512 studs).
+- Praça segura de spawn com NPCs decorativos e placas de tutorial, missão e ranking; pontos de treino no parque além da estação.
+- Energia Eclipse aparece em fendas decorativas com partículas de baixa taxa; iluminação muda para clima azul/entardecer.
+- HUD mantém o layout do Lote 5 e exibe uma bússola de distrito.
+- Zona do Rei movida para o Cruzamento Central; empate não concede prêmio. O servidor aceita deslocamento dentro do novo retângulo da cidade.
+- Props destrutíveis adicionais usam o mesmo limite de seis peças por segundo e regeneração de 30 segundos.
+- A contagem exata de BaseParts é calculada no servidor no boot e registrada em Output e no atributo GeneratedPartCount do modelo EclipseArena. O número depende da versão executada no Roblox Studio.
+- O Humanoid padrão do Roblox não aplica dano de queda por si só; não foi adicionado dano de queda customizado.
+- Áudio ambiente urbano dedicado não foi adicionado, pois não há asset padrão garantido para um loop urbano; sons de impacto existentes permanecem.

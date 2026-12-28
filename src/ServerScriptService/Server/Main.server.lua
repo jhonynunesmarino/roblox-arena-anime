@@ -440,7 +440,7 @@ task.spawn(function()
                     local root = character and character:FindFirstChild("HumanoidRootPart")
                     if humanoid and humanoid.Health > 0 and root
                         and math.abs(root.Position.Y - 3) <= 18
-                        and Vector3.new(root.Position.X, 0, root.Position.Z).Magnitude <= Config.KingZoneRadius then
+                        and (Vector3.new(root.Position.X - 420, 0, root.Position.Z)).Magnitude <= Config.KingZoneRadius then
                         roundScores[player] = (roundScores[player] or 0) + 1
                         player:SetAttribute("HillPoints", roundScores[player])
                         notifyRemote:FireClient(player, "ModeScore", roundScores[player])
@@ -467,6 +467,7 @@ task.spawn(function()
 
         local winner
         local bestScore = -1
+        local tiedWinner = false
         for _, player in ipairs(Players:GetPlayers()) do
             local score = mode == "KING"
                 and (player:GetAttribute("HillPoints") or 0)
@@ -474,10 +475,13 @@ task.spawn(function()
             if score > bestScore then
                 winner = player
                 bestScore = score
+                tiedWinner = false
+            elseif score > 0 and score == bestScore then
+                tiedWinner = true
             end
         end
 
-        if winner and bestScore > 0 then
+        if winner and bestScore > 0 and not tiedWinner then
             if mode == "KING" then
                 local data = DataService.Get(winner)
                 if data then
@@ -491,7 +495,7 @@ task.spawn(function()
             notifyRemote:FireAllClients("ModeWinner", mode, winner.DisplayName, bestScore)
             notifyRemote:FireAllClients("VictoryFX", winner.UserId)
         else
-            notifyRemote:FireAllClients("ModeWinner", mode, "Sem vencedor", 0)
+            notifyRemote:FireAllClients("ModeWinner", mode, tiedWinner and "Empate" or "Sem vencedor", bestScore > 0 and bestScore or 0)
         end
         task.wait(7)
     end
@@ -529,9 +533,8 @@ task.spawn(function()
                 else
                     local elapsed = math.max(0.1, now - guard.checkedAt)
                     local allowed = 12 + math.min(elapsed, 0.5) * 82
-                    local inArena = (math.abs(root.Position.X) <= 126 and math.abs(root.Position.Z) <= 126)
-                        or (math.abs(root.Position.X) <= 12 and root.Position.Z >= 124 and root.Position.Z <= 162)
-                        or (math.abs(root.Position.X) <= 48 and root.Position.Z >= 140 and root.Position.Z <= 230)
+                    local inArena = root.Position.X >= -150 and root.Position.X <= 960
+                        and root.Position.Z >= -560 and root.Position.Z <= 560
                     local distance = (root.Position - guard.position).Magnitude
                     if distance > allowed or not inArena or root.Position.Y < -8 or root.Position.Y > 110 then
                         root.CFrame = guard.cframe
