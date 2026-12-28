@@ -106,3 +106,16 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 - A seleção agora contém 24 cards em grade rolável e campo de busca por nome, título, função ou descrição.
 - Os novos lutadores têm quatro skills, especial, despertar, Eclipse Total, cores e acessórios visuais gerados por código. Mecânicas novas são processadas no servidor.
 - Balanceamento inicial usa cooldowns de 7–18s, controles breves e dano por pulso reduzido. Ajuste final depende de teste PvP, ping e hitboxes.
+
+
+## Lote 10 — Polimento visual e Eclipse Total cinematográfico
+- Cidade retrabalhada com prédios baixos/médios em amarelo, verde-menta, roxo, rosa e azul pastel; fachadas suaves, janelas simples e letreiros sem neon exagerado.
+- Iluminação diurna clara, atmosfera suave e nuvens claras. Ruas em asfalto escuro com linhas brancas, faixas de pedestres reforçadas, calçadas claras e postes pretos.
+- Praça central com árvore gigante decorada e caixas de presente destrutíveis. Lojas com balcão, mesas e cadeiras visíveis no interior.
+- Golpes agora exibem flash de impacto, partículas coloridas, rachaduras temporárias no chão e dano a trechos de rua/objetos destrutíveis.
+- Knockback e ragdoll receberam reforço moderado para o impacto de battlegrounds.
+- Eclipse Total agora cria arenas temáticas procedurais por arquétipo/domínio, com cut-in original em GUI, nome do domínio, barra verde de duração, teleporte server-authoritative de jogadores próximos e retorno às posições salvas na cidade ao encerrar.
+- As arenas incluem temas próprios para os 24 domínios: vazio, sombras, ringue, invocação, forja, vórtice, solar, gravidade, voz, pedra, arsenal, sangue, festival, jackpot, tribunal, vulcão, gelo, flora, tempestade, quadros, precisão, máquina, águia e maré.
+- Durante o domínio, o dono aplica pulsos leves e contínuos aos adversários participantes. Um domínio por servidor é permitido por vez para evitar arenas sobrepostas; cooldown global por jogador foi ampliado para 120 segundos e duração para 10 segundos.
+- A câmera recebe zoom e tremor curto durante o cut-in. Todos os efeitos são originais e construídos com GUI/peças/partículas do Roblox; não foram adicionados assets de anime.
+- Pendências: validar no Roblox Studio em servidor com vários jogadores, desempenho móvel, colisões, sincronização de câmera, balanceamento dos pulsos e aparência final dos 24 domínios.

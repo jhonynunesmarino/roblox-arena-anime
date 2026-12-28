@@ -11,6 +11,8 @@ local ArenaBuilder = require(script.Parent.ArenaBuilder)
 local Combat = {}
 local states = {}
 local activeRuleZones = {}
+local activeDomainSession = nil
+local domainSequence = 0
 
 -- Creates the authoritative combat state for a player.
 local function stateFor(player)
@@ -280,7 +282,7 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
 
     local attackerState = stateFor(attacker)
     for _, zone in ipairs(activeRuleZones) do
-        if zone.expires > os.clock() and attackerRoot
+        if zone.owner ~= attacker and zone.expires > os.clock() and attackerRoot
             and (attackerRoot.Position - zone.center).Magnitude <= zone.radius
             and os.clock() - attackerState.rulePenaltyAt >= 1 then
             attackerState.rulePenaltyAt = os.clock()
@@ -308,9 +310,10 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
         local previousHealth = humanoid.Health
         humanoid:TakeDamage(finalDamage)
         if humanoid.Health < previousHealth then
-            if finalDamage >= 15 then ArenaBuilder.DamageAt(targetRoot.Position, finalDamage) end
+            if finalDamage >= 10 then ArenaBuilder.DamageAt(targetRoot.Position, finalDamage) end
+            local hitKit=Config.Characters[attacker:GetAttribute("SelectedCharacter") or "Kaito"] or Config.Characters.Kaito
             remote:FireAllClients("HitConfirmed", targetRoot.Position, math.floor(finalDamage),
-                targetPlayer and targetPlayer.UserId or 0, attacker.UserId)
+                targetPlayer and targetPlayer.UserId or 0, attacker.UserId, hitKit.Accent)
             local awakeningGain = math.max(1, math.floor(finalDamage * 0.65))
             awakeningGain = math.floor(awakeningGain * GamepassService.AwakeningMultiplier(attacker))
             Combat.AddAwakening(attacker, awakeningGain)
@@ -334,15 +337,35 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
     end
 
     if knockback and knockback > 0 and finalDamage > 0 then
-        targetRoot.AssemblyLinearVelocity = direction * knockback + Vector3.new(0, knockback * 0.2, 0)
+        targetRoot.AssemblyLinearVelocity = direction * knockback * 1.15 + Vector3.new(0, knockback * 0.26, 0)
     end
 
     if ragdollDuration and finalDamage > 0 then
-        Ragdoll.Apply(targetModel, ragdollDuration)
+        Ragdoll.Apply(targetModel, math.min(1.8, ragdollDuration + (finalDamage >= 18 and 0.15 or 0.05)))
     end
 
     burst(remote, targetRoot.Position, Color3.fromRGB(115, 195, 255), 3.2)
     return true
+end
+
+
+-- Returns every participant to the exact saved city pivot, including early owner exits.
+local function finishDomainSession(session,remote)
+ if not session or session.finished then return end
+ session.finished=true
+ for participant,record in pairs(session.participants) do
+  if participant.Parent and participant.Character==record.character and record.character.Parent then
+   local humanoid=record.character:FindFirstChildOfClass("Humanoid")
+   local root=record.character:FindFirstChild("HumanoidRootPart")
+   if humanoid and humanoid.Health>0 then
+    record.character:PivotTo(record.returnPivot+Vector3.new(0,4,0))
+    if root then root.AssemblyLinearVelocity=Vector3.zero;root.AssemblyAngularVelocity=Vector3.zero end
+   end
+  end
+ end
+ if session.model and session.model.Parent then session.model:Destroy() end
+ if activeDomainSession==session then activeDomainSession=nil end
+ remote:FireAllClients("DomainEnd")
 end
 
 -- Enforces the RemoteEvent request rate on the server.
@@ -911,7 +934,8 @@ function Combat.Handle(player, action, payload, remote)
         end
         remote:FireClient(player, "SpecialCooldown", Config.SpecialCooldown)
     elseif action == "Ultimate" then
-        if state.block or now - (state.ultimateAt or 0) < Config.UltimateCooldown
+        if state.block or activeDomainSession ~= nil
+            or now - (state.ultimateAt or 0) < Config.UltimateCooldown
             or now >= state.awakeningUntil
             or (character:GetAttribute("Awakening") or 0) < Config.AwakeningThreshold then
             return
@@ -920,41 +944,71 @@ function Combat.Handle(player, action, payload, remote)
         state.ultimateAt = now
         character:SetAttribute("Awakening", 0)
         local ultimate = kit.Ultimate
-        local color = ultimate.Color
+        local color = ultimate.Color or kit.Accent
+        domainSequence += 1
+        local domainModel,domainCenter = ArenaBuilder.CreateDomain(ultimate.Name,color,domainSequence)
+        local session={owner=player,model=domainModel,center=domainCenter,participants={},expires=now+Config.UltimateDuration,finished=false}
+        activeDomainSession=session
+        local nearby={}
+        for _,candidate in ipairs(Players:GetPlayers()) do
+            local candidateCharacter,candidateRoot,candidateHumanoid=parts(candidate)
+            if candidateCharacter and candidateRoot and candidateHumanoid and (candidateRoot.Position-root.Position).Magnitude<=math.max(58,ultimate.Radius*2) then
+                table.insert(nearby,candidate)
+            end
+        end
+        if not table.find(nearby,player) then table.insert(nearby,player) end
+        for index,participant in ipairs(nearby) do
+            local participantCharacter,participantRoot=parts(participant)
+            if participantCharacter and participantRoot then
+                local angle=(index-1)*math.pi*2/math.max(1,#nearby)
+                local offset=Vector3.new(math.cos(angle)*9,0,math.sin(angle)*9)
+                session.participants[participant]={character=participantCharacter,returnPivot=participantCharacter:GetPivot()}
+                participantCharacter:PivotTo(CFrame.lookAt(domainCenter+offset,domainCenter))
+                participantRoot.AssemblyLinearVelocity=Vector3.zero
+                participantRoot.AssemblyAngularVelocity=Vector3.zero
+            end
+        end
+        local ruleEntry
         if ultimate.RuleDomain then
-            local ruleEntry={center=root.Position,radius=ultimate.Radius,expires=os.clock()+Config.UltimateDuration,owner=player}
+            ruleEntry={center=domainCenter,radius=68,expires=session.expires,owner=player}
             table.insert(activeRuleZones,ruleEntry)
-            task.delay(Config.UltimateDuration,function() for i,zone in ipairs(activeRuleZones) do if zone==ruleEntry then table.remove(activeRuleZones,i);break end end end)
-            remote:FireAllClients("Special",player.DisplayName,"TRIBUNAL DA ÚLTIMA REGRA",root.Position,color)
+            remote:FireAllClients("Special",player.DisplayName,"TRIBUNAL DA ÚLTIMA REGRA",domainCenter,color)
         end
         if ultimate.Jackpot then
-            effect(remote,"Burst",root.Position,Color3.fromRGB(255,211,72),ultimate.Radius*2,.9)
-            remote:FireAllClients("Special",player.DisplayName,"JACKPOT DO ECLIPSE!",root.Position,Color3.fromRGB(255,211,72))
+            effect(remote,"Burst",domainCenter,Color3.fromRGB(255,211,72),ultimate.Radius*2,.9)
+            remote:FireAllClients("Special",player.DisplayName,"JACKPOT DO ECLIPSE!",domainCenter,Color3.fromRGB(255,211,72))
         end
-        local domain = Instance.new("Part")
-        domain.Name = "EclipseDomain_" .. ultimate.Name:gsub("%W", "")
-        domain:SetAttribute("DomainName", ultimate.Name)
-        domain.Shape = Enum.PartType.Ball
-        domain.Size = Vector3.new(ultimate.Radius * 2, ultimate.Radius * 2, ultimate.Radius * 2)
-        domain.CFrame = CFrame.new(root.Position)
-        domain.Anchored = true
-        domain.CanCollide = false
-        domain.Material = Enum.Material.ForceField
-        domain.Color = color
-        domain.Transparency = 0.78
-        domain.Parent = workspace
-        game:GetService("Debris"):AddItem(domain, Config.UltimateDuration)
-
-        effect(remote, "Wave", root.Position, color, ultimate.Radius * 2, 1)
-        remote:FireAllClients("Ultimate", player.DisplayName, ultimate.Name, root.Position, color)
-        for _, target in ipairs(targetsInRadius(player, root.Position, ultimate.Radius)) do
-            damage(player, target, ultimate.Damage * (ultimate.Jackpot and 1.2 or 1), 82, 1.4, remote)
+        effect(remote,"Wave",domainCenter,color,70,1)
+        remote:FireAllClients("Ultimate",player.DisplayName,ultimate.Name,domainCenter,color)
+        remote:FireAllClients("DomainStart",player.DisplayName,ultimate.Name,color,Config.UltimateDuration)
+        for _,target in ipairs(targetsInRadius(player,domainCenter,74)) do
+            damage(player,target,ultimate.Damage*(ultimate.Jackpot and 1.2 or 1),82,1.4,remote)
         end
-        remote:FireClient(player, "UltimateCooldown", Config.UltimateCooldown)
-        task.delay(Config.UltimateDuration, function()
-            if domain.Parent then
-                domain:Destroy()
+        remote:FireClient(player,"UltimateCooldown",Config.UltimateCooldown)
+        task.spawn(function()
+            while activeDomainSession==session and not session.finished and os.clock()<session.expires do
+                task.wait(2)
+                if activeDomainSession~=session or session.finished then break end
+                local ownerCharacter=player.Character
+                local ownerHumanoid=ownerCharacter and ownerCharacter:FindFirstChildOfClass("Humanoid")
+                if not ownerHumanoid or ownerHumanoid.Health<=0 then break end
+                effect(remote,"Wave",domainCenter,color,64,.55)
+                for participant,record in pairs(session.participants) do
+                    if participant~=player and participant.Parent and participant.Character==record.character then
+                        local targetRoot=record.character:FindFirstChild("HumanoidRootPart")
+                        local targetHumanoid=record.character:FindFirstChildOfClass("Humanoid")
+                        if targetRoot and targetHumanoid and targetHumanoid.Health>0 and (targetRoot.Position-domainCenter).Magnitude<=72 then
+                            damage(player,record.character,math.max(1,targetHumanoid.MaxHealth*.018),10,.12,remote)
+                        end
+                    end
+                end
             end
+        end)
+        task.delay(Config.UltimateDuration,function()
+            if ruleEntry then
+                for i,zone in ipairs(activeRuleZones) do if zone==ruleEntry then table.remove(activeRuleZones,i);break end end
+            end
+            finishDomainSession(session,remote)
         end)
     elseif action == "Sprint" then
         local wantsSprint = payload.enabled == true

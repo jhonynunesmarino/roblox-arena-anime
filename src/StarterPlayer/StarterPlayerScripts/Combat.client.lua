@@ -185,6 +185,85 @@ local function shakeCamera(intensity)
     end)
 end
 
+
+-- Adds a readable hit flash, colored particles, and temporary ground fracture marks.
+local function createHitImpact(position,color,amount,targetUserId)
+ if typeof(position)~="Vector3" then return end
+ color=typeof(color)=="Color3" and color or Color3.fromRGB(255,220,150)
+ local target=Players:GetPlayerByUserId(tonumber(targetUserId) or 0)
+ local targetCharacter=target and target.Character
+ if targetCharacter then
+  local highlight=Instance.new("Highlight");highlight.Name="EclipseHitFlash";highlight.Adornee=targetCharacter
+  highlight.FillColor=color;highlight.OutlineColor=Color3.new(1,1,1);highlight.FillTransparency=.18;highlight.OutlineTransparency=.05
+  highlight.DepthMode=Enum.HighlightDepthMode.Occluded;highlight.Parent=targetCharacter;Debris:AddItem(highlight,.18)
+ end
+ if activeVisuals>=MAX_LOCAL_VISUALS then return end
+ activeVisuals+=1
+ local anchor=Instance.new("Part");anchor.Name="EclipseImpactParticles";anchor.Size=Vector3.new(.2,.2,.2)
+ anchor.Position=position+Vector3.new(0,-2.4,0);anchor.Anchored=true;anchor.CanCollide=false;anchor.CanQuery=false;anchor.Transparency=1;anchor.Parent=workspace
+ local attachment=Instance.new("Attachment");attachment.Parent=anchor
+ local emitter=Instance.new("ParticleEmitter");emitter.Color=ColorSequence.new(color)
+ emitter.Lifetime=NumberRange.new(.18,.42);emitter.Speed=NumberRange.new(8,17);emitter.SpreadAngle=Vector2.new(180,180)
+ emitter.Rate=0;emitter.LightEmission=.25;emitter.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,.34),NumberSequenceKeypoint.new(1,0)})
+ emitter.Parent=attachment;emitter:Emit(math.clamp(math.floor((tonumber(amount) or 10)*.7),8,24))
+ for i=1,3 do
+  local crack=Instance.new("Part");crack.Name="EclipseGroundFracture";crack.Size=Vector3.new(2+(tonumber(amount) or 10)*.12,.08,.22)
+  crack.CFrame=CFrame.new(anchor.Position+Vector3.new(0,.08,0))*CFrame.Angles(0,math.rad((i-1)*60),math.rad((i-2)*8))
+  crack.Anchored=true;crack.CanCollide=false;crack.CanQuery=false;crack.Material=Enum.Material.Slate
+  crack.Color=Color3.fromRGB(37,39,45);crack.Parent=workspace;Debris:AddItem(crack,.65)
+ end
+ Debris:AddItem(anchor,.55)
+ task.delay(.6,function() activeVisuals=math.max(0,activeVisuals-1) end)
+end
+
+local activeDomainGui
+local activeDomainFov
+local domainBarTween
+local function showDomainCinematic(ownerName,domainName,accent,duration)
+ if activeDomainGui then activeDomainGui:Destroy();activeDomainGui=nil end
+ if domainBarTween then domainBarTween:Cancel();domainBarTween=nil end
+ local camera=workspace.CurrentCamera
+ if camera then activeDomainFov=camera.FieldOfView;TweenService:Create(camera,TweenInfo.new(.25,Enum.EasingStyle.Quad),{FieldOfView=56}):Play() end
+ local gui=Instance.new("ScreenGui");gui.Name="EclipseDomainCinematic";gui.IgnoreGuiInset=true;gui.ResetOnSpawn=false;gui.DisplayOrder=1000;gui.Parent=player:WaitForChild("PlayerGui");activeDomainGui=gui
+ local cut=Instance.new("Frame");cut.Size=UDim2.fromScale(1,1);cut.BackgroundColor3=Color3.fromRGB(10,12,20);cut.BackgroundTransparency=.16;cut.BorderSizePixel=0;cut.Parent=gui
+ local panel=Instance.new("Frame");panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Size=UDim2.fromScale(.88,.48);panel.Rotation=-2
+ panel.BackgroundColor3=Color3.fromRGB(25,28,42);panel.BorderSizePixel=0;panel.Parent=cut
+ local stroke=Instance.new("UIStroke");stroke.Color=accent;stroke.Thickness=4;stroke.Parent=panel
+ local stripe=Instance.new("Frame");stripe.Size=UDim2.new(1,0,0,8);stripe.Position=UDim2.new(0,0,1,-8);stripe.BackgroundColor3=accent;stripe.BorderSizePixel=0;stripe.Parent=panel
+ local title=Instance.new("TextLabel");title.BackgroundTransparency=1;title.Size=UDim2.new(1,-30,.42,0);title.Position=UDim2.fromOffset(15,12)
+ title.Text="ECLIPSE TOTAL";title.TextColor3=Color3.new(1,1,1);title.TextStrokeTransparency=.35;title.Font=Enum.Font.GothamBlack;title.TextScaled=true;title.Parent=panel
+ local domain=Instance.new("TextLabel");domain.BackgroundTransparency=1;domain.Size=UDim2.new(1,-36,.3,0);domain.Position=UDim2.new(0,18,.48,0)
+ domain.Text=string.upper(tostring(domainName));domain.TextColor3=accent;domain.TextStrokeTransparency=.3;domain.Font=Enum.Font.GothamBold;domain.TextScaled=true;domain.TextWrapped=true;domain.Parent=panel
+ local owner=Instance.new("TextLabel");owner.BackgroundTransparency=1;owner.Size=UDim2.new(1,-30,.14,0);owner.Position=UDim2.new(0,15,.82,0)
+ owner.Text=tostring(ownerName).." • DOMÍNIO MANIFESTADO";owner.TextColor3=Color3.fromRGB(226,232,244);owner.Font=Enum.Font.Gotham;owner.TextScaled=true;owner.Parent=panel
+ local top=Instance.new("Frame");top.Size=UDim2.new(.72,0,0,8);top.Position=UDim2.new(.14,0,0,14);top.BackgroundColor3=Color3.fromRGB(39,48,55);top.BorderSizePixel=0;top.Parent=gui
+ local fill=Instance.new("Frame");fill.Size=UDim2.fromScale(1,1);fill.BackgroundColor3=Color3.fromRGB(76,218,130);fill.BorderSizePixel=0;fill.Parent=top
+ local caption=Instance.new("TextLabel");caption.BackgroundTransparency=1;caption.Size=UDim2.new(.9,0,0,24);caption.Position=UDim2.new(.05,0,0,26)
+ caption.Text="ECLIPSE TOTAL  •  "..tostring(domainName);caption.TextColor3=Color3.new(1,1,1);caption.TextStrokeTransparency=.25;caption.Font=Enum.Font.GothamBold;caption.TextScaled=true;caption.Parent=gui
+ local total=math.max(1,tonumber(duration) or 10)
+ domainBarTween=TweenService:Create(fill,TweenInfo.new(total,Enum.EasingStyle.Linear),{Size=UDim2.new(0,0,1,0)});domainBarTween:Play()
+ shakeCamera(.5)
+ task.delay(1.55,function()
+  if activeDomainGui~=gui then return end
+  TweenService:Create(cut,TweenInfo.new(.35),{BackgroundTransparency=1}):Play()
+  TweenService:Create(panel,TweenInfo.new(.35),{BackgroundTransparency=1}):Play()
+  for _,descendant in ipairs(panel:GetDescendants()) do
+   if descendant:IsA("TextLabel") then TweenService:Create(descendant,TweenInfo.new(.3),{TextTransparency=1,TextStrokeTransparency=1}):Play()
+   elseif descendant:IsA("UIStroke") then TweenService:Create(descendant,TweenInfo.new(.3),{Transparency=1}):Play()
+   elseif descendant:IsA("Frame") then TweenService:Create(descendant,TweenInfo.new(.3),{BackgroundTransparency=1}):Play() end
+  end
+  task.delay(.4,function() if cut.Parent then cut:Destroy() end end)
+ end)
+end
+
+local function hideDomainCinematic()
+ if domainBarTween then domainBarTween:Cancel();domainBarTween=nil end
+ if activeDomainGui then activeDomainGui:Destroy();activeDomainGui=nil end
+ local camera=workspace.CurrentCamera
+ if camera and activeDomainFov then TweenService:Create(camera,TweenInfo.new(.35,Enum.EasingStyle.Quad),{FieldOfView=activeDomainFov}):Play() end
+ activeDomainFov=nil
+end
+
 -- Uses built-in Roblox sound assets at deliberately low volume.
 local function playImpactSound(strong)
     local sound = Instance.new("Sound")
@@ -275,6 +354,7 @@ table.insert(connections, UserInputService.InputEnded:Connect(onInputEnded))
 table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d, e)
     if kind == "HitConfirmed" then
         showDamageNumber(a, b)
+        createHitImpact(a, e, b, c)
         local wasTarget = c == player.UserId
         local wasAttacker = d == player.UserId
         if wasTarget or wasAttacker then
@@ -284,6 +364,10 @@ table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b
         end
     elseif kind == "FX" then
         createVisual(a, b, c, d, e)
+    elseif kind == "DomainStart" then
+        showDomainCinematic(a,b,c,d)
+    elseif kind == "DomainEnd" then
+        hideDomainCinematic()
     elseif kind == "AwakeningAura" then
         createAwakeningAura(a, b, c)
     elseif kind == "Awakened" then
@@ -305,6 +389,7 @@ end))
 script.Destroying:Connect(function()
     stopBlocking()
     cameraShakeToken += 1
+    hideDomainCinematic()
     local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
     if humanoid then humanoid.CameraOffset = Vector3.zero end
     for _, connection in ipairs(connections) do connection:Disconnect() end
