@@ -116,7 +116,7 @@ end
 local function renderShop(tab)
  show("LOJA");pageTabs({"Loja","Passes","Presentear"},tab,function(n) renderShop(n) end)
  if tab=="Loja" then
-  local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
+  local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Emote"}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Skin"}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{category="Flash"}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
   local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
   button(body,"RESGATAR",UDim2.new(.68,0,#rows*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
@@ -153,6 +153,8 @@ local function renderCharacters(query)
  end
  search:GetPropertyChangedSignal("Text"):Connect(fill);fill()
 end
+local rankingRows={}
+local function renderRanking() show("RANKING GLOBAL");if #rankingRows==0 then text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34)) else for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.Value or v.value or 0).." KOs",function() end) end end end
 local function renderVoice()
  show("FRASES DO ECLIPSE");local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
  for i,v in ipairs(lines) do row((i-1)*43,v,function() act:FireServer("VoiceLine",{index=i}) end) end
@@ -168,7 +170,7 @@ for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,
  elseif n=="Loja" then renderShop("Loja")
  elseif n=="Configurações" then renderSettings("Geral")
  elseif n=="Emotes" then renderCollection("Emotes")
- elseif n=="Ranking" then local h=pg:FindFirstChild("EclipseHUD");local score=h and h:FindFirstChild("ScorePanel");if score then score.Visible=not score.Visible else renderRules() end
+ elseif n=="Ranking" then renderRanking()
  elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock");if lock then lock:Activate() else title.Text="Layout sem botão de trava disponível." end
  elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
  end
@@ -182,6 +184,7 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
   show("CONFIRMAR PRESENTE");text(body,"De: "..tostring(b).." • "..tostring(c).." ("..tostring(d)..")",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,42))
   row(48,"ACEITAR PRESENTE",function() act:FireServer("GiftAccept",{});panel.Visible=false end)
   row(92,"RECUSAR PRESENTE",function() act:FireServer("GiftDecline",{});panel.Visible=false end)
+ elseif k=="GlobalTop" then rankingRows=typeof(a)=="table" and a or {};if activePage=="RANKING" then renderRanking() end
  elseif k=="TitleUnlocked" then title.Text="Novo título: "..tostring(b)
  elseif k=="VoiceLine" then
   local pl=Players:GetPlayerByUserId(a);local head=pl and pl.Character and pl.Character:FindFirstChild("Head")
@@ -205,6 +208,7 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
  end
 end)
 local statsLabel=text(gui,"",UDim2.new(1,-150,0,50),UDim2.fromOffset(140,40));statsLabel.Position=UDim2.new(1,-145,0,52);statsLabel.Visible=false
+game.DescendantAdded:Connect(function(obj) if obj:IsA("Sound") then local n=string.lower(obj.Name);local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and "EclipseCombat" or "EclipseEffects";local g=SoundService:FindFirstChild(group);if g then obj.SoundGroup=g end end end)
 workspace.DescendantAdded:Connect(function(obj) if obj:IsA("ParticleEmitter") and not settings.smoke and (string.find(string.lower(obj.Name),"smoke") or string.find(string.lower(obj.Name),"debris")) then obj.Enabled=false end end)
 local last=0;local frames=0
 RunService.RenderStepped:Connect(function(dt)
