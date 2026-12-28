@@ -322,6 +322,11 @@ local districtCompass=label(gui,"DistrictCompass","DISTRITO • ESTAÇÃO ECLIPS
 1,-52),10,Color3.fromRGB(145,220,235))
 local evasion=label(gui,"Evasion","EVASÃO 100%",UDim2.fromOffset(120,18),UDim2.new(0,10,1,-28),10,Color3.fromRGB(120,
 210,200))
+local comboLabel=label(gui,"ComboCounter","",UDim2.fromOffset(190,34),UDim2.new(.5,-95,.43,0),22,Color3.fromRGB(255,225,145))
+comboLabel.TextStrokeColor3=Color3.fromRGB(20,25,35)
+comboLabel.TextStrokeTransparency=.15
+comboLabel.Visible=false
+local comboToken=0
 
 -- Character state bindings and viewport adaptation.
 local characterConnections={}
@@ -450,7 +455,13 @@ end
 -- Render notifications sent by the authoritative server.
 local notifySignal = notifyRemote and notifyRemote.OnClientEvent or notify.Event
 local conn=notifySignal:Connect(function(kind,a,b,c)
-    if kind=="Timer" then
+    if kind=="Combo" then
+        comboToken+=1
+        local token=comboToken
+        comboLabel.Text="COMBO  "..tostring(a).." / 4"
+        comboLabel.Visible=true
+        task.delay(1.1,function() if comboToken==token then comboLabel.Visible=false end end)
+    elseif kind=="Timer" then
         roundText.Text=(b=="KING" and "REI DO ECLIPSE" or "FFA").." • "..tostring(a).."s"
     elseif
     kind=="ModeScore" then
