@@ -32,9 +32,23 @@ local ACTION_RATE_LIMIT = 32
 local ACTION_RATE_WINDOW = 2
 local movementGuard = {}
 local groundMissingSince = {}
-ArenaBuilder.Build()
+local worldBuildOk, worldBuildError = pcall(ArenaBuilder.Build)
+if not worldBuildOk then
+    warn("[EclipseWorld] ArenaBuilder.Build falhou; mantendo piso e spawn de emergência: " .. tostring(worldBuildError))
+    local fallbackSpawn = workspace:FindFirstChild("EclipseEmergencySpawn")
+    if not fallbackSpawn then
+        fallbackSpawn = Instance.new("SpawnLocation")
+        fallbackSpawn.Name = "EclipseEmergencySpawn"
+        fallbackSpawn.Size = Vector3.new(8, 1, 8)
+        fallbackSpawn.Position = Vector3.new(420, -3.5, 34)
+        fallbackSpawn.Anchored = true
+        fallbackSpawn.Neutral = true
+        fallbackSpawn.Parent = workspace
+    end
+end
 workspace:SetAttribute("EclipseWorldReady", true)
-Progression.StartWorldBoard()
+local boardOk, boardError = pcall(Progression.StartWorldBoard)
+if not boardOk then warn("[EclipseWorld] Ranking visual indisponível: " .. tostring(boardError)) end
 local remotes = Instance.new("Folder")
 remotes.Name = "EclipseRemotes"
 remotes.Parent = ReplicatedStorage
