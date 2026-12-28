@@ -375,6 +375,13 @@ local function rebuild() kit=Config.Characters[characterId] or Config.Characters
 end
 
 rebuild()
+player:GetAttributeChangedSignal("SelectedCharacter"):Connect(function()
+    local current=player:GetAttribute("SelectedCharacter")
+    if typeof(current)=="string" and Config.Characters[current] then
+        characterId=current
+        rebuild()
+    end
+end)
 
 local function viewport() local cam=workspace.CurrentCamera
     if not cam then
