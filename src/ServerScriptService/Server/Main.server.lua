@@ -151,8 +151,13 @@ local function findStreetSpawn(player)
         for _,candidate in ipairs(candidates) do
             if candidate.clearance>=24 then table.insert(safe,candidate) end
         end
-        local pool=#safe>0 and safe or candidates
-        local choice=pool[math.random(1,#pool)]
+        local choice
+        if #safe>0 then
+            choice=safe[math.random(1,#safe)]
+        else
+            table.sort(candidates,function(a,b) return a.clearance>b.clearance end)
+            choice=candidates[1]
+        end
         return CFrame.lookAt(choice.position,choice.position+Vector3.new(0,0,-1))
     end
     -- Last-resort road point still lies above the guaranteed world baseplate.
