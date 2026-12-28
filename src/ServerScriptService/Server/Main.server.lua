@@ -32,6 +32,7 @@ local ACTION_RATE_LIMIT = 32
 local ACTION_RATE_WINDOW = 2
 local movementGuard = {}
 local groundMissingSince = {}
+local respawnPending = {}
 local worldBuildOk, worldBuildError = pcall(ArenaBuilder.Build)
 if not worldBuildOk then
     warn("[EclipseWorld] ArenaBuilder.Build falhou; mantendo piso e spawn de emergência: " .. tostring(worldBuildError))
@@ -373,6 +374,7 @@ end
 -- Resets character flags and connects death handling for the new life.
 
 local function onCharacterAdded(player, character, data)
+    respawnPending[player] = nil
     disconnectAll(characterConnections[player])
     characterConnections[player] = {}
     Combat.ResetCharacterState(player)
@@ -424,12 +426,20 @@ local function onCharacterAdded(player, character, data)
             disconnectAll(characterConnections[player])
             characterConnections[player] = {}
             -- CharacterAutoLoads is disabled; explicitly respawn into another random street point.
-            task.delay(3, function()
-                if player.Parent and not player.Character then
-                    local ok,err=pcall(function() player:LoadCharacterAsync() end)
-                    if not ok then warn("[EclipseSpawn] Respawn failed for "..player.Name..": "..tostring(err)) end
-                end
-            end)
+            if not respawnPending[player] then
+                respawnPending[player]=true
+                task.delay(3, function()
+                    if player.Parent then
+                        local ok,err=pcall(function() player:LoadCharacterAsync() end)
+                        if not ok then
+                            respawnPending[player]=nil
+                            warn("[EclipseSpawn] Respawn failed for "..player.Name..": "..tostring(err))
+                        end
+                    else
+                        respawnPending[player]=nil
+                    end
+                end)
+            end
         end))
     end
 end
@@ -779,6 +789,7 @@ Players.PlayerRemoving:Connect(function(player)
     actionRate[player] = nil
     movementGuard[player] = nil
     groundMissingSince[player] = nil
+    respawnPending[player] = nil
     GamepassService.Remove(player)
 end)
 
