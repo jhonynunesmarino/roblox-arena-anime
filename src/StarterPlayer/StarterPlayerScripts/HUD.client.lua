@@ -1,5 +1,5 @@
--- HUD.client: responsive Eclipse Station interface
-client handles display and input only.
+-- HUD.client: responsive Eclipse Station interface.
+-- The client handles presentation and input; the server owns gameplay decisions.
 -- Navigation, status bars, touch layout, district compass, and server notifications.
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
@@ -73,13 +73,20 @@ local fill=panel(back,"Fill",UDim2.fromScale(1,1),UDim2.fromScale(0,0),color)
 return back,fill
 end
 -- Top navigation and page toggles.
-local top=panel(gui,"TopPill",UDim2.new(0,touch and 370 or 480,0,42),UDim2.new(.5,touch and -185 or -240,0,6),
+-- Keep the five navigation controls inside the safe width on compact phones.
+local compactTouch = touch and (
+    not workspace.CurrentCamera or workspace.CurrentCamera.ViewportSize.X < 380
+)
+local compactTopWidth = compactTouch and 340 or 370
+local topWidth = touch and compactTopWidth or 480
+local topOffset = topWidth / -2
+local top=panel(gui,"TopPill",UDim2.new(0,topWidth,0,42),UDim2.new(.5,topOffset,0,6),
     Color3.fromRGB(13,19,26))
 local nav={}
 local defs={{"Characters","♙ PERSONAGENS"},{"Shop","▣ LOJA"},{"Coins","◈ 0"},{"Config","⚙ CONFIG"},{"Ranking",
     "≡ RANKING"}}
 for i,item in ipairs(defs) do
-local w=i==3 and 78 or (touch and 67 or 92)
+local w = i == 3 and (compactTouch and 68 or 78) or (touch and (compactTouch and 58 or 67) or 92)
 local x=5
 for j=1,i-1 do
 x+=nav[j].Size.X.Offset+3
@@ -87,8 +94,24 @@ end
 nav[i]=button(top,item[1],item[2],UDim2.fromOffset(w,32),UDim2.fromOffset(x,5),Color3.fromRGB(36,49,60),function()
 end
 )
-nav[i].TextSize=touch and 9 or 11
+nav[i].TextSize = compactTouch and 8 or (touch and 9 or 11)
 end
+
+local function updateNavigation(viewportWidth)
+    local compact = touch and viewportWidth < 380
+    local x = 5
+
+    for index = 1, #nav do
+        local width = index == 3 and (compact and 68 or 78)
+            or (touch and (compact and 58 or 67) or 92)
+
+        nav[index].Size = UDim2.fromOffset(width, 32)
+        nav[index].Position = UDim2.fromOffset(x, 5)
+        nav[index].TextSize = compact and 8 or (touch and 9 or 11)
+        x += width + 3
+    end
+end
+updateNavigation(topWidth)
 local pg=player:WaitForChild("PlayerGui")
 local selectGui=pg:WaitForChild("EclipseSelect",12)
 local shopGui=pg:WaitForChild("EclipseShop",12)
@@ -225,7 +248,7 @@ resetLayout()
 local configPanel = panel(
 gui,
 "LayoutConfigPanel",
-UDim2.fromOffset(190, 62),
+UDim2.fromOffset(222, 62),
 UDim2.new(0, 10, 0, 55),
 Color3.fromRGB(20, 31, 42)
 )
@@ -234,20 +257,20 @@ local lockButton
 lockButton = button(
 configPanel,
 "LayoutLock",
-"DESBLOQUEAR LAYOUT",
+"BLOQUEAR LAYOUT",
 UDim2.fromOffset(132, 42),
 UDim2.fromOffset(6, 10),
 Color3.fromRGB(32, 48, 59),
 function()
 locked = not locked
-lockButton.Text = locked and "LAYOUT BLOQUEADO" or "DESBLOQUEAR LAYOUT"
+lockButton.Text = locked and "DESBLOQUEAR LAYOUT" or "BLOQUEAR LAYOUT"
 end
 )
 local resetButton = button(
 configPanel,
 "LayoutReset",
 "REDEFINIR",
-UDim2.fromOffset(48, 42),
+UDim2.fromOffset(76, 42),
 UDim2.fromOffset(140, 10),
 Color3.fromRGB(65, 83, 98),
 resetLayout
@@ -256,6 +279,9 @@ nav[4].Activated:Connect(function()
 configPanel.Visible = not configPanel.Visible
 mission.Visible = not configPanel.Visible
 scoreToggle.Visible = not configPanel.Visible
+if configPanel.Visible then
+    score.Visible = false
+end
 end
 )
 nav[5].Activated:Connect(function()
@@ -314,8 +340,10 @@ return
 end
 local v=cam.ViewportSize
 scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.68,1)
-top.Size=UDim2.new(0,touch and 370 or 480,0,42)
-top.Position=UDim2.new(.5,touch and -185 or -240,0,6)
+local navigationWidth = touch and (v.X < 380 and 340 or 370) or 480
+top.Size = UDim2.new(0, navigationWidth, 0, 42)
+top.Position = UDim2.new(.5, -navigationWidth / 2, 0, 6)
+updateNavigation(v.X)
 status.Position=UDim2.new(.5,touch and -155 or -195,1,-142)
 dock.Position=UDim2.new(.5,touch and -158 or -195,1,-64)
 end
