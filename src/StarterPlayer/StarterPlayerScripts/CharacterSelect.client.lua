@@ -3,7 +3,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.GameConfig)
-local actionRemote = ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("Action")
+local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
+local actionRemote = remotes:WaitForChild("Action")
+local notifyRemote = remotes:WaitForChild("Notify")
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -13,7 +15,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Size = UDim2.fromOffset(290, 260)
-panel.Position = UDim2.new(0, 14, 0.5, -130)
+panel.Position = UDim2.new(0, 14, 0, 112)
 panel.BackgroundColor3 = Color3.fromRGB(14, 18, 34)
 panel.BackgroundTransparency = 0.08
 panel.Parent = gui
@@ -56,6 +58,17 @@ end
 for index, characterId in ipairs({ "Kael", "Mira", "Rook" }) do
     createCharacterButton(characterId, index)
 end
+
+-- Collapses the selection panel after the server confirms a valid choice.
+local selectedConnection = notifyRemote.OnClientEvent:Connect(function(kind)
+    if kind == "Selected" then
+        panel.Visible = false
+    end
+end)
+
+script.Destroying:Connect(function()
+    selectedConnection:Disconnect()
+end)
 
 local hint = Instance.new("TextLabel")
 hint.Size = UDim2.new(1, -20, 0, 24)

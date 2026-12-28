@@ -1,9 +1,11 @@
--- Responsive HUD, touch controls, tutorial, and server-fed score displays.
+-- Responsive Eclipse Arena HUD. The client only displays state and sends action intent.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local player = Players.LocalPlayer
+local GuiService = game:GetService("GuiService")
 
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage.Shared.GameConfig)
 local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
 local actionRemote = remotes:WaitForChild("Action")
 local notifyRemote = remotes:WaitForChild("Notify")
@@ -11,20 +13,21 @@ local notifyRemote = remotes:WaitForChild("Notify")
 local gui = Instance.new("ScreenGui")
 gui.Name = "EclipseHUD"
 gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
+gui.IgnoreGuiInset = false
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local scale = Instance.new("UIScale")
 scale.Parent = gui
 
--- Scales the interface for narrow phones and larger desktop viewports.
+-- Keeps the interface readable without expanding beyond small phone screens.
 local function updateScale()
     local camera = workspace.CurrentCamera
     if not camera then
         return
     end
     local viewport = camera.ViewportSize
-    scale.Scale = math.clamp(math.min(viewport.X / 900, viewport.Y / 650), 0.68, 1)
+    scale.Scale = math.clamp(math.min(viewport.X / 760, viewport.Y / 560), 0.72, 1)
 end
 
 updateScale()
@@ -33,8 +36,8 @@ if workspace.CurrentCamera then
     cameraConnection = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
 end
 
--- Creates a reusable text label with consistent HUD typography.
-local function createLabel(parent, text, size, position, color)
+-- Creates a styled text label with bounded scaling.
+local function makeLabel(parent, text, size, position, color, textSize)
     local label = Instance.new("TextLabel")
     label.Size = size
     label.Position = position
@@ -43,28 +46,45 @@ local function createLabel(parent, text, size, position, color)
     label.TextColor3 = color or Color3.new(1, 1, 1)
     label.Font = Enum.Font.GothamBold
     label.TextScaled = true
+    label.TextWrapped = true
     label.Parent = parent
+
+    local constraint = Instance.new("UITextSizeConstraint")
+    constraint.MinTextSize = 9
+    constraint.MaxTextSize = textSize or 18
+    constraint.Parent = label
     return label
 end
 
-local topPanel = Instance.new("Frame")
-topPanel.Size = UDim2.fromOffset(300, 92)
-topPanel.Position = UDim2.fromOffset(14, 14)
-topPanel.BackgroundColor3 = Color3.fromRGB(15, 18, 32)
-topPanel.BackgroundTransparency = 0.12
-topPanel.Parent = gui
-Instance.new("UICorner", topPanel).CornerRadius = UDim.new(0, 12)
+-- Creates a rounded panel used for compact HUD sections.
+local function makePanel(name, size, position, parent)
+    local panel = Instance.new("Frame")
+    panel.Name = name
+    panel.Size = size
+    panel.Position = position
+    panel.BackgroundColor3 = Color3.fromRGB(13, 20, 37)
+    panel.BackgroundTransparency = 0.12
+    panel.Parent = parent or gui
+    Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(80, 145, 175)
+    stroke.Transparency = 0.45
+    stroke.Parent = panel
+    return panel
+end
 
-createLabel(topPanel, "ECLIPSE ARENA", UDim2.new(1, -16, 0, 25),
-    UDim2.fromOffset(8, 4), Color3.fromRGB(145, 205, 255))
+local title = makeLabel(gui, "ECLIPSE ARENA", UDim2.fromOffset(240, 30),
+    UDim2.new(0.5, -120, 0, 8), Color3.fromRGB(165, 235, 245), 22)
 
+local statusPanel = makePanel("PlayerStatus", UDim2.fromOffset(220, 84), UDim2.fromOffset(10, 8))
+makeLabel(statusPanel, "LUTADOR", UDim2.new(1, -12, 0, 18),
+    UDim2.fromOffset(6, 3), Color3.fromRGB(160, 215, 235), 12)
 local healthBack = Instance.new("Frame")
-healthBack.Size = UDim2.new(1, -24, 0, 13)
-healthBack.Position = UDim2.fromOffset(12, 35)
-healthBack.BackgroundColor3 = Color3.fromRGB(55, 35, 48)
-healthBack.Parent = topPanel
+healthBack.Size = UDim2.new(1, -20, 0, 12)
+healthBack.Position = UDim2.fromOffset(10, 26)
+healthBack.BackgroundColor3 = Color3.fromRGB(75, 35, 52)
+healthBack.Parent = statusPanel
 Instance.new("UICorner", healthBack).CornerRadius = UDim.new(1, 0)
-
 local healthFill = Instance.new("Frame")
 healthFill.Size = UDim2.fromScale(1, 1)
 healthFill.BackgroundColor3 = Color3.fromRGB(245, 80, 105)
@@ -72,123 +92,140 @@ healthFill.Parent = healthBack
 Instance.new("UICorner", healthFill).CornerRadius = UDim.new(1, 0)
 
 local awakeningBack = Instance.new("Frame")
-awakeningBack.Size = UDim2.new(1, -24, 0, 10)
-awakeningBack.Position = UDim2.fromOffset(12, 55)
-awakeningBack.BackgroundColor3 = Color3.fromRGB(35, 45, 70)
-awakeningBack.Parent = topPanel
+awakeningBack.Size = UDim2.new(1, -20, 0, 10)
+awakeningBack.Position = UDim2.fromOffset(10, 45)
+awakeningBack.BackgroundColor3 = Color3.fromRGB(35, 55, 75)
+awakeningBack.Parent = statusPanel
 Instance.new("UICorner", awakeningBack).CornerRadius = UDim.new(1, 0)
-
 local awakeningFill = Instance.new("Frame")
 awakeningFill.Size = UDim2.fromScale(0, 1)
-awakeningFill.BackgroundColor3 = Color3.fromRGB(90, 190, 255)
+awakeningFill.BackgroundColor3 = Color3.fromRGB(80, 220, 220)
 awakeningFill.Parent = awakeningBack
 Instance.new("UICorner", awakeningFill).CornerRadius = UDim.new(1, 0)
+local healthInfo = makeLabel(statusPanel, "HP 100%  •  ECLIPSE 0%",
+    UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 61), Color3.fromRGB(220, 230, 245), 12)
 
-local healthInfo = createLabel(topPanel, "HP 100% • DESPERTAR 0%",
-    UDim2.new(1, -16, 0, 18), UDim2.fromOffset(8, 70), Color3.fromRGB(220, 225, 245))
+local scorePanel = makePanel("ScorePanel", UDim2.fromOffset(178, 124),
+    UDim2.new(1, -188, 0, 8))
+makeLabel(scorePanel, "PLACAR FFA", UDim2.new(1, -12, 0, 20),
+    UDim2.fromOffset(6, 3), Color3.fromRGB(255, 210, 125), 13)
+local scoreText = makeLabel(scorePanel, "KOs 0  •  Streak 0",
+    UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 25), nil, 12)
+local roundText = makeLabel(scorePanel, "Aguardando rodada",
+    UDim2.new(1, -12, 0, 28), UDim2.fromOffset(6, 47), Color3.fromRGB(255, 225, 165), 12)
+local globalText = makeLabel(scorePanel, "TOP GLOBAL
+Carregando...",
+    UDim2.new(1, -12, 0, 43), UDim2.fromOffset(6, 77), Color3.fromRGB(145, 220, 235), 10)
+globalText.TextYAlignment = Enum.TextYAlignment.Top
 
-local roundLabel = createLabel(gui, "FFA • aguardando", UDim2.fromOffset(230, 32),
-    UDim2.new(0.5, -115, 0, 12), Color3.fromRGB(255, 225, 150))
-roundLabel.BackgroundTransparency = 0.25
-roundLabel.BackgroundColor3 = Color3.fromRGB(20, 22, 38)
-
-local board = Instance.new("Frame")
-board.Size = UDim2.fromOffset(190, 230)
-board.Position = UDim2.new(1, -204, 0, 14)
-board.BackgroundColor3 = Color3.fromRGB(15, 18, 32)
-board.BackgroundTransparency = 0.18
-board.Parent = gui
-Instance.new("UICorner", board).CornerRadius = UDim.new(0, 10)
-
-createLabel(board, "PLACAR DA RODADA", UDim2.new(1, 0, 0, 22),
-    UDim2.fromOffset(0, 2), Color3.fromRGB(160, 205, 255))
-local koLabel = createLabel(board, "KOs 0", UDim2.new(1, -12, 0, 22),
-    UDim2.fromOffset(6, 27))
-local roundRank = createLabel(board, "Aguardando jogadores", UDim2.new(1, -12, 0, 55),
-    UDim2.fromOffset(6, 52), Color3.fromRGB(255, 220, 135))
-roundRank.TextYAlignment = Enum.TextYAlignment.Top
-
-local globalRank = createLabel(board, "TOP GLOBAL\nCarregando...", UDim2.new(1, -12, 0, 65),
-    UDim2.fromOffset(6, 110), Color3.fromRGB(150, 220, 255))
-globalRank.TextYAlignment = Enum.TextYAlignment.Top
-globalRank.TextSize = 11
-
-local missionLabel = createLabel(gui, "MISSÃO: 0/10 KOs", UDim2.fromOffset(190, 24),
-    UDim2.fromOffset(14, 112), Color3.fromRGB(255, 220, 135))
+local missionText = makeLabel(gui, "MISSÃO 0/10 KOs",
+    UDim2.fromOffset(190, 24), UDim2.new(0.5, -95, 0, 43),
+    Color3.fromRGB(255, 220, 145), 13)
 
 local cooldowns = {}
-local touchSkillButtons = {}
-local dashReadyAt = 0
-local dashLabel = createLabel(gui, "Q DASH • pronto", UDim2.fromOffset(160, 26),
-    UDim2.new(0, 14, 1, -42), Color3.fromRGB(155, 220, 255))
-dashLabel.BackgroundTransparency = 0.2
-dashLabel.BackgroundColor3 = Color3.fromRGB(18, 22, 38)
+local skillButtons = {}
+local skillFills = {}
+local skillEnds = {}
+local actionButtons = {}
+local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
 
-local skillLabels = {}
-for slot = 1, 4 do
-    local label = createLabel(gui, tostring(slot) .. " • Skill", UDim2.fromOffset(82, 36),
-        UDim2.new(1, -98, 1, -(48 + (4 - slot) * 43)), Color3.fromRGB(245, 245, 255))
-    label.BackgroundTransparency = 0.15
-    label.BackgroundColor3 = Color3.fromRGB(32, 40, 65)
-    skillLabels[slot] = label
-end
-
--- Creates a touch button whose callback sends only a combat intent.
-local function createTouchButton(text, position, size, callback)
+-- Builds a large touch action button that sends only a server intent.
+local function makeActionButton(name, text, position, color, callback, width, height)
     local button = Instance.new("TextButton")
-    button.Size = size
+    button.Name = name
+    button.Size = UDim2.fromOffset(width or 62, height or 48)
     button.Position = position
+    button.BackgroundColor3 = color
+    button.BackgroundTransparency = 0.08
     button.Text = text
     button.TextColor3 = Color3.new(1, 1, 1)
     button.TextScaled = true
+    button.TextWrapped = true
     button.Font = Enum.Font.GothamBold
-    button.BackgroundColor3 = Color3.fromRGB(38, 48, 78)
-    button.BackgroundTransparency = 0.08
     button.Parent = gui
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 12)
+    local constraint = Instance.new("UITextSizeConstraint")
+    constraint.MinTextSize = 9
+    constraint.MaxTextSize = 14
+    constraint.Parent = button
     button.Activated:Connect(callback)
     return button
 end
 
--- Builds large touch controls in a reserved lower-right cluster.
-if UserInputService.TouchEnabled then
-    createTouchButton("M1", UDim2.new(1, -190, 1, -150), UDim2.fromOffset(82, 72), function()
-        actionRemote:FireServer("M1", {})
-    end).BackgroundColor3 = Color3.fromRGB(70, 90, 145)
-
-    createTouchButton("DASH", UDim2.new(1, -286, 1, -76), UDim2.fromOffset(82, 58), function()
-        actionRemote:FireServer("Dash", {})
-    end)
-
-    createTouchButton("BLOCK", UDim2.new(1, -190, 1, -66), UDim2.fromOffset(82, 54), function()
-        actionRemote:FireServer("Block", { enabled = true })
-        task.delay(0.65, function()
-            actionRemote:FireServer("Block", { enabled = false })
-        end)
-    end)
-
-    for slot = 1, 4 do
-        local selectedSlot = slot
-        touchSkillButtons[selectedSlot] = createTouchButton(tostring(slot),
-            UDim2.new(1, -96, 1, -(52 + (4 - slot) * 48)),
-            UDim2.fromOffset(82, 42), function()
-                actionRemote:FireServer("Skill", { slot = selectedSlot })
-            end)
+-- Builds the four character-specific skill buttons and their cooldown bars.
+local function buildSkillButtons()
+    for _, button in ipairs(skillButtons) do
+        button:Destroy()
     end
+    table.clear(skillButtons)
+    table.clear(skillFills)
+    local kit = Config.Characters[characterId] or Config.Characters.Kael
 
-    createTouchButton("AWAKEN", UDim2.new(1, -286, 1, -150), UDim2.fromOffset(82, 58), function()
-        actionRemote:FireServer("Awaken", {})
-    end)
+    for slot, skill in ipairs(kit.Skills) do
+        local button = makeActionButton("Skill" .. slot,
+            string.format("%d  %s", slot, skill.Name),
+            UDim2.new(0, 12, 0.34, (slot - 1) * 54),
+            kit.Accent, function()
+                actionRemote:FireServer("Skill", { slot = slot })
+            end, 116, 48)
+        button.TextStrokeTransparency = 0.65
 
-    createTouchButton("LOJA", UDim2.new(0, 14, 1, -82), UDim2.fromOffset(76, 38), function()
-        local shop = player.PlayerGui:FindFirstChild("EclipseShop")
-        if shop then
-            shop.Enabled = not shop.Enabled
-        end
-    end)
+        local bar = Instance.new("Frame")
+        bar.Name = "CooldownBar"
+        bar.Size = UDim2.new(0, 0, 0, 4)
+        bar.Position = UDim2.new(0, 0, 1, -4)
+        bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        bar.BorderSizePixel = 0
+        bar.Parent = button
+        table.insert(skillButtons, button)
+        skillFills[slot] = bar
+    end
 end
 
--- Updates local health and awakening bars for the current character.
+-- Places combat actions along the middle-right, above the default jump control.
+local function buildActionButtons()
+    for _, button in ipairs(actionButtons) do
+        button:Destroy()
+    end
+    table.clear(actionButtons)
+
+    local right = {
+        { "M1", "M1", 0.34, Color3.fromRGB(55, 105, 160), function() actionRemote:FireServer("M1", {}) end },
+        { "Dash", "DASH", 0.34, Color3.fromRGB(45, 125, 130), function() actionRemote:FireServer("Dash", {}) end },
+        { "Block", "BLOCK", 0.34, Color3.fromRGB(100, 85, 135), function() actionRemote:FireServer("Block", { enabled = true }); task.delay(0.7, function() actionRemote:FireServer("Block", { enabled = false }) end) end },
+        { "Special", "R  ESPECIAL", 0.34, Color3.fromRGB(145, 95, 65), function() actionRemote:FireServer("Special", {}) end },
+        { "Awaken", "G  ECLIPSE", 0.34, Color3.fromRGB(135, 105, 45), function() actionRemote:FireServer("Awaken", {}) end },
+        { "Ultimate", "ULTIMATE", 0.34, Color3.fromRGB(125, 65, 145), function() actionRemote:FireServer("Ultimate", {}) end },
+    }
+
+    for index, item in ipairs(right) do
+        local button = makeActionButton(item[1], item[2],
+            UDim2.new(1, -82, item[3], (index - 1) * 53),
+            item[4], item[5], 70, 46)
+        table.insert(actionButtons, button)
+    end
+
+    local shopButton = makeActionButton("OpenShop", "LOJA",
+        UDim2.new(1, -88, 0, 145), Color3.fromRGB(45, 95, 115), function()
+            local shop = player.PlayerGui:FindFirstChild("EclipseShop")
+            if shop then
+                shop.Enabled = not shop.Enabled
+            end
+        end, 76, 38)
+    shopButton.Position = UDim2.new(1, -88, 0, 145)
+    table.insert(actionButtons, shopButton)
+end
+
+buildSkillButtons()
+if UserInputService.TouchEnabled then
+    buildActionButtons()
+end
+
+local evasionText = makeLabel(gui, "EVASÃO 100%",
+    UDim2.fromOffset(150, 22), UDim2.new(0, 12, 1, -34),
+    Color3.fromRGB(130, 225, 215), 12)
+
+-- Updates the local health and awakening displays for the current character.
 local characterConnections = {}
 local function bindCharacter(character)
     for _, connection in ipairs(characterConnections) do
@@ -202,12 +239,12 @@ local function bindCharacter(character)
     end
 
     local function update()
-        local healthPercent = math.clamp(humanoid.Health / math.max(humanoid.MaxHealth, 1), 0, 1)
+        local hp = math.clamp(humanoid.Health / math.max(humanoid.MaxHealth, 1), 0, 1)
         local awakening = character:GetAttribute("Awakening") or 0
-        healthFill.Size = UDim2.fromScale(healthPercent, 1)
+        healthFill.Size = UDim2.fromScale(hp, 1)
         awakeningFill.Size = UDim2.fromScale(math.clamp(awakening / 100, 0, 1), 1)
-        healthInfo.Text = string.format("HP %d%% • DESPERTAR %d%%",
-            math.floor(healthPercent * 100), awakening)
+        healthInfo.Text = string.format("HP %d%%  •  ECLIPSE %d%%",
+            math.floor(hp * 100), math.floor(awakening))
     end
 
     table.insert(characterConnections, humanoid.HealthChanged:Connect(update))
@@ -220,91 +257,85 @@ if player.Character then
 end
 local characterAddedConnection = player.CharacterAdded:Connect(bindCharacter)
 
--- Refreshes the session scoreboard and local cooldown labels.
+-- Refreshes score, skill labels, and cooldown progress without trusting client values.
 task.spawn(function()
     while gui.Parent do
         local stats = player:FindFirstChild("leaderstats")
         local kos = stats and stats:FindFirstChild("KOs")
-        if kos then
-            koLabel.Text = "KOs " .. kos.Value
+        scoreText.Text = string.format("KOs %d  •  Streak %d",
+            kos and kos.Value or 0, player:GetAttribute("Killstreak") or 0)
+
+        for slot, button in ipairs(skillButtons) do
+            local endAt = skillEnds[slot] or 0
+            local remaining = math.max(0, endAt - os.clock())
+            local skill = (Config.Characters[characterId] or Config.Characters.Kael).Skills[slot]
+            button.Text = remaining > 0
+                and string.format("%d  %s\n%.1fs", slot, skill.Name, remaining)
+                or string.format("%d  %s", slot, skill.Name)
+            skillFills[slot].Size = UDim2.new(
+                remaining > 0 and math.clamp(remaining / skill.Cooldown, 0, 1) or 0,
+                0, 0, 4
+            )
         end
-
-        local players = Players:GetPlayers()
-        table.sort(players, function(left, right)
-            return (left:GetAttribute("RoundKOs") or 0) > (right:GetAttribute("RoundKOs") or 0)
-        end)
-
-        local lines = {}
-        for index = 1, math.min(3, #players) do
-            table.insert(lines, string.format("%d. %s (%d)", index,
-                players[index].DisplayName, players[index]:GetAttribute("RoundKOs") or 0))
-        end
-        roundRank.Text = table.concat(lines, "\n")
-
-        local dashRemaining = dashReadyAt - os.clock()
-        dashLabel.Text = dashRemaining > 0
-            and string.format("Q DASH • %.1fs", dashRemaining)
-            or "Q DASH • pronto"
-
-        for slot = 1, 4 do
-            local remaining = (cooldowns[slot] or 0) - os.clock()
-            local skillText = remaining > 0
-                and string.format("%d • %.1fs", slot, remaining)
-                or (slot .. " • pronta")
-            skillLabels[slot].Text = skillText
-            if touchSkillButtons[slot] then
-                touchSkillButtons[slot].Text = skillText
-            end
-        end
-
-        task.wait(0.15)
+        task.wait(0.12)
     end
 end)
 
--- Displays round, cooldown, global ranking, and tutorial messages from the server.
-local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b)
+-- Displays authoritative server messages, timers, streaks, and global ranking.
+local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d)
     if kind == "Timer" then
-        roundLabel.Text = "FFA • " .. tostring(a) .. "s"
-    elseif kind == "Round" then
-        roundLabel.Text = tostring(a)
-    elseif kind == "Winner" then
-        roundLabel.Text = "VENCEDOR: " .. tostring(a) .. " (" .. tostring(b) .. " KOs)"
-    elseif kind == "DashCooldown" then
-        dashReadyAt = os.clock() + a
+        roundText.Text = "FFA  •  " .. tostring(a) .. "s"
+    elseif kind == "Round" or kind == "Winner" then
+        roundText.Text = kind == "Winner"
+            and string.format("VENCEDOR: %s (%s)", tostring(a), tostring(b))
+            or tostring(a)
     elseif kind == "SkillCooldown" then
-        cooldowns[a] = os.clock() + b
+        skillEnds[a] = os.clock() + b
     elseif kind == "MissionProgress" then
-        missionLabel.Text = string.format("MISSÃO: %d/%d KOs", a or 0, b or 10)
+        missionText.Text = string.format("MISSÃO %d/%d KOs", a or 0, b or 10)
     elseif kind == "GlobalTop" then
         local lines = { "TOP GLOBAL" }
         for index, row in ipairs(a or {}) do
-            table.insert(lines, string.format("%d. %s %d", index, row.Name, row.KOs))
+            table.insert(lines, string.format("%d. %s  %d", index, row.Name, row.KOs))
         end
-        globalRank.Text = table.concat(lines, "\n")
+        globalText.Text = table.concat(lines, "\n")
+    elseif kind == "Evasion" then
+        evasionText.Text = string.format("EVASÃO %d%%", math.floor((a or 0) / math.max(b or 100, 1) * 100))
+    elseif kind == "Selected" then
+        characterId = a
+        buildSkillButtons()
+    elseif kind == "Killstreak" then
+        title.Text = string.format("%s  •  %d KOs EM SEQUÊNCIA!", tostring(a), tonumber(b) or 0)
+    elseif kind == "StreakEnded" then
+        title.Text = string.format("SEQUÊNCIA DE %s ENCERRADA (%s)", tostring(a), tostring(b))
+    elseif kind == "Finisher" or kind == "Special" or kind == "Ultimate" then
+        title.Text = kind == "Finisher"
+            and string.format("%s: %s!", tostring(a), tostring(b))
+            or string.format("%s — %s", tostring(a), tostring(b))
+    elseif kind == "Message" then
+        roundText.Text = tostring(a)
     elseif kind == "Tutorial" then
-        local overlay = Instance.new("Frame")
-        overlay.Name = "FirstJoinTutorial"
-        overlay.Size = UDim2.fromOffset(340, 190)
-        overlay.Position = UDim2.new(0.5, -170, 0.5, -95)
-        overlay.BackgroundColor3 = Color3.fromRGB(15, 20, 38)
-        overlay.Parent = gui
-        Instance.new("UICorner", overlay).CornerRadius = UDim.new(0, 14)
-
-        local message = createLabel(overlay,
-            "BEM-VINDO À ECLIPSE ARENA\n\nM1 ataca • Q esquiva • F defende\n1–4 usam skills • G ativa o despertar\nGanhe KOs, complete missões e resgate recompensas.",
-            UDim2.new(1, -24, 1, -58), UDim2.fromOffset(12, 8), Color3.fromRGB(225, 235, 255))
-        message.TextWrapped = true
-
-        local close = createTouchButton("ENTENDI", UDim2.new(0.5, -65, 1, -44),
-            UDim2.fromOffset(130, 34), function()
-                overlay:Destroy()
-            end)
+        local overlay = makePanel("FirstJoinTutorial", UDim2.fromOffset(330, 190),
+            UDim2.new(0.5, -165, 0.5, -95))
+        local body = makeLabel(overlay,
+            "BEM-VINDO À ECLIPSE ARENA\n\nM1 ataca • Q esquiva • F defende\n1–4 skills • R especial • G despertar\nUltimate quando a barra despertar estiver cheia.",
+            UDim2.new(1, -20, 1, -55), UDim2.fromOffset(10, 8),
+            Color3.fromRGB(225, 235, 255), 16)
+        body.TextWrapped = true
+        local close = Instance.new("TextButton")
+        close.Size = UDim2.fromOffset(120, 32)
+        close.Position = UDim2.new(0.5, -60, 1, -40)
+        close.Text = "ENTENDI"
+        close.TextColor3 = Color3.new(1, 1, 1)
+        close.BackgroundColor3 = Color3.fromRGB(45, 125, 130)
         close.Parent = overlay
-        close.Position = UDim2.new(0.5, -65, 1, -44)
+        close.Activated:Connect(function()
+            overlay:Destroy()
+        end)
     end
 end)
 
--- Disconnects character and server-message listeners when the HUD is removed.
+-- Disconnects all per-character and viewport listeners when this HUD is removed.
 script.Destroying:Connect(function()
     if characterAddedConnection.Connected then
         characterAddedConnection:Disconnect()
