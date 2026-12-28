@@ -109,7 +109,7 @@ function S.Handle(p,k,v,r)
   if not target or not Data.Get(target) or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
   if category=="Coins" then local td=Data.Get(target);if amount<1 or amount>1000 or d.Coins<amount or not td or td.Coins+amount>Config.MaxCoins then tell(r,p,"Quantidade inválida, saldo insuficiente ou destinatário no limite de moedas.");return end
   else
-   local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
+   local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or (category=="Title" and id=="Rookie") or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
    local td=Data.Get(target);if not td or owns(td,field,id) then tell(r,p,"O destinatário já possui este item.");return end
   end
   giftCooldown[p]=now;pendingGifts[target]={from=p,category=category,id=id,amount=amount,expires=now+25};pendingBySender[p]=pendingGifts[target]
