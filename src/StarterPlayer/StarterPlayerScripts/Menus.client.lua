@@ -48,8 +48,9 @@ local function syncSettings()
  scale.Scale=settings.scale
  Lighting.GlobalShadows=settings.shadows
  local grade=Lighting:FindFirstChild("EclipseLocalGrade") or Instance.new("ColorCorrectionEffect");grade.Name="EclipseLocalGrade";grade.Parent=Lighting
- grade.Saturation=settings.invert and -0.9 or 0;grade.Contrast=settings.dark and .32 or 0
- grade.TintColor=settings.sunset and Color3.fromRGB(255,190,145) or Color3.new(1,1,1)
+ grade.Saturation=settings.invert and -0.9 or 0;grade.Contrast=settings.invert and -.45 or settings.dark and .32 or 0
+ grade.TintColor=settings.invert and Color3.fromRGB(185,210,255) or settings.sunset and Color3.fromRGB(255,190,145) or Color3.new(1,1,1)
+ Lighting.ClockTime=settings.dark and .35 or settings.sunset and 17.5 or 13.2;Lighting.Brightness=settings.dark and .65 or 2
  local fov=workspace.CurrentCamera;if fov then fov.FieldOfView=settings.gravity and 73 or 70 end
  for _,obj in ipairs(game:GetDescendants()) do if obj:IsA("Sound") then local n=string.lower(obj.Name);local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and "EclipseCombat" or "EclipseEffects";local g=SoundService:FindFirstChild(group);if g then obj.SoundGroup=g end end end
  for _,d in ipairs(workspace:GetDescendants()) do
@@ -229,6 +230,7 @@ RunService.RenderStepped:Connect(function(dt)
   if settings.stats then local ping="—";pcall(function() ping=tostring(math.floor(Players.LocalPlayer:GetNetworkPing()*1000)) end);statsLabel.Text="FPS "..fps.."  •  Ping "..ping.." ms";statsLabel.Visible=true else statsLabel.Visible=false end
  end
  if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=autoSprintActive then autoSprintActive=moving;act:FireServer("Sprint",{enabled=autoSprintActive}) end elseif autoSprintActive then autoSprintActive=false;act:FireServer("Sprint",{enabled=false}) end
+ if settings.gravity and workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView=73+math.sin(os.clock()*1.35)*1.2 end
  if rainPart and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then rainPart.Position=p.Character.HumanoidRootPart.Position+Vector3.new(0,24,0) end
 end)
 saveSettingsLocal=function() syncSettings();updateRain() end
