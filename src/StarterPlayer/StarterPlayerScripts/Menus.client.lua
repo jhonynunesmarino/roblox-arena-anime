@@ -120,7 +120,7 @@ end
 local function renderShop(tab)
  show("LOJA");pageTabs({"Loja","Passes","Presentear"},tab,function(n) renderShop(n) end)
  if tab=="Loja" then
-  local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Emote"}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Skin"}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{category="Flash"}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
+  local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Emote"}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Skin"}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{category="Flash"}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end},{"Recompensa diária",function() act:FireServer("ClaimDaily",{}) end}}
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
   local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
   button(body,"RESGATAR",UDim2.new(.68,0,#rows*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
