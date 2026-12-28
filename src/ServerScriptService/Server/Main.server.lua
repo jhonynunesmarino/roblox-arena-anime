@@ -9,6 +9,7 @@ local ArenaBuilder = require(script.Parent.ArenaBuilder)
 local Combat = require(script.Parent.CombatService)
 local GamepassService = require(script.Parent.GamepassService)
 local Progression = require(script.Parent.ProgressionService)
+local Cosmetics = require(script.Parent.CosmeticService)
 
 local switchCooldowns = {}
 local playerConnections = {}
@@ -413,6 +414,11 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         if typeof(payload.id) ~= "string" or #payload.id > 32 then return end
     elseif kind == "RedeemCode" then
         if typeof(payload.code) ~= "string" or #payload.code > 32 then return end
+    elseif kind == "CollectionBuy" or kind == "CollectionEquip" then
+        if typeof(payload.category) ~= "string" or #payload.category > 12 or typeof(payload.id) ~= "string" or #payload.id > 24 then return end
+    elseif kind == "PlayEmote" then if typeof(payload.id) ~= "string" or #payload.id > 24 then return end
+    elseif kind == "GiftOffer" then if typeof(payload.target) ~= "number" or typeof(payload.amount) ~= "number" then return end
+    elseif kind == "VoiceLine" then if typeof(payload.index) ~= "number" then return end
     elseif kind == "Block" or kind == "Sprint" then
         if typeof(payload.enabled) ~= "boolean" then return end
     elseif kind == "Skill" then
@@ -428,6 +434,8 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         handleCosmetic(player, kind, payload)
     elseif kind == "ClaimDaily" or kind == "RedeemCode" then
         handleProgression(player, kind, payload)
+    elseif kind == "CollectionBuy" or kind == "CollectionEquip" or kind == "PlayEmote" or kind == "UseSoda" or kind == "RandomDrop" or kind == "GiftOffer" or kind == "GiftAccept" or kind == "VoiceLine" then
+        Cosmetics.Handle(player, kind, payload, notifyRemote)
     else
         Combat.Handle(player, kind, payload, notifyRemote)
     end
