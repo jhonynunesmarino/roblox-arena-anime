@@ -255,5 +255,5 @@ PASS CharacterSelect: ordem idêntica a Config.Characters
 PASS Luau legado: nenhum wait()/spawn()/delay() em src/
 PASS nomes proibidos: nenhum em src/
 PASS gamepasses: 2134604792, 2134255878, 2134273675
-PASS README: sem sequência literal \\n
+PASS README: sem escapes de newline literais
 ```
