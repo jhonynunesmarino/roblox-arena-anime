@@ -7,7 +7,7 @@ local A={}
 local C={floor=Color3.fromRGB(231,231,225),white=Color3.fromRGB(250,248,242),dark=Color3.fromRGB(22,24,29),
     blue=Color3.fromRGB(150,190,235),cyan=Color3.fromRGB(143,218,207),yellow=Color3.fromRGB(250,220,139),
     glass=Color3.fromRGB(190,225,235),green=Color3.fromRGB(166,213,164),pink=Color3.fromRGB(242,180,202),
-    purple=Color3.fromRGB(197,177,228),road=Color3.fromRGB(24,25,29)}
+    purple=Color3.fromRGB(158,105,222),road=Color3.fromRGB(24,25,29)}
 local arena
 local windowStart,brokenCount=os.clock(),0
 -- Reusable world geometry.
@@ -298,7 +298,7 @@ end
 for i=0,5 do
 local x=610+(i%3)*82
 local z=(i<3 and -115 or 115)
-cityBuilding(x,z,54,42,34+(i%3)*8,({C.yellow,C.green,C.pink,C.blue,C.purple,C.cyan})[i+1],false)
+cityBuilding(x,z,54,42,34+(i%3)*8,({C.yellow,C.green,C.pink,C.blue,C.purple,C.white})[i+1],false)
 end
 for i=0,7 do
 local x=570+(i%4)*85
@@ -308,7 +308,7 @@ end
 for i=0,5 do
 local x=315+(i%3)*72
 local z=210+math.floor(i/3)*78
-cityBuilding(x,z,42,38,22+(i%3)*5,({C.green,C.pink,C.yellow,C.purple,C.blue,C.cyan})[(i%6)+1],false)
+cityBuilding(x,z,42,38,22+(i%3)*5,({C.green,C.pink,C.yellow,C.purple,C.blue,C.white})[(i%6)+1],false)
 for step=1,5 do
 part(arena,"FireEscapeStep",Vector3.new(7,.45,2),Vector3.new(x+25,step*2.3,z-17),C.dark,Enum.Material.Metal)
 end
