@@ -11,6 +11,7 @@ local notifyRemote = remotes:WaitForChild("Notify")
 
 local blocking = false
 local sprinting = false
+local shiftHeld = false
 local lastWPress = 0
 local connections = {}
 
@@ -146,6 +147,7 @@ local function onInputBegan(input, processed)
     elseif input.KeyCode == Enum.KeyCode.T then
         sendAction("Ultimate")
     elseif input.KeyCode == Enum.KeyCode.LeftShift then
+        shiftHeld = true
         sprinting = true
         sendAction("Sprint", { enabled = true })
     elseif input.KeyCode == Enum.KeyCode.LeftAlt then
@@ -153,9 +155,11 @@ local function onInputBegan(input, processed)
             and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
     elseif input.KeyCode == Enum.KeyCode.W then
         local now = os.clock()
-        if now - lastWPress <= 0.32 and not sprinting then
-            sprinting = true
-            sendAction("Sprint", { enabled = true })
+        if now - lastWPress <= 0.32 then
+            sprinting = not sprinting
+            if not shiftHeld then
+                sendAction("Sprint", { enabled = sprinting })
+            end
         end
         lastWPress = now
     elseif input.KeyCode == Enum.KeyCode.B then
@@ -170,11 +174,10 @@ end
 local function onInputEnded(input)
     if input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonL2 then
         stopBlocking()
-    elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.W then
-        if sprinting then
-            sprinting = false
-            sendAction("Sprint", { enabled = false })
-        end
+    elseif input.KeyCode == Enum.KeyCode.LeftShift then
+        shiftHeld = false
+        sprinting = false
+        sendAction("Sprint", { enabled = false })
     end
 end
 

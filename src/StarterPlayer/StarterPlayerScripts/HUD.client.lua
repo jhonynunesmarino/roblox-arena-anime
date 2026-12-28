@@ -74,7 +74,8 @@ local function makePanel(name, size, position, parent)
 end
 
 local title = makeLabel(gui, "ECLIPSE ARENA", UDim2.fromOffset(240, 30),
-    UDim2.new(0.5, -120, 0, 8), Color3.fromRGB(165, 235, 245), 22)
+    UDim2.new(0.5, -120, 0, 138), Color3.fromRGB(165, 235, 245), 22)
+title.Visible = false
 
 local statusPanel = makePanel("PlayerStatus", UDim2.fromOffset(220, 84), UDim2.fromOffset(10, 8))
 makeLabel(statusPanel, "LUTADOR", UDim2.new(1, -12, 0, 18),
@@ -119,7 +120,7 @@ Carregando...",
 globalText.TextYAlignment = Enum.TextYAlignment.Top
 
 local missionText = makeLabel(gui, "MISSÃO 0/10 KOs",
-    UDim2.fromOffset(190, 24), UDim2.new(0.5, -95, 0, 43),
+    UDim2.fromOffset(190, 24), UDim2.new(0.5, -95, 0, 171),
     Color3.fromRGB(255, 220, 145), 13)
 
 local cooldowns = {}
@@ -190,18 +191,20 @@ local function buildActionButtons()
     table.clear(actionButtons)
 
     local right = {
-        { "M1", "M1", 0.34, Color3.fromRGB(55, 105, 160), function() actionRemote:FireServer("M1", {}) end },
-        { "Dash", "DASH", 0.34, Color3.fromRGB(45, 125, 130), function() actionRemote:FireServer("Dash", {}) end },
-        { "Block", "BLOCK", 0.34, Color3.fromRGB(100, 85, 135), function() actionRemote:FireServer("Block", { enabled = true }); task.delay(0.7, function() actionRemote:FireServer("Block", { enabled = false }) end) end },
-        { "Special", "R  ESPECIAL", 0.34, Color3.fromRGB(145, 95, 65), function() actionRemote:FireServer("Special", {}) end },
-        { "Awaken", "G  ECLIPSE", 0.34, Color3.fromRGB(135, 105, 45), function() actionRemote:FireServer("Awaken", {}) end },
-        { "Ultimate", "ULTIMATE", 0.34, Color3.fromRGB(125, 65, 145), function() actionRemote:FireServer("Ultimate", {}) end },
+        { "M1", "M1", 1, 1, Color3.fromRGB(55, 105, 160), function() actionRemote:FireServer("M1", {}) end },
+        { "Dash", "DASH", 1, 2, Color3.fromRGB(45, 125, 130), function() actionRemote:FireServer("Dash", {}) end },
+        { "Block", "BLOCK", 1, 3, Color3.fromRGB(100, 85, 135), function() actionRemote:FireServer("Block", { enabled = true }); task.delay(0.7, function() actionRemote:FireServer("Block", { enabled = false }) end) end },
+        { "Special", "R ESPECIAL", 2, 1, Color3.fromRGB(145, 95, 65), function() actionRemote:FireServer("Special", {}) end },
+        { "Awaken", "G ECLIPSE", 2, 2, Color3.fromRGB(135, 105, 45), function() actionRemote:FireServer("Awaken", {}) end },
+        { "Ultimate", "ULTIMATE", 2, 3, Color3.fromRGB(125, 65, 145), function() actionRemote:FireServer("Ultimate", {}) end },
     }
 
-    for index, item in ipairs(right) do
+    for _, item in ipairs(right) do
+        local xOffset = item[3] == 1 and -156 or -82
+        local yOffset = 0.36 + (item[4] - 1) * 0.09
         local button = makeActionButton(item[1], item[2],
-            UDim2.new(1, -82, item[3], (index - 1) * 53),
-            item[4], item[5], 70, 46)
+            UDim2.new(1, xOffset, yOffset, 0),
+            item[5], item[6], 68, 46)
         table.insert(actionButtons, button)
     end
 
@@ -222,7 +225,7 @@ if UserInputService.TouchEnabled then
 end
 
 local evasionText = makeLabel(gui, "EVASÃO 100%",
-    UDim2.fromOffset(150, 22), UDim2.new(0, 12, 1, -34),
+    UDim2.fromOffset(150, 22), UDim2.new(0.5, -75, 1, -34),
     Color3.fromRGB(130, 225, 215), 12)
 
 -- Updates the local health and awakening displays for the current character.
@@ -303,6 +306,7 @@ local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b,
         evasionText.Text = string.format("EVASÃO %d%%", math.floor((a or 0) / math.max(b or 100, 1) * 100))
     elseif kind == "Selected" then
         characterId = a
+        title.Visible = true
         buildSkillButtons()
     elseif kind == "Killstreak" then
         title.Text = string.format("%s  •  %d KOs EM SEQUÊNCIA!", tostring(a), tonumber(b) or 0)
