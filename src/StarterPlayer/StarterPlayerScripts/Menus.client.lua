@@ -184,7 +184,7 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
   show("CONFIRMAR PRESENTE");text(body,"De: "..tostring(b).." • "..tostring(c).." ("..tostring(d)..")",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,42))
   row(48,"ACEITAR PRESENTE",function() act:FireServer("GiftAccept",{});panel.Visible=false end)
   row(92,"RECUSAR PRESENTE",function() act:FireServer("GiftDecline",{});panel.Visible=false end)
- elseif k=="GlobalTop" then rankingRows=typeof(a)=="table" and a or {};if activePage=="RANKING" then renderRanking() end
+ elseif k=="GlobalTop" then rankingRows=typeof(a)=="table" and a or {};if activePage=="RANKING GLOBAL" then renderRanking() end
  elseif k=="TitleUnlocked" then title.Text="Novo título: "..tostring(b)
  elseif k=="VoiceLine" then
   local pl=Players:GetPlayerByUserId(a);local head=pl and pl.Character and pl.Character:FindFirstChild("Head")
