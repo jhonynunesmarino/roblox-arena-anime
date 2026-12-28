@@ -1,16 +1,182 @@
-local UIS=game:GetService("UserInputService");local RS=game:GetService("ReplicatedStorage");local Players=game:GetService("Players");local Debris=game:GetService("Debris")
-local player=Players.LocalPlayer;local remotes=RS:WaitForChild("EclipseRemotes");local action=remotes:WaitForChild("Action");local notify=remotes:WaitForChild("Notify");local blocking=false
-local function send(k,d) action:FireServer(k,d or {}) end
-local function visual(kind,pos,color,size,duration)
- if typeof(pos)~="Vector3" then return end;local p=Instance.new("Part");p.Anchored=true;p.CanCollide=false;p.CastShadow=false;p.Material=Enum.Material.Neon;p.Color=typeof(color)=="Color3" and color or Color3.new(1,1,1);p.Transparency=0.25;p.Shape=kind=="Burst" and Enum.PartType.Ball or Enum.PartType.Cylinder
- if kind=="Beam" then p.Shape=Enum.PartType.Cylinder;p.Size=Vector3.new(0.8,math.max(2,size),0.8);p.CFrame=CFrame.new(pos)*CFrame.Angles(0,0,math.pi/2)
- elseif kind=="Wave" then p.Size=Vector3.new(1,0.4,1);p.CFrame=CFrame.new(pos)
- else p.Size=Vector3.new(math.max(1,size),math.max(1,size),math.max(1,size));p.CFrame=CFrame.new(pos) end
- p.Parent=workspace;local mesh=Instance.new("SpecialMesh");if kind=="Wave" then mesh.MeshType=Enum.MeshType.Sphere;mesh.Parent=p end
- local light=Instance.new("PointLight");light.Color=p.Color;light.Range=math.clamp(size*2,8,30);light.Brightness=2;light.Parent=p
- task.spawn(function() local start=os.clock();while p.Parent and os.clock()-start<(duration or 0.25) do local t=(os.clock()-start)/(duration or 0.25);p.Transparency=0.25+t*0.75;if kind=="Wave" then p.Size=Vector3.new(size*2*t,0.35,size*2*t) end;task.wait() end;p:Destroy() end)
+-- Client input and cosmetic combat effects. The server owns every combat outcome.
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
+local actionRemote = remotes:WaitForChild("Action")
+local notifyRemote = remotes:WaitForChild("Notify")
+
+local blocking = false
+local connections = {}
+
+-- Sends an action request without sending damage, currency, or cooldown values.
+local function sendAction(action, payload)
+    actionRemote:FireServer(action, payload or {})
 end
-local function aura(userId,color,duration) local target=Players:GetPlayerByUserId(userId);if not target or not target.Character then return end;local root=target.Character:FindFirstChild("HumanoidRootPart");if not root then return end;local light=Instance.new("PointLight");light.Color=color;light.Range=18;light.Brightness=3;light.Parent=root;local emitter=Instance.new("ParticleEmitter");emitter.Rate=35;emitter.Lifetime=NumberRange.new(0.45,0.9);emitter.Speed=NumberRange.new(2,5);emitter.SpreadAngle=Vector2.new(180,180);emitter.Color=ColorSequence.new(color);emitter.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,0.3),NumberSequenceKeypoint.new(1,0)});emitter.Parent=root;Debris:AddItem(light,duration);Debris:AddItem(emitter,duration) end
-UIS.InputBegan:Connect(function(i,processed) if processed then return end;if i.UserInputType==Enum.UserInputType.MouseButton1 then send("M1") elseif i.KeyCode==Enum.KeyCode.Q then send("Dash") elseif i.KeyCode==Enum.KeyCode.F then blocking=true;send("Block",{enabled=true}) elseif i.KeyCode==Enum.KeyCode.One then send("Skill",{slot=1}) elseif i.KeyCode==Enum.KeyCode.Two then send("Skill",{slot=2}) elseif i.KeyCode==Enum.KeyCode.Three then send("Skill",{slot=3}) elseif i.KeyCode==Enum.KeyCode.Four then send("Skill",{slot=4}) elseif i.KeyCode==Enum.KeyCode.G then send("Awaken") elseif i.KeyCode==Enum.KeyCode.B then local g=player.PlayerGui:FindFirstChild("EclipseShop");if g then g.Enabled=not g.Enabled end end end)
-UIS.InputEnded:Connect(function(i) if i.KeyCode==Enum.KeyCode.F and blocking then blocking=false;send("Block",{enabled=false}) end end)
-notify.OnClientEvent:Connect(function(kind,a,b,c,d,e) if kind=="FX" then visual(a,b,c,d,e) elseif kind=="AwakeningAura" then aura(a,b,c) elseif kind=="Awakened" then print("DESPERTAR:",a) elseif kind=="Parry" then print("PARRY PERFEITO!") elseif kind=="Parried" then print("ATAQUE DEFENDIDO") elseif kind=="Message" then print(a) end end)
+
+-- Creates a short-lived local visual effect from server-replicated parameters.
+local function createVisual(kind, position, color, size, duration)
+    if typeof(position) ~= "Vector3" then
+        return
+    end
+
+    local effectPart = Instance.new("Part")
+    effectPart.Anchored = true
+    effectPart.CanCollide = false
+    effectPart.CastShadow = false
+    effectPart.Material = Enum.Material.Neon
+    effectPart.Color = typeof(color) == "Color3" and color or Color3.new(1, 1, 1)
+    effectPart.Transparency = 0.25
+    effectPart.Shape = kind == "Burst" and Enum.PartType.Ball or Enum.PartType.Cylinder
+
+    if kind == "Beam" then
+        effectPart.Size = Vector3.new(0.8, math.max(2, size), 0.8)
+        effectPart.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.pi / 2)
+    elseif kind == "Wave" then
+        effectPart.Size = Vector3.new(1, 0.4, 1)
+        effectPart.CFrame = CFrame.new(position)
+    else
+        local diameter = math.max(1, size)
+        effectPart.Size = Vector3.new(diameter, diameter, diameter)
+        effectPart.CFrame = CFrame.new(position)
+    end
+
+    effectPart.Parent = workspace
+
+    if kind == "Wave" then
+        local mesh = Instance.new("SpecialMesh")
+        mesh.MeshType = Enum.MeshType.Sphere
+        mesh.Parent = effectPart
+    end
+
+    local light = Instance.new("PointLight")
+    light.Color = effectPart.Color
+    light.Range = math.clamp(size * 2, 8, 30)
+    light.Brightness = 2
+    light.Parent = effectPart
+
+    local effectDuration = duration or 0.25
+    task.spawn(function()
+        local startedAt = os.clock()
+        while effectPart.Parent and os.clock() - startedAt < effectDuration do
+            local progress = (os.clock() - startedAt) / effectDuration
+            effectPart.Transparency = 0.25 + progress * 0.75
+            if kind == "Wave" then
+                effectPart.Size = Vector3.new(size * 2 * progress, 0.35, size * 2 * progress)
+            end
+            task.wait()
+        end
+        effectPart:Destroy()
+    end)
+
+    Debris:AddItem(effectPart, effectDuration + 0.2)
+end
+
+-- Adds a temporary local aura to the character identified by the server.
+local function createAwakeningAura(userId, color, duration)
+    local targetPlayer = Players:GetPlayerByUserId(userId)
+    local character = targetPlayer and targetPlayer.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root then
+        return
+    end
+
+    local light = Instance.new("PointLight")
+    light.Color = color
+    light.Range = 18
+    light.Brightness = 3
+    light.Parent = root
+
+    local emitter = Instance.new("ParticleEmitter")
+    emitter.Rate = 35
+    emitter.Lifetime = NumberRange.new(0.45, 0.9)
+    emitter.Speed = NumberRange.new(2, 5)
+    emitter.SpreadAngle = Vector2.new(180, 180)
+    emitter.Color = ColorSequence.new(color)
+    emitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.3),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    emitter.Parent = root
+
+    Debris:AddItem(light, duration)
+    Debris:AddItem(emitter, duration)
+end
+
+-- Ends block input and notifies the server that the key was released.
+local function stopBlocking()
+    if not blocking then
+        return
+    end
+    blocking = false
+    sendAction("Block", { enabled = false })
+end
+
+-- Maps keyboard, mouse, and gamepad input to supported server actions.
+local function onInputBegan(input, processed)
+    if processed then
+        return
+    end
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.KeyCode == Enum.KeyCode.ButtonR2 then
+        sendAction("M1")
+    elseif input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonX then
+        sendAction("Dash")
+    elseif input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonL2 then
+        blocking = true
+        sendAction("Block", { enabled = true })
+    elseif input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.ButtonA then
+        sendAction("Skill", { slot = 1 })
+    elseif input.KeyCode == Enum.KeyCode.Two or input.KeyCode == Enum.KeyCode.ButtonB then
+        sendAction("Skill", { slot = 2 })
+    elseif input.KeyCode == Enum.KeyCode.Three or input.KeyCode == Enum.KeyCode.DPadUp then
+        sendAction("Skill", { slot = 3 })
+    elseif input.KeyCode == Enum.KeyCode.Four or input.KeyCode == Enum.KeyCode.DPadDown then
+        sendAction("Skill", { slot = 4 })
+    elseif input.KeyCode == Enum.KeyCode.G or input.KeyCode == Enum.KeyCode.ButtonY then
+        sendAction("Awaken")
+    elseif input.KeyCode == Enum.KeyCode.B then
+        local shop = player.PlayerGui:FindFirstChild("EclipseShop")
+        if shop then
+            shop.Enabled = not shop.Enabled
+        end
+    end
+end
+
+-- Releases block when the keyboard key or gamepad trigger is released.
+local function onInputEnded(input)
+    if input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonL2 then
+        stopBlocking()
+    end
+end
+
+table.insert(connections, UserInputService.InputBegan:Connect(onInputBegan))
+table.insert(connections, UserInputService.InputEnded:Connect(onInputEnded))
+
+table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d, e)
+    if kind == "FX" then
+        createVisual(a, b, c, d, e)
+    elseif kind == "AwakeningAura" then
+        createAwakeningAura(a, b, c)
+    elseif kind == "Awakened" then
+        print("DESPERTAR:", a)
+    elseif kind == "Parry" then
+        print("PARRY PERFEITO!")
+    elseif kind == "Parried" then
+        print("ATAQUE DEFENDIDO")
+    elseif kind == "Message" then
+        print(a)
+    end
+end))
+
+-- Releases held block and disconnects local input events when this script is removed.
+script.Destroying:Connect(function()
+    stopBlocking()
+    for _, connection in ipairs(connections) do
+        connection:Disconnect()
+    end
+end)

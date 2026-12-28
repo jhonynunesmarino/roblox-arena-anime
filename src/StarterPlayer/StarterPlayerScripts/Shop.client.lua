@@ -1,7 +1,137 @@
-local Players=game:GetService("Players");local RS=game:GetService("ReplicatedStorage");local Config=require(RS.Shared.GameConfig);local remotes=RS:WaitForChild("EclipseRemotes");local action=remotes:WaitForChild("Action");local notify=remotes:WaitForChild("Notify");local player=Players.LocalPlayer
-local gui=Instance.new("ScreenGui");gui.Name="EclipseShop";gui.ResetOnSpawn=false;gui.Enabled=false;gui.Parent=player:WaitForChild("PlayerGui")
-local panel=Instance.new("Frame");panel.Size=UDim2.fromOffset(310,285);panel.Position=UDim2.new(0.5,-155,0.5,-142);panel.BackgroundColor3=Color3.fromRGB(16,20,36);panel.Parent=gui;Instance.new("UICorner",panel).CornerRadius=UDim.new(0,14)
-local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-48,0,42);title.Position=UDim2.fromOffset(12,4);title.BackgroundTransparency=1;title.Text="LOJA DE TÍTULOS";title.TextColor3=Color3.fromRGB(225,235,255);title.Font=Enum.Font.GothamBlack;title.TextSize=18;title.Parent=panel
-local close=Instance.new("TextButton");close.Size=UDim2.fromOffset(30,30);close.Position=UDim2.new(1,-36,0,7);close.Text="X";close.TextColor3=Color3.new(1,1,1);close.BackgroundColor3=Color3.fromRGB(130,55,65);close.Parent=panel;close.Activated:Connect(function()gui.Enabled=false end)
-for i,item in ipairs(Config.Cosmetics.Titles) do local b=Instance.new("TextButton");b.Size=UDim2.new(1,-24,0,48);b.Position=UDim2.fromOffset(12,48+(i-1)*55);b.BackgroundColor3=Color3.fromRGB(42,49,76);b.Text=item.Name.."  •  "..item.Cost.." Coins";b.TextColor3=item.Color;b.Font=Enum.Font.GothamBold;b.TextSize=14;b.Parent=panel;Instance.new("UICorner",b).CornerRadius=UDim.new(0,9);b.Activated:Connect(function() action:FireServer("BuyCosmetic",{id=item.Id}) end) end
-notify.OnClientEvent:Connect(function(k,msg) if k=="Message" then title.Text=tostring(msg);task.delay(2,function()if title.Parent then title.Text="LOJA DE TÍTULOS" end end) end end)
+-- Client-only shop UI. Gamepass ownership and all purchases are confirmed by Roblox/server.
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.GameConfig)
+local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
+local actionRemote = remotes:WaitForChild("Action")
+local notifyRemote = remotes:WaitForChild("Notify")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "EclipseShop"
+gui.ResetOnSpawn = false
+gui.Enabled = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("Frame")
+panel.Size = UDim2.fromOffset(330, 470)
+panel.Position = UDim2.new(0.5, -165, 0.5, -235)
+panel.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
+panel.Parent = gui
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -48, 0, 42)
+title.Position = UDim2.fromOffset(12, 4)
+title.BackgroundTransparency = 1
+title.Text = "LOJA E RECOMPENSAS"
+title.TextColor3 = Color3.fromRGB(225, 235, 255)
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 18
+title.Parent = panel
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(30, 30)
+closeButton.Position = UDim2.new(1, -36, 0, 7)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.BackgroundColor3 = Color3.fromRGB(130, 55, 65)
+closeButton.Parent = panel
+closeButton.Activated:Connect(function()
+    gui.Enabled = false
+end)
+
+-- Creates a consistently styled clickable shop row.
+local function createShopButton(text, y, color, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -24, 0, 42)
+    button.Position = UDim2.fromOffset(12, y)
+    button.BackgroundColor3 = Color3.fromRGB(42, 49, 76)
+    button.Text = text
+    button.TextColor3 = color or Color3.new(1, 1, 1)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 13
+    button.TextWrapped = true
+    button.Parent = panel
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
+    button.Activated:Connect(callback)
+    return button
+end
+
+for index, item in ipairs(Config.Cosmetics.Titles) do
+    createShopButton(item.Name .. " • " .. item.Cost .. " Coins", 48 + (index - 1) * 46,
+        item.Color, function()
+            actionRemote:FireServer("BuyCosmetic", { id = item.Id })
+        end)
+end
+
+local passRows = {
+    { Key = "DoubleCoins", Name = "2x moedas por KO" },
+    { Key = "VIP", Name = "VIP • aura + título + bônus" },
+    { Key = "FastAwakening", Name = "Despertar 1.5x mais rápido" },
+}
+
+-- Prompts a Roblox gamepass purchase only when an ID is configured.
+local function promptGamepass(passKey)
+    local pass = Config.Gamepasses[passKey]
+    if not pass or tonumber(pass.Id) == nil or pass.Id <= 0 then
+        title.Text = "Passe em breve"
+        task.delay(2, function()
+            if title.Parent then
+                title.Text = "LOJA E RECOMPENSAS"
+            end
+        end)
+        return
+    end
+
+    MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+end
+
+for index, pass in ipairs(passRows) do
+    createShopButton(pass.Name .. " • " ..
+        ((Config.Gamepasses[pass.Key].Id > 0) and "COMPRAR" or "EM BREVE"),
+        244 + (index - 1) * 46, Color3.fromRGB(255, 215, 115), function()
+            promptGamepass(pass.Key)
+        end)
+end
+
+createShopButton("RESGATAR RECOMPENSA DIÁRIA", 386, Color3.fromRGB(145, 225, 170), function()
+    actionRemote:FireServer("ClaimDaily", {})
+end)
+
+local codeBox = Instance.new("TextBox")
+codeBox.Size = UDim2.new(1, -112, 0, 34)
+codeBox.Position = UDim2.fromOffset(12, 432)
+codeBox.PlaceholderText = "Código promocional"
+codeBox.Text = ""
+codeBox.ClearTextOnFocus = false
+codeBox.Font = Enum.Font.Gotham
+codeBox.TextSize = 13
+codeBox.Parent = panel
+
+local redeemButton = Instance.new("TextButton")
+redeemButton.Size = UDim2.fromOffset(88, 34)
+redeemButton.Position = UDim2.new(1, -100, 0, 432)
+redeemButton.Text = "RESGATAR"
+redeemButton.Font = Enum.Font.GothamBold
+redeemButton.TextSize = 11
+redeemButton.TextColor3 = Color3.new(1, 1, 1)
+redeemButton.BackgroundColor3 = Color3.fromRGB(55, 105, 135)
+redeemButton.Parent = panel
+redeemButton.Activated:Connect(function()
+    actionRemote:FireServer("RedeemCode", { code = codeBox.Text })
+end)
+
+-- Displays server responses without changing authoritative shop state.
+notifyRemote.OnClientEvent:Connect(function(kind, message)
+    if kind == "Message" then
+        title.Text = tostring(message)
+        task.delay(2.5, function()
+            if title.Parent then
+                title.Text = "LOJA E RECOMPENSAS"
+            end
+        end)
+    end
+end)
