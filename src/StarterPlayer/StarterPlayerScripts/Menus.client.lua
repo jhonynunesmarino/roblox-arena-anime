@@ -68,11 +68,12 @@ end
 local function saveSettings()
  syncSettings();updateRain();act:FireServer("SaveSettings",{settings=settings})
 end
+local activeSettingsTab="Geral"
+local renderSettings
 local function addToggle(rows,label,key)
  table.insert(rows,{label.." • "..(settings[key] and "LIGADO" or "DESLIGADO"),function() settings[key]=not settings[key];saveSettings();renderSettings(activeSettingsTab) end})
 end
-local activeSettingsTab="Geral"
-local function renderSettings(tab)
+renderSettings=function(tab)
  activeSettingsTab=tab;show("CONFIGURAÇÕES");pageTabs({"Geral","Controles","Áudio","Desempenho","Diversão"},tab,function(n) renderSettings(n) end)
  local rows={}
  if tab=="Geral" then addToggle(rows,"Contador de dano","damage");addToggle(rows,"Tremor de tela","shake");addToggle(rows,"Correr automático","auto")
@@ -116,7 +117,7 @@ local function renderShop(tab)
  if tab=="Loja" then
   local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
-  local code=input(body,"Código promocional",UDim2.fromOffset(4,rows.length*43),UDim2.new(.65,0,0,34))
+  local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
   button(body,"RESGATAR",UDim2.new(.68,0,rows.length*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
  elseif tab=="Passes" then
   local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
@@ -158,6 +159,7 @@ local function renderRules()
  show("REGRAS DO ECLIPSE");local rules={"1. Proibidos trapaças, exploits, scripts externos e automações.","2. Respeite todos os jogadores; assédio, ameaças e perseguição não são aceitos.","3. Não publique nomes, mensagens ou conteúdo impróprio.","4. Não abuse de falhas para duplicar moedas, itens ou vantagens.","5. Denuncie problemas à equipe sem retaliar outros jogadores."}
  for i,v in ipairs(rules) do text(body,v,UDim2.fromOffset(5,(i-1)*48),UDim2.new(1,-10,0,42)) end
 end
+local saveSettingsLocal
 local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
 for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
  if n=="Personagens" or n=="Buscar lutador" then renderCharacters("")
@@ -210,5 +212,5 @@ RunService.RenderStepped:Connect(function(dt)
  if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=sprint then sprint=moving;act:FireServer("Sprint",{enabled=sprint}) end end
  if rainPart and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then rainPart.Position=p.Character.HumanoidRootPart.Position+Vector3.new(0,24,0) end
 end)
-local function saveSettingsLocal() syncSettings();updateRain() end
+saveSettingsLocal=function() syncSettings();updateRain() end
 syncSettings();updateRain()
