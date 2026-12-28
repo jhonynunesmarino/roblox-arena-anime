@@ -595,7 +595,7 @@ function Combat.Handle(player, action, payload, remote)
             end)
         elseif skill.Shape == "Summon" then
             local creature=Instance.new("Model");creature.Name=skill.Creature=="Crow" and "EclipseShadowCrow" or "EclipseShadowWolf";creature.Parent=workspace
-            local sr=Instance.new("Part");sr.Name="HumanoidRootPart";sr.Size=Vector3.new(1.6,1.6,2);sr.Transparency=1;sr.CanCollide=false;sr.CFrame=root.CFrame*CFrame.new(2,1,-4);sr.Parent=creature
+            local sr=Instance.new("Part");sr.Name="HumanoidRootPart";sr.Size=Vector3.new(1.6,1.6,2);sr.Transparency=1;sr.CanCollide=true;sr.CFrame=root.CFrame*CFrame.new(2,1,-4);sr.Parent=creature
             local body=Instance.new("Part");body.Name="Torso";body.Size=skill.Creature=="Crow" and Vector3.new(2.2,1.1,2.2) or Vector3.new(2.6,1.5,3.4)
             body.Color=skillColor:Lerp(Color3.new(0,0,0),.45);body.Material=Enum.Material.Neon;body.CanCollide=false;body.CFrame=sr.CFrame;body.Parent=creature
             local w=Instance.new("WeldConstraint");w.Part0=sr;w.Part1=body;w.Parent=sr
@@ -617,6 +617,11 @@ function Combat.Handle(player, action, payload, remote)
                     end end
                     if nearest and nearest.Character then local tr=nearest.Character:FindFirstChild("HumanoidRootPart");if tr then
                         ch:MoveTo(tr.Position)
+                        local travel = tr.Position - sr.Position
+                        if travel.Magnitude > 1 then
+                            local flat = Vector3.new(travel.X, 0, travel.Z).Unit
+                            sr.AssemblyLinearVelocity = Vector3.new(flat.X * ch.WalkSpeed, sr.AssemblyLinearVelocity.Y, flat.Z * ch.WalkSpeed)
+                        end
                         if nearestDistance<=5 and os.clock()-lastStrike>=1.15 then lastStrike=os.clock();damage(player,nearest.Character,skillDamage*.45,skill.Knockback,.35,remote) end
                     end end
                     task.wait(.25)
