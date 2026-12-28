@@ -40,6 +40,11 @@ local DEFAULT = {
     MissionKOs = 0,
     RedeemedCodes = {},
     TutorialSeen = false,
+    Settings = {
+        damage=true, shake=true, auto=false, scale=1,
+        sfx=0.7, music=0.7, combat=0.8, shadows=true, smoke=true,
+        stats=false, invert=false, gravity=false, sunset=false, dark=false, rain=false,
+    },
 }
 
 -- Converts persisted numbers to bounded integers.
@@ -61,6 +66,7 @@ local function sanitize(raw)
     data.EquippedEmote = ""
     data.EquippedSkin = ""
     data.EquippedFlash = ""
+    data.Settings = table.clone(DEFAULT.Settings)
 
     if typeof(raw) ~= "table" then
         return data
@@ -75,6 +81,16 @@ local function sanitize(raw)
     data.DailyStreak = sanitizeInteger(raw.DailyStreak, 0, Config.DailyRewardMaxStreak, 0)
     data.MissionKOs = sanitizeInteger(raw.MissionKOs, 0, Config.MissionKOGoal - 1, 0)
     data.TutorialSeen = raw.TutorialSeen == true
+    if typeof(raw.Settings) == "table" then
+        for _, key in ipairs({"damage","shake","auto","shadows","smoke","stats","invert","gravity","sunset","dark","rain"}) do
+            if typeof(raw.Settings[key]) == "boolean" then data.Settings[key] = raw.Settings[key] end
+        end
+        for _, key in ipairs({"scale","sfx","music","combat"}) do
+            if typeof(raw.Settings[key]) == "number" and raw.Settings[key] == raw.Settings[key] then
+                data.Settings[key] = math.clamp(raw.Settings[key], key == "scale" and 0.75 or 0, key == "scale" and 1.35 or 1)
+            end
+        end
+    end
     for _, field in ipairs({"OwnedEmotes","OwnedSkins","OwnedFlashes"}) do
         local source = typeof(raw[field]) == "table" and raw[field] or {}
         local target = {}
