@@ -222,11 +222,7 @@ end
 ,Dash=function() action:FireServer("Dash",{})
 end
 ,
-Block=function() action:FireServer("Block",{enabled=true})
-    task.delay(.55,function() action:FireServer("Block",{enabled=false})
-    end
-    )
-end
+Block=function() end
 ,
 Special=function() action:FireServer("Special",{})
 end
@@ -243,15 +239,16 @@ for _,n in ipairs(names) do
     b.TextSize=n=="Block" and 9 or 13
     b.Visible=touch
     actionButtons[n]=b
-    b.InputBegan:Connect(function(input) if locked or not touch or (input.UserInputType~=Enum.UserInputType.Touch and
-        input.UserInputType~=Enum.UserInputType.MouseButton1) then
+    b.InputBegan:Connect(function(input)
+        if not touch or (input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1) then
             return
         end
+        if n=="Block" then action:FireServer("Block",{enabled=true}) end
+        if locked then return end
         dragging=n
         dragStart=input.Position
         startPos=b.Position
-    end
-    )
+    end)
     b.InputChanged:Connect(function(input) if dragging==n and (input.UserInputType==Enum.UserInputType.Touch or
         input.UserInputType==Enum.UserInputType.MouseMovement) then
             local delta = input.Position - dragStart
@@ -265,11 +262,10 @@ for _,n in ipairs(names) do
         end
     end
     )
-    b.InputEnded:Connect(function() if dragging==n then
-            dragging=nil
-        end
-    end
-    )
+    b.InputEnded:Connect(function()
+        if n=="Block" then action:FireServer("Block",{enabled=false}) end
+        if dragging==n then dragging=nil end
+    end)
 end
 resetLayout()
 
