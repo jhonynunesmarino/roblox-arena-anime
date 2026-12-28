@@ -31,18 +31,20 @@ function Progression.ClaimDaily(player)
         return false, "Dados ainda carregando."
     end
 
-    local today = utcDay(os.time())
-    if data.DailyLastClaimDay == today then
-        return false, "Recompensa diária já resgatada."
+    local now = os.time()
+    local today = utcDay(now)
+    if data.DailyLastClaimAt > 0 and now - data.DailyLastClaimAt < 86400 then
+        return false, "Recompensa diária disponível após 24 horas."
     end
 
-    if data.DailyLastClaimDay == today - 1 then
+    if data.DailyLastClaimAt > 0 and now - data.DailyLastClaimAt < 172800 then
         data.DailyStreak = math.min(Config.DailyRewardMaxStreak, data.DailyStreak + 1)
     else
         data.DailyStreak = 1
     end
 
     data.DailyLastClaimDay = today
+    data.DailyLastClaimAt = now
     local reward = Config.DailyRewardBase + (data.DailyStreak - 1) * Config.DailyRewardStep
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     syncCoins(player, data)

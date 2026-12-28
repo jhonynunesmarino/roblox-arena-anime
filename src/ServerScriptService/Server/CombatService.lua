@@ -121,7 +121,7 @@ local function targetsInRadius(attacker, center, radius)
 end
 
 -- Awards one KO and a capped coin reward from server-owned data.
-local function awardKO(attacker, defeatedCharacter)
+local function awardKO(attacker, defeatedCharacter, remote)
     if defeatedCharacter:GetAttribute("KOCounted") then
         return
     end
@@ -141,6 +141,11 @@ local function awardKO(attacker, defeatedCharacter)
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     local missionReward, missionProgress = Progression.RecordKO(attacker)
     Progression.UpdateGlobalKOs(attacker, data.KOs)
+    if missionReward and missionReward > 0 then
+        remote:FireClient(attacker, "Message", "Missão concluída! +" .. missionReward .. " moedas.")
+    else
+        remote:FireClient(attacker, "MissionProgress", missionProgress, Config.MissionKOGoal)
+    end
     attacker:SetAttribute("RoundKOs", (attacker:GetAttribute("RoundKOs") or 0) + 1)
 
     local stats = attacker:FindFirstChild("leaderstats")
@@ -233,7 +238,7 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
         end
 
         if humanoid.Health <= 0 then
-            awardKO(attacker, targetModel)
+            awardKO(attacker, targetModel, remote)
         end
     end
 

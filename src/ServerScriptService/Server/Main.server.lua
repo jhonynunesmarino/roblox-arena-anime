@@ -170,8 +170,16 @@ local function onPlayerAdded(player)
     local firstJoin = not data.TutorialSeen
     if firstJoin then
         data.TutorialSeen = true
-        notifyRemote:FireClient(player, "Tutorial")
+        task.delay(2, function()
+            if player.Parent then
+                notifyRemote:FireClient(player, "Tutorial")
+            end
+        end)
     end
+
+    task.spawn(function()
+        Progression.UpdateGlobalKOs(player, data.KOs)
+    end)
 
     playerConnections[player] = {
         player.CharacterAdded:Connect(function(character)

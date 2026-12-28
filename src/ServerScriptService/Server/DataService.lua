@@ -19,6 +19,7 @@ local DEFAULT = {
     OwnedTitles = { "Rookie" },
     EquippedTitle = "Rookie",
     DailyLastClaimDay = -1,
+    DailyLastClaimAt = 0,
     DailyStreak = 0,
     MissionKOs = 0,
     RedeemedCodes = {},
@@ -48,6 +49,7 @@ local function sanitize(raw)
     data.KOs = sanitizeInteger(raw.KOs, 0, 10000000, 0)
     data.Deaths = sanitizeInteger(raw.Deaths, 0, 10000000, 0)
     data.DailyLastClaimDay = sanitizeInteger(raw.DailyLastClaimDay, -1, 100000000, -1)
+    data.DailyLastClaimAt = sanitizeInteger(raw.DailyLastClaimAt, 0, 5000000000, 0)
     data.DailyStreak = sanitizeInteger(raw.DailyStreak, 0, Config.DailyRewardMaxStreak, 0)
     data.MissionKOs = sanitizeInteger(raw.MissionKOs, 0, Config.MissionKOGoal - 1, 0)
     data.TutorialSeen = raw.TutorialSeen == true
