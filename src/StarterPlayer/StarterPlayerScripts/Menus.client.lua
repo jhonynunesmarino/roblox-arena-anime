@@ -33,7 +33,7 @@ local tabs=Instance.new("Frame");tabs.Position=UDim2.fromOffset(10,42);tabs.Size
 local body=Instance.new("ScrollingFrame");body.Position=UDim2.fromOffset(10,82);body.Size=UDim2.new(1,-20,1,-92);body.BackgroundTransparency=1;body.BorderSizePixel=0;body.ScrollBarThickness=5;body.AutomaticCanvasSize=Enum.AutomaticSize.Y;body.CanvasSize=UDim2.new();body.Parent=panel
 local inventory={titles={"Rookie"},emotes={},skins={},flashes={},equippedTitle="Rookie",equippedEmote="",equippedSkin="",equippedFlash=""}
 local settings={damage=true,shake=true,auto=false,scale=1,sfx=.7,music=.7,combat=.8,shadows=true,smoke=true,stats=false,invert=false,gravity=false,sunset=false,dark=false,rain=false}
-local activePage="";local selectedGiftTarget=nil;local giftCategory="Coins";local giftItem="";local giftAmount=100;local sprint=false
+local activePage="";local selectedGiftTarget=nil;local selectedGiftName="";local giftCategory="Coins";local sprint=false;local autoSprintActive=false
 local function clear() for _,v in ipairs(body:GetChildren()) do v:Destroy() end end
 local function row(y,caption,fn) return button(body,caption,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn) end
 local function pageTabs(items,selected,fn)
@@ -129,13 +129,13 @@ local function renderShop(tab)
   local amountBox=input(body,"Quantidade de moedas (1 a 1000)",UDim2.fromOffset(4,52),UDim2.new(1,-8,0,34))
   local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text=giftCategory
   local idBox=input(body,"ID do item (se for presente de item)",UDim2.fromOffset(4,132),UDim2.new(1,-8,0,34))
-  local selected=text(body,"Destinatário: nenhum",UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
+  local selected=text(body,"Destinatário: "..(selectedGiftName~="" and selectedGiftName or "nenhum"),UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
   local categories={"Coins","Emote","Skin","Title","Flash"}
   for i,cat in ipairs(categories) do button(body,cat,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() giftCategory=cat;renderShop("Presentear") end) end
   local y=242
   text(body,"Destinatário",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   for _,target in ipairs(Players:GetPlayers()) do if target~=p then
-   row(y,"Selecionar "..target.DisplayName.."  (@"..target.Name..")",function() selectedGiftTarget=target.UserId;selected.Text="Destinatário: "..target.DisplayName end);y+=42
+   row(y,"Selecionar "..target.DisplayName.."  (@"..target.Name..")",function() selectedGiftTarget=target.UserId;selectedGiftName=target.DisplayName;selected.Text="Destinatário: "..target.DisplayName end);y+=42
   end end
   text(body,"Itens que você possui • toque para selecionar",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   local choices={}
@@ -228,7 +228,7 @@ RunService.RenderStepped:Connect(function(dt)
   local fps=frames;frames=0;last=os.clock()
   if settings.stats then local ping="—";pcall(function() ping=tostring(math.floor(Players.LocalPlayer:GetNetworkPing()*1000)) end);statsLabel.Text="FPS "..fps.."  •  Ping "..ping.." ms";statsLabel.Visible=true else statsLabel.Visible=false end
  end
- if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=sprint then sprint=moving;act:FireServer("Sprint",{enabled=sprint}) end end
+ if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=autoSprintActive then autoSprintActive=moving;act:FireServer("Sprint",{enabled=autoSprintActive}) end elseif autoSprintActive then autoSprintActive=false;act:FireServer("Sprint",{enabled=false}) end
  if rainPart and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then rainPart.Position=p.Character.HumanoidRootPart.Position+Vector3.new(0,24,0) end
 end)
 saveSettingsLocal=function() syncSettings();updateRain() end
