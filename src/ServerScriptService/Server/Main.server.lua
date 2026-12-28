@@ -424,7 +424,7 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
     elseif kind == "Skill" then
         if typeof(payload.slot) ~= "number" or payload.slot % 1 ~= 0 or payload.slot < 1 or payload.slot > 4 then return end
     elseif kind ~= "M1" and kind ~= "Dash" and kind ~= "Awaken" and kind ~= "Special"
-        and kind ~= "Ultimate" and kind ~= "ClaimDaily" then
+        and kind ~= "Ultimate" and kind ~= "ClaimDaily" and kind ~= "CollectionBuy" and kind ~= "CollectionEquip"\n        and kind ~= "PlayEmote" and kind ~= "UseSoda" and kind ~= "RandomDrop" and kind ~= "GiftOffer"\n        and kind ~= "GiftAccept" and kind ~= "VoiceLine" then
         return
     end
 
