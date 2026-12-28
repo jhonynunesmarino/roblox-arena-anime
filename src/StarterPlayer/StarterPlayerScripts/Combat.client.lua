@@ -1,31 +1,16 @@
-local UserInputService=game:GetService("UserInputService")
-local ReplicatedStorage=game:GetService("ReplicatedStorage")
-local Players=game:GetService("Players")
-local player=Players.LocalPlayer
-local remotes=ReplicatedStorage:WaitForChild("EclipseRemotes")
-local action=remotes:WaitForChild("Action")
-local notify=remotes:WaitForChild("Notify")
-local blocking=false
-local function send(name,data) action:FireServer(name,data or {}) end
-UserInputService.InputBegan:Connect(function(input,processed)
-    if processed then return end
-    if input.UserInputType==Enum.UserInputType.MouseButton1 then send("M1")
-    elseif input.KeyCode==Enum.KeyCode.Q then send("Dash")
-    elseif input.KeyCode==Enum.KeyCode.F then blocking=true; send("Block",{enabled=true})
-    elseif input.KeyCode==Enum.KeyCode.One then send("Skill",{slot=1})
-    elseif input.KeyCode==Enum.KeyCode.Two then send("Skill",{slot=2})
-    elseif input.KeyCode==Enum.KeyCode.Three then send("Skill",{slot=3})
-    elseif input.KeyCode==Enum.KeyCode.Four then send("Skill",{slot=4})
-    elseif input.KeyCode==Enum.KeyCode.G then send("Awaken")
-    elseif input.KeyCode==Enum.KeyCode.B then
-        local gui=player.PlayerGui:FindFirstChild("EclipseShop")
-        if gui then gui.Enabled=not gui.Enabled end
-    end
-end)
-UserInputService.InputEnded:Connect(function(input)
-    if input.KeyCode==Enum.KeyCode.F and blocking then blocking=false; send("Block",{enabled=false}) end
-end)
-notify.OnClientEvent:Connect(function(kind,value)
-    if kind=="Awakened" then print("DESPERTAR:",value)
-    elseif typeof(kind)=="string" then print(kind) end
-end)
+local UIS=game:GetService("UserInputService");local RS=game:GetService("ReplicatedStorage");local Players=game:GetService("Players");local Debris=game:GetService("Debris")
+local player=Players.LocalPlayer;local remotes=RS:WaitForChild("EclipseRemotes");local action=remotes:WaitForChild("Action");local notify=remotes:WaitForChild("Notify");local blocking=false
+local function send(k,d) action:FireServer(k,d or {}) end
+local function visual(kind,pos,color,size,duration)
+ if typeof(pos)~="Vector3" then return end;local p=Instance.new("Part");p.Anchored=true;p.CanCollide=false;p.CastShadow=false;p.Material=Enum.Material.Neon;p.Color=typeof(color)=="Color3" and color or Color3.new(1,1,1);p.Transparency=0.25;p.Shape=kind=="Burst" and Enum.PartType.Ball or Enum.PartType.Cylinder
+ if kind=="Beam" then p.Shape=Enum.PartType.Cylinder;p.Size=Vector3.new(0.8,math.max(2,size),0.8);p.CFrame=CFrame.new(pos)*CFrame.Angles(0,0,math.pi/2)
+ elseif kind=="Wave" then p.Size=Vector3.new(1,0.4,1);p.CFrame=CFrame.new(pos)
+ else p.Size=Vector3.new(math.max(1,size),math.max(1,size),math.max(1,size));p.CFrame=CFrame.new(pos) end
+ p.Parent=workspace;local mesh=Instance.new("SpecialMesh");if kind=="Wave" then mesh.MeshType=Enum.MeshType.Sphere;mesh.Parent=p end
+ local light=Instance.new("PointLight");light.Color=p.Color;light.Range=math.clamp(size*2,8,30);light.Brightness=2;light.Parent=p
+ task.spawn(function() local start=os.clock();while p.Parent and os.clock()-start<(duration or 0.25) do local t=(os.clock()-start)/(duration or 0.25);p.Transparency=0.25+t*0.75;if kind=="Wave" then p.Size=Vector3.new(size*2*t,0.35,size*2*t) end;task.wait() end;p:Destroy() end)
+end
+local function aura(userId,color,duration) local target=Players:GetPlayerByUserId(userId);if not target or not target.Character then return end;local root=target.Character:FindFirstChild("HumanoidRootPart");if not root then return end;local light=Instance.new("PointLight");light.Color=color;light.Range=18;light.Brightness=3;light.Parent=root;local emitter=Instance.new("ParticleEmitter");emitter.Rate=35;emitter.Lifetime=NumberRange.new(0.45,0.9);emitter.Speed=NumberRange.new(2,5);emitter.SpreadAngle=Vector2.new(180,180);emitter.Color=ColorSequence.new(color);emitter.Size=NumberSequence.new({NumberSequenceKeypoint.new(0,0.3),NumberSequenceKeypoint.new(1,0)});emitter.Parent=root;Debris:AddItem(light,duration);Debris:AddItem(emitter,duration) end
+UIS.InputBegan:Connect(function(i,processed) if processed then return end;if i.UserInputType==Enum.UserInputType.MouseButton1 then send("M1") elseif i.KeyCode==Enum.KeyCode.Q then send("Dash") elseif i.KeyCode==Enum.KeyCode.F then blocking=true;send("Block",{enabled=true}) elseif i.KeyCode==Enum.KeyCode.One then send("Skill",{slot=1}) elseif i.KeyCode==Enum.KeyCode.Two then send("Skill",{slot=2}) elseif i.KeyCode==Enum.KeyCode.Three then send("Skill",{slot=3}) elseif i.KeyCode==Enum.KeyCode.Four then send("Skill",{slot=4}) elseif i.KeyCode==Enum.KeyCode.G then send("Awaken") elseif i.KeyCode==Enum.KeyCode.B then local g=player.PlayerGui:FindFirstChild("EclipseShop");if g then g.Enabled=not g.Enabled end end end)
+UIS.InputEnded:Connect(function(i) if i.KeyCode==Enum.KeyCode.F and blocking then blocking=false;send("Block",{enabled=false}) end end)
+notify.OnClientEvent:Connect(function(kind,a,b,c,d,e) if kind=="FX" then visual(a,b,c,d,e) elseif kind=="AwakeningAura" then aura(a,b,c) elseif kind=="Awakened" then print("DESPERTAR:",a) elseif kind=="Parry" then print("PARRY PERFEITO!") elseif kind=="Parried" then print("ATAQUE DEFENDIDO") elseif kind=="Message" then print(a) end end)
