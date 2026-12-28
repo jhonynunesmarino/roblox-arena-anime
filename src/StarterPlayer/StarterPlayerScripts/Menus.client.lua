@@ -69,6 +69,7 @@ end
 local function saveSettings()
  syncSettings();updateRain();act:FireServer("SaveSettings",{settings=settings})
 end
+pg.ChildAdded:Connect(function(screen) if screen:IsA("ScreenGui") and screen~=gui then local u=screen:FindFirstChildOfClass("UIScale") or Instance.new("UIScale");u.Parent=screen;u.Scale=settings.scale end end)
 local activeSettingsTab="Geral"
 local renderSettings
 local function addToggle(rows,label,key)
