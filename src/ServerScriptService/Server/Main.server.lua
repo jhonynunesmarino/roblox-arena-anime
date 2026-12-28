@@ -98,6 +98,7 @@ local function onCharacterAdded(player, character, data)
     disconnectAll(characterConnections[player])
     characterConnections[player] = {}
 
+    Combat.ResetCharacterState(player)
     character:SetAttribute("Awakening", 0)
     character:SetAttribute("Blocking", false)
     character:SetAttribute("BlockBroken", false)
@@ -118,6 +119,9 @@ local function onCharacterAdded(player, character, data)
             if deaths then
                 deaths.Value = data.Deaths
             end
+
+            disconnectAll(characterConnections[player])
+            characterConnections[player] = {}
         end))
     end
 end

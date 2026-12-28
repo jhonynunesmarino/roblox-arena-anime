@@ -443,6 +443,21 @@ function Combat.CanSwitchCharacter(player)
     return os.clock() - state.lastCombatAt >= Config.CharacterCombatLockout
 end
 
+-- Resets character-scoped block state when a new life begins.
+function Combat.ResetCharacterState(player)
+    local state = stateFor(player)
+    state.block = false
+    state.blockAt = 0
+    state.blockStartedAt = 0
+    state.blockToken += 1
+
+    local character = player.Character
+    if character then
+        character:SetAttribute("Blocking", false)
+        character:SetAttribute("BlockBroken", false)
+    end
+end
+
 -- Clears player state when they leave the server.
 Players.PlayerRemoving:Connect(function(player)
     states[player] = nil
