@@ -13,9 +13,13 @@ Arena PvP original do universo Eclipse, com 24 lutadores, habilidades próprias 
 
 ## Controles
 
-- **PC:** clique esquerdo = M1; Q = dash; F = bloqueio/parry; 1–4 = habilidades; R = especial; G = despertar; T = Ultimate; Shift ou duplo W = correr; Alt = shift-lock; B = loja.
-- **Mobile:** pill superior para personagens, loja, CONFIG e ranking; quatro habilidades no dock inferior; M1, dash, bloqueio, especial, despertar e Ultimate em botões circulares à direita, acima da área do pulo padrão. CONFIG abre o painel de bloquear ou redefinir o layout.
-- **Gamepad:** R2 = M1; X = dash; L2 = bloqueio; A/B e D-pad cima/baixo = habilidades; Y = despertar; RB = especial; D-pad esquerdo = Ultimate.
+- **PC:** clique esquerdo = M1; Q = dash; F = bloqueio/parry; 1–4 = habilidades; R = especial; G = despertar; T =
+  Ultimate; Shift ou duplo W = correr; Alt = shift-lock; B = loja.
+- **Mobile:** pill superior para personagens, loja, CONFIG e ranking; quatro habilidades no dock inferior; M1,
+  dash, bloqueio, especial, despertar e Ultimate em botões circulares à direita, acima da área do pulo padrão.
+  CONFIG abre o painel de bloquear ou redefinir o layout.
+- **Gamepad:** R2 = M1; X = dash; L2 = bloqueio; A/B e D-pad cima/baixo = habilidades; Y = despertar; RB =
+  especial; D-pad esquerdo = Ultimate.
 
 ## Cidade e HUD atuais
 
@@ -54,10 +58,14 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   em várias resoluções. O pipeline GitHub não executa uma sessão Roblox Studio.
 
 ## Lote 7 — Elenco original de oito lutadores
-- **Renjiro, o Olho do Eclipse:** atração azul, repulsão rubra, barreira defensiva e domínio Olho do Eclipse Eterno.
-- **Kurogane, Rei das Mil Sombras:** cortes umbrais e teleporte; evolução do antigo Sable; domínio Eclipse das Mil Sombras.
-- **Takeshi, Punho Negro:** combate corpo a corpo e detonação de impacto atrasado; domínio Ringue do Eclipse Partido.
-- **Shikuro, o Invocador:** invoca lobo e corvo de sombra que perseguem e atacam inimigos; domínio Jardim das Sombras Vivas.
+- **Renjiro, o Olho do Eclipse:** atração azul, repulsão rubra, barreira defensiva e domínio Olho do Eclipse
+  Eterno.
+- **Kurogane, Rei das Mil Sombras:** cortes umbrais e teleporte; evolução do antigo Sable; domínio Eclipse das Mil
+  Sombras.
+- **Takeshi, Punho Negro:** combate corpo a corpo e detonação de impacto atrasado; domínio Ringue do Eclipse
+  Partido.
+- **Shikuro, o Invocador:** invoca lobo e corvo de sombra que perseguem e atacam inimigos; domínio Jardim das
+  Sombras Vivas.
 - **Aiko, Martelo Lunar:** projéteis de pregos de energia e explosões temporizadas; domínio Forja da Lua Quebrada.
 - **Kaito Vórtice:** evolução do antigo Kael, com vento e mobilidade; domínio Olho do Furacão Eclipse.
 - **Mira Solaris:** luz solar e cura; domínio Aurora do Eclipse.
@@ -75,14 +83,22 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 
 
 ## Elenco completo — 16 lutadores originais (Lote 8)
-- **Renjiro, a Voz do Eclipse:** comandos sonoros de empurrão e silêncio; uso repetido cobra dano de garganta. Eclipse Total: Cântico do Eclipse Silente.
-- **Goro, o Golem Gentil:** tanque de pedra macia, punhos pesados e núcleo furioso. Eclipse Total: Coração de Pedra Estelar.
-- **Yuna Lâminas:** alterna lança, katana e bastão em ataques de alcance e impacto diferentes. Eclipse Total: Arsenal do Eclipse Carmesim.
-- **Daichi Sangue Eclipse:** projéteis e lâminas rubras, com cura gradual durante o despertar. Eclipse Total: Mar Vermelho do Eclipse.
-- **Sora Comediante:** efeitos caóticos controlados, teleporte curto, explosão e troca de posição. Eclipse Total: Festival do Eclipse Absurdo.
-- **Kenta Apostador:** críticos dourados probabilísticos e jackpot com bônus no domínio. Eclipse Total: Jackpot do Eclipse Dourado.
-- **Hina Regras:** zona de conduta que penaliza quem ataca dentro dela; domínio de tribunal original. Eclipse Total: Tribunal da Última Regra.
-- **Ryuji Vulcão:** projéteis ígneos, poças de lava com dano periódico e erupções. Eclipse Total: Meteoro do Eclipse Ígneo.
+- **Renjiro, a Voz do Eclipse:** comandos sonoros de empurrão e silêncio; uso repetido cobra dano de garganta.
+  Eclipse Total: Cântico do Eclipse Silente.
+- **Goro, o Golem Gentil:** tanque de pedra macia, punhos pesados e núcleo furioso. Eclipse Total: Coração de
+  Pedra Estelar.
+- **Yuna Lâminas:** alterna lança, katana e bastão em ataques de alcance e impacto diferentes. Eclipse Total:
+  Arsenal do Eclipse Carmesim.
+- **Daichi Sangue Eclipse:** projéteis e lâminas rubras, com cura gradual durante o despertar. Eclipse Total: Mar
+  Vermelho do Eclipse.
+- **Sora Comediante:** efeitos caóticos controlados, teleporte curto, explosão e troca de posição. Eclipse Total:
+  Festival do Eclipse Absurdo.
+- **Kenta Apostador:** críticos dourados probabilísticos e jackpot com bônus no domínio. Eclipse Total: Jackpot do
+  Eclipse Dourado.
+- **Hina Regras:** zona de conduta que penaliza quem ataca dentro dela; domínio de tribunal original. Eclipse
+  Total: Tribunal da Última Regra.
+- **Ryuji Vulcão:** projéteis ígneos, poças de lava com dano periódico e erupções. Eclipse Total: Meteoro do
+  Eclipse Ígneo.
 - A tela de seleção agora exibe os 16 cards em grade rolável, com nome, título, função, descrição, cor e Eclipse
   Total.
 - Todos os oito novos kits têm quatro skills, especial, despertar, Eclipse Total, cor/aura e traje gerado por
@@ -92,18 +108,27 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 - Pendências: testar o elenco completo em Roblox Studio/multiplayer, ajustar hitboxes e tempos em latência real,
   validar colisões das poças e trocas de posição, e refinar silhuetas/roupas com assets artísticos se desejado.
 
-- **Renzo, a Voz do Eclipse:** comandos vocais de empurrão e paralisia com custo de garganta; Eclipse Total Cântico do Eclipse Silente.
-- **Elenco total:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora, Kenta, Hina e Ryuji.
+- **Renzo, a Voz do Eclipse:** comandos vocais de empurrão e paralisia com custo de garganta; Eclipse Total
+  Cântico do Eclipse Silente.
+- **Elenco total:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora,
+  Kenta, Hina e Ryuji.
 
 
 ## Elenco completo — 24 lutadores originais (Lote 9)
-- **Yuki Gelo Eterno:** geada, paredes de gelo e congelamento breve de área. Eclipse Total: Glaciar do Eclipse Imóvel.
-- **Flora Eclipse Verde:** raízes de contenção e flores que drenam energia e recuperam parte da vida. Eclipse Total: Jardim Verde do Eclipse.
-- **Raiden Relâmpago:** deslocamento elétrico em zigue-zague e queda de raio. Eclipse Total: Céu Partido do Eclipse.
-- **Kenji Quadros:** golpes ritmados com interrupções muito curtas a cada segundo acerto. Eclipse Total: Animação do Eclipse Infinito.
-- **Nara Ponto Fraco:** marca um adversário; o golpe seguinte amplifica dano e quebra bloqueio. Eclipse Total: Anatomia do Eclipse.
-- **Momo Marionete:** constrói uma marionete mecânica temporária que persegue e ataca o alvo. Eclipse Total: Parada Mecânica do Eclipse.
-- **Saki Olho de Águia:** tiros de longo alcance; disparo carregado atravessa uma linha de alvos. Eclipse Total: Linha Longa do Eclipse.
+- **Yuki Gelo Eterno:** geada, paredes de gelo e congelamento breve de área. Eclipse Total: Glaciar do Eclipse
+  Imóvel.
+- **Flora Eclipse Verde:** raízes de contenção e flores que drenam energia e recuperam parte da vida. Eclipse
+  Total: Jardim Verde do Eclipse.
+- **Raiden Relâmpago:** deslocamento elétrico em zigue-zague e queda de raio. Eclipse Total: Céu Partido do
+  Eclipse.
+- **Kenji Quadros:** golpes ritmados com interrupções muito curtas a cada segundo acerto. Eclipse Total: Animação
+  do Eclipse Infinito.
+- **Nara Ponto Fraco:** marca um adversário; o golpe seguinte amplifica dano e quebra bloqueio. Eclipse Total:
+  Anatomia do Eclipse.
+- **Momo Marionete:** constrói uma marionete mecânica temporária que persegue e ataca o alvo. Eclipse Total:
+  Parada Mecânica do Eclipse.
+- **Saki Olho de Águia:** tiros de longo alcance; disparo carregado atravessa uma linha de alvos. Eclipse Total:
+  Linha Longa do Eclipse.
 - **Kaito Maré:** ondas de repulsão e redemoinho de contenção temporária. Eclipse Total: Oceano Noturno do Eclipse.
 - A seleção agora contém 24 cards em grade rolável e campo de busca por nome, título, função ou descrição.
 - Os novos lutadores têm quatro skills, especial, despertar, Eclipse Total, cores e acessórios visuais gerados por
@@ -138,26 +163,49 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 
 
 ## Lote 11 — menus completos e coleção Eclipse
-- Barra superior preta original com acesso a personagens/busca, loja, configurações, coleção/emotes, ranking, bloqueio de layout e corrida.
-- Coleção separada em Emotes, Skins, Títulos e Vitórias. Emotes procedurais usam Tween nos membros; skins alteram a paleta, aura e traje do lutador equipado; flashes equipados são disparados pelo KO confirmado.
-- Títulos Novato, Tempestade, Radiante e Singularidade continuam disponíveis; Rei das Sombras (25 KOs), Olho do Eclipse (75), Soberano Noturno (150) e Queda Estelar (300) são desbloqueados por KOs e equipáveis.
-- Loja separada em Loja, Passes e Presentear. Os três gamepasses existentes mantêm IDs e preços; cosméticos e entregas usam moedas do jogo. Refrigerante restaura 18 HP com recarga de 45s.
-- Presentes de moedas e itens exigem destinatário selecionado, confirmação do remetente e aceite do destinatário. O servidor limita valor, frequência, pedidos pendentes, expiração e ownership, e impede saldo acima do teto.
-- Configurações Geral, Controles, Áudio, Desempenho e Diversão são salvas no perfil; incluem dano, tremor, corrida automática, escala, grupos de volume, sombras, fumaça destrutível, FPS/ping, chuva e efeitos de cor/ambiente locais.
-- A barra superior mostra o saldo de moedas atualizado; busca filtra o elenco e Ranking consulta a classificação global.
-- Frases originais dos lutadores aparecem em balões sobre a cabeça com cooldown no servidor. Regras do Eclipse estão disponíveis no painel.
-- Inventário e configurações são migrados defensivamente no DataStore; perfis recebem autosave periódico e flush no encerramento.
-- Limitação visual: Roblox não expõe um shader de inversão real de pixels a LocalScripts; “Inverter cores” usa ColorCorrection aproximada. “Gravidade visual” altera câmera/FOV, não a física do servidor. Volumes são roteados por SoundGroups; a trilha de música só terá efeito quando houver sons classificados como música.
-- Pendências de validação: testar Roblox Studio/live DataStore, compras reais, presentes em multiplayer, UI em resoluções móveis, áudio e efeitos em dispositivos reais. Nenhum teste de runtime foi executado neste commit.
+- Barra superior preta original com acesso a personagens/busca, loja, configurações, coleção/emotes, ranking,
+  bloqueio de layout e corrida.
+- Coleção separada em Emotes, Skins, Títulos e Vitórias. Emotes procedurais usam Tween nos membros; skins alteram
+  a paleta, aura e traje do lutador equipado; flashes equipados são disparados pelo KO confirmado.
+- Títulos Novato, Tempestade, Radiante e Singularidade continuam disponíveis; Rei das Sombras (25 KOs), Olho do
+  Eclipse (75), Soberano Noturno (150) e Queda Estelar (300) são desbloqueados por KOs e equipáveis.
+- Loja separada em Loja, Passes e Presentear. Os três gamepasses existentes mantêm IDs e preços; cosméticos e
+  entregas usam moedas do jogo. Refrigerante restaura 18 HP com recarga de 45s.
+- Presentes de moedas e itens exigem destinatário selecionado, confirmação do remetente e aceite do destinatário.
+  O servidor limita valor, frequência, pedidos pendentes, expiração e ownership, e impede saldo acima do teto.
+- Configurações Geral, Controles, Áudio, Desempenho e Diversão são salvas no perfil; incluem dano, tremor, corrida
+  automática, escala, grupos de volume, sombras, fumaça destrutível, FPS/ping, chuva e efeitos de cor/ambiente
+  locais.
+- A barra superior mostra o saldo de moedas atualizado; busca filtra o elenco e Ranking consulta a classificação
+  global.
+- Frases originais dos lutadores aparecem em balões sobre a cabeça com cooldown no servidor. Regras do Eclipse
+  estão disponíveis no painel.
+- Inventário e configurações são migrados defensivamente no DataStore; perfis recebem autosave periódico e flush
+  no encerramento.
+- Limitação visual: Roblox não expõe um shader de inversão real de pixels a LocalScripts; “Inverter cores” usa
+  ColorCorrection aproximada. “Gravidade visual” altera câmera/FOV, não a física do servidor. Volumes são roteados
+  por SoundGroups; a trilha de música só terá efeito quando houver sons classificados como música.
+- Pendências de validação: testar Roblox Studio/live DataStore, compras reais, presentes em multiplayer, UI em
+  resoluções móveis, áudio e efeitos em dispositivos reais. Nenhum teste de runtime foi executado neste commit.
 
 
 ## Lote 12 — Eclipse City: tour urbano
-- Bulevares pretos segmentados em blocos de asfalto, com linhas brancas laterais, marcas de faixa e cruzamentos sinalizados; calçadas largas em concreto claro, meio-fio e juntas.
-- Fachadas pastel em amarelo, roxo vivo, menta, azul, branco e rosa, com janelas recuadas, vitrines coloridas, letreiros de lojas e billboards originais.
-- Máquina vermelha Eclipse Soda na calçada com ProximityPrompt: compra por 35 moedas, cura 18 HP e cooldown compartilhado de 45 segundos. O servidor valida saldo, estado de vida e recarga.
-- Praça reforçada com relógio/placar, manchas de neve decorativas, lixeiras, bancos destrutíveis, postes listrados e cordões de luzes coloridas; a árvore festiva e presentes permanecem no centro.
-- Cerca de ripas brancas com pilares de tijolo, árvores secas sem folhas, becos, escadas e passagem subterrânea curta com paredes metálicas xadrez e acessos em rampa/escada.
-- Trechos de rua e calçada divididos em segmentos menores regeneráveis; destruição de asfalto gera blocos cinza, fumaça e retorno automático do trecho. Cercas, presentes, lixeiras, bancos e postes leves usam o sistema de partes destrutíveis existente.
-- Os oito pontos de spawn seguro foram reposicionados ao redor da praça central para que o passeio pela cidade seja o início padrão; a estação e a área de treino continuam preservadas.
-- Construção procedural continua sob o modelo EclipseArena, usa helpers compartilhados e mantém StreamingEnabled e os sistemas anteriores.
-- Validação pendente: abrir no Roblox Studio para conferir proporções, colisões e acesso real ao túnel, interação da máquina, streaming e desempenho em aparelhos móveis. Não foi executado teste de runtime neste commit.
+- Bulevares pretos segmentados em blocos de asfalto, com linhas brancas laterais, marcas de faixa e cruzamentos
+  sinalizados; calçadas largas em concreto claro, meio-fio e juntas.
+- Fachadas pastel em amarelo, roxo vivo, menta, azul, branco e rosa, com janelas recuadas, vitrines coloridas,
+  letreiros de lojas e billboards originais.
+- Máquina vermelha Eclipse Soda na calçada com ProximityPrompt: compra por 35 moedas, cura 18 HP e cooldown
+  compartilhado de 45 segundos. O servidor valida saldo, estado de vida e recarga.
+- Praça reforçada com relógio/placar, manchas de neve decorativas, lixeiras, bancos destrutíveis, postes listrados
+  e cordões de luzes coloridas; a árvore festiva e presentes permanecem no centro.
+- Cerca de ripas brancas com pilares de tijolo, árvores secas sem folhas, becos, escadas e passagem subterrânea
+  curta com paredes metálicas xadrez e acessos em rampa/escada.
+- Trechos de rua e calçada divididos em segmentos menores regeneráveis; destruição de asfalto gera blocos cinza,
+  fumaça e retorno automático do trecho. Cercas, presentes, lixeiras, bancos e postes leves usam o sistema de
+  partes destrutíveis existente.
+- Os oito pontos de spawn seguro foram reposicionados ao redor da praça central para que o passeio pela cidade
+  seja o início padrão; a estação e a área de treino continuam preservadas.
+- Construção procedural continua sob o modelo EclipseArena, usa helpers compartilhados e mantém StreamingEnabled e
+  os sistemas anteriores.
+- Validação pendente: abrir no Roblox Studio para conferir proporções, colisões e acesso real ao túnel, interação
+  da máquina, streaming e desempenho em aparelhos móveis. Não foi executado teste de runtime neste commit.
