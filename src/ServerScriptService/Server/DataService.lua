@@ -55,6 +55,12 @@ local function sanitize(raw)
     local data = table.clone(DEFAULT)
     data.OwnedTitles = { "Rookie" }
     data.RedeemedCodes = {}
+    data.OwnedEmotes = {}
+    data.OwnedSkins = {}
+    data.OwnedFlashes = {}
+    data.EquippedEmote = ""
+    data.EquippedSkin = ""
+    data.EquippedFlash = ""
 
     if typeof(raw) ~= "table" then
         return data
