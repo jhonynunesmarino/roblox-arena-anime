@@ -230,7 +230,7 @@ RunService.RenderStepped:Connect(function(dt)
   if settings.stats then local ping="—";pcall(function() ping=tostring(math.floor(Players.LocalPlayer:GetNetworkPing()*1000)) end);statsLabel.Text="FPS "..fps.."  •  Ping "..ping.." ms";statsLabel.Visible=true else statsLabel.Visible=false end
  end
  if settings.auto then local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid");local moving=h and h.MoveDirection.Magnitude>.08;if moving~=autoSprintActive then autoSprintActive=moving;act:FireServer("Sprint",{enabled=autoSprintActive}) end elseif autoSprintActive then autoSprintActive=false;act:FireServer("Sprint",{enabled=false}) end
- if settings.gravity and workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView=73+math.sin(os.clock()*1.35)*1.2 end
+ if settings.gravity and workspace.CurrentCamera and not pg:FindFirstChild("EclipseDomainCinematic") then workspace.CurrentCamera.FieldOfView=73+math.sin(os.clock()*1.35)*1.2 end
  if rainPart and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then rainPart.Position=p.Character.HumanoidRootPart.Position+Vector3.new(0,24,0) end
 end)
 saveSettingsLocal=function() syncSettings();updateRain() end
