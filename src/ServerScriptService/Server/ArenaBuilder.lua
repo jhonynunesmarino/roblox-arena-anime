@@ -157,13 +157,15 @@ local function setupLight()
     Lighting.EnvironmentDiffuseScale=1
     Lighting.EnvironmentSpecularScale=.2
     local a=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-    a.Density=.08
+    a.Density=.015
     a.Offset=.18
     a.Color=Color3.fromRGB(205,225,245)
     a.Decay=Color3.fromRGB(235,225,220)
     a.Glare=.02
-    a.Haze=.12
+    a.Haze=0
     a.Parent=Lighting
+    Lighting.FogStart=0
+    Lighting.FogEnd=100000
     local b=Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
     b.Intensity=.06
     b.Size=12
@@ -648,18 +650,31 @@ local function buildCity()
     cityNpc(Vector3.new(-24,0,18),C.cyan,"Guia Eclipse")
     cityNpc(Vector3.new(24,0,18),C.yellow,"Treinador")
     cityNpc(Vector3.new(0,0,40),C.blue,"Mensageiro")
-    for i=1,8 do
-        local angle=math.rad((i-1)*45)
-        local spawn=Instance.new("SpawnLocation")
-        spawn.Name="CitySafeSpawn"..i
-        spawn.Size=Vector3.new(7,.6,7)
-        spawn.Position=Vector3.new(420+math.cos(angle)*34,1.2,math.sin(angle)*34)
-        spawn.Anchored=true
-        spawn.Neutral=true
-        spawn.Duration=3
-        spawn.Color=C.blue
-        spawn.Material=Enum.Material.SmoothPlastic
-        spawn.Parent=arena
+    -- Candidate markers are spread through the connected districts; Main.server
+    -- raycasts the actual floor and selects a clear point for each character.
+    local spawnFolder=Instance.new("Folder")
+    spawnFolder.Name="CitySpawnPoints"
+    spawnFolder.Parent=arena
+    local spawnPoints={
+        Vector3.new(155,2,0),Vector3.new(225,2,0),Vector3.new(305,2,0),Vector3.new(355,2,0),
+        Vector3.new(590,2,0),Vector3.new(675,2,0),Vector3.new(760,2,0),Vector3.new(815,2,0),
+        Vector3.new(420,2,165),Vector3.new(420,2,235),Vector3.new(420,2,315),Vector3.new(420,2,385),
+        Vector3.new(420,2,-185),Vector3.new(420,2,-255),Vector3.new(420,2,-335),Vector3.new(420,2,-405),
+        Vector3.new(420,2,72),Vector3.new(420,2,-72),Vector3.new(0,2,-42),Vector3.new(0,2,80),
+        Vector3.new(0,2,150),Vector3.new(350,2,255),Vector3.new(420,2,-355),Vector3.new(490,2,255),
+    }
+    for index,position in ipairs(spawnPoints) do
+        local marker=Instance.new("Part")
+        marker.Name="StreetSpawn"..index
+        marker.Size=Vector3.new(2,.2,2)
+        marker.Position=position
+        marker.Anchored=true
+        marker.Transparency=1
+        marker.CanCollide=false
+        marker.CanTouch=false
+        marker.CanQuery=false
+        marker:SetAttribute("SpawnDistrict",index<=8 and "Avenidas" or (index<=16 and "Ruas" or "Becos e Praça"))
+        marker.Parent=spawnFolder
     end
 end
 
@@ -675,6 +690,7 @@ function A.Build()
     setupLight()
     arena=Instance.new("Model")
     arena.Name="EclipseArena"
+    arena.ModelStreamingMode=Enum.ModelStreamingMode.Persistent
     arena.Parent=workspace
     -- A single permanent collision floor covers the station, plaza and every city district.
     -- It is created before decorative geometry or spawn locations.
