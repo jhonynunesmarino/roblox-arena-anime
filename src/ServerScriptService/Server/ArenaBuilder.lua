@@ -396,6 +396,8 @@ end
 -- Red vending machine; its ProximityPrompt is wired to a server-side paid heal.
 local soda=part(arena,"EclipseSodaMachine",Vector3.new(3.2,5.5,2.2),Vector3.new(575,2.75,-25),Color3.fromRGB(194,45,52),Enum.Material.Metal)
 local sodaFace=part(arena,"SodaMachineDisplay",Vector3.new(2.2,2.8,.12),soda.Position+Vector3.new(0,.55,-1.17),Color3.fromRGB(80,185,205),Enum.Material.Glass);sodaFace.CanCollide=false
+local sodaGui=Instance.new("SurfaceGui");sodaGui.Face=Enum.NormalId.Front;sodaGui.Parent=sodaFace
+local sodaText=Instance.new("TextLabel");sodaText.Size=UDim2.fromScale(1,1);sodaText.BackgroundTransparency=1;sodaText.Text="SODA • 35 ◈";sodaText.TextColor3=Color3.fromRGB(255,255,255);sodaText.Font=Enum.Font.GothamBlack;sodaText.TextScaled=true;sodaText.Parent=sodaGui
 local prompt=Instance.new("ProximityPrompt");prompt.Name="EclipseVendingPrompt";prompt.ActionText="Comprar refrigerante • 35 moedas";prompt.ObjectText="Máquina Eclipse";prompt.HoldDuration=.35;prompt.MaxActivationDistance=10;prompt.RequiresLineOfSight=false;prompt.Parent=soda
 -- Central clock, pale snow patches, sturdy bins and breakable benches.
 local clock=part(arena,"CentralBuildingClock",Vector3.new(13,13,1),Vector3.new(420,31,-118),C.white,Enum.Material.SmoothPlastic);clock.Shape=Enum.PartType.Cylinder;clock.CFrame=CFrame.new(clock.Position)*CFrame.Angles(0,0,math.rad(90))
@@ -416,7 +418,7 @@ local function fenceRun(x,z,count,step,alongX)
   if n<count-1 then fragile(arena,"BreakableFenceRail",Vector3.new(alongX and step or .35,.45,alongX and .35 or step),Vector3.new(px+(alongX and step/2 or 0),2.5,pz+(alongX and 0 or step/2)),C.white,Enum.Material.Wood,20) end
  end
 end
-fenceRun(300,-465,14,8,true);fenceRun(300,-465,14,8,false)
+fenceRun(300,-465,56,2,true);fenceRun(300,-465,56,2,false)
 for i=0,5 do local x=560+i*42;local z=255+(i%2)*45;local trunk=part(arena,"DryTreeTrunk",Vector3.new(1.2,9,1.2),Vector3.new(x,4.5,z),Color3.fromRGB(104,72,48),Enum.Material.Wood);for branch=1,4 do local limb=part(arena,"DryTreeBranch",Vector3.new(.55,5,.55),trunk.Position+Vector3.new((branch-2.5)*1.2,2.5,(branch%2==0 and 1 or -1)*.7),Color3.fromRGB(112,79,52),Enum.Material.Wood);limb.CFrame=CFrame.new(limb.Position)*CFrame.Angles(0,0,math.rad((branch-2.5)*22)) end end
 local tc=Vector3.new(555,-8,0)
 part(arena,"UnderpassFloor",Vector3.new(18,1,66),tc,Color3.fromRGB(85,91,98),Enum.Material.Metal)
