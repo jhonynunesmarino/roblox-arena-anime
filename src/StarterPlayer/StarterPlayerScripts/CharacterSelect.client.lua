@@ -1,8 +1,68 @@
-local Players=game:GetService("Players");local RS=game:GetService("ReplicatedStorage");local Config=require(RS.Shared.GameConfig);local action=RS:WaitForChild("EclipseRemotes"):WaitForChild("Action");local player=Players.LocalPlayer
-local gui=Instance.new("ScreenGui");gui.Name="EclipseSelect";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
-local panel=Instance.new("Frame");panel.Size=UDim2.fromOffset(290,245);panel.Position=UDim2.new(0,14,0.5,-122);panel.BackgroundColor3=Color3.fromRGB(14,18,34);panel.BackgroundTransparency=0.08;panel.Parent=gui;Instance.new("UICorner",panel).CornerRadius=UDim.new(0,16)
-local stroke=Instance.new("UIStroke");stroke.Color=Color3.fromRGB(95,130,195);stroke.Transparency=0.25;stroke.Parent=panel
-local head=Instance.new("TextLabel");head.Size=UDim2.new(1,-20,0,38);head.Position=UDim2.fromOffset(10,7);head.BackgroundTransparency=1;head.Text="ESCOLHA SEU LUTADOR";head.TextColor3=Color3.fromRGB(220,235,255);head.Font=Enum.Font.GothamBlack;head.TextSize=16;head.Parent=panel
-local y=52
-for _,id in ipairs({"Kael","Mira","Rook"}) do local info=Config.Characters[id];local b=Instance.new("TextButton");b.Size=UDim2.new(1,-22,0,52);b.Position=UDim2.fromOffset(11,y);b.BackgroundColor3=Color3.fromRGB(35,43,68);b.Text=info.DisplayName.."\n"..info.Role;b.TextColor3=info.Accent;b.TextSize=14;b.Font=Enum.Font.GothamBold;b.Parent=panel;Instance.new("UICorner",b).CornerRadius=UDim.new(0,10);b.Activated:Connect(function() action:FireServer("SelectCharacter",{id=id}) end);y+=59 end
-local hint=Instance.new("TextLabel");hint.Size=UDim2.new(1,-20,0,22);hint.Position=UDim2.fromOffset(10,222);hint.BackgroundTransparency=1;hint.Text="M1 • Q Dash • F Block • 1–4 Skills • G Despertar";hint.TextColor3=Color3.fromRGB(160,175,205);hint.TextSize=10;hint.Font=Enum.Font.Gotham;hint.Parent=panel
+-- Client-only character selection panel; server validates every requested ID.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.GameConfig)
+local actionRemote = ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("Action")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "EclipseSelect"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("Frame")
+panel.Size = UDim2.fromOffset(290, 260)
+panel.Position = UDim2.new(0, 14, 0.5, -130)
+panel.BackgroundColor3 = Color3.fromRGB(14, 18, 34)
+panel.BackgroundTransparency = 0.08
+panel.Parent = gui
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 16)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(95, 130, 195)
+stroke.Transparency = 0.25
+stroke.Parent = panel
+
+local heading = Instance.new("TextLabel")
+heading.Size = UDim2.new(1, -20, 0, 38)
+heading.Position = UDim2.fromOffset(10, 7)
+heading.BackgroundTransparency = 1
+heading.Text = "ESCOLHA SEU LUTADOR"
+heading.TextColor3 = Color3.fromRGB(220, 235, 255)
+heading.Font = Enum.Font.GothamBlack
+heading.TextSize = 16
+heading.Parent = panel
+
+-- Creates one character choice button using shared display-only metadata.
+local function createCharacterButton(characterId, index)
+    local info = Config.Characters[characterId]
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -22, 0, 52)
+    button.Position = UDim2.fromOffset(11, 52 + (index - 1) * 58)
+    button.BackgroundColor3 = Color3.fromRGB(35, 43, 68)
+    button.Text = info.DisplayName .. "\n" .. info.Role
+    button.TextColor3 = info.Accent
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Parent = panel
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
+
+    button.Activated:Connect(function()
+        actionRemote:FireServer("SelectCharacter", { id = characterId })
+    end)
+end
+
+for index, characterId in ipairs({ "Kael", "Mira", "Rook" }) do
+    createCharacterButton(characterId, index)
+end
+
+local hint = Instance.new("TextLabel")
+hint.Size = UDim2.new(1, -20, 0, 24)
+hint.Position = UDim2.fromOffset(10, 230)
+hint.BackgroundTransparency = 1
+hint.Text = "Mouse M1 • Q Dash • F Block • 1–4 Skills • G Despertar"
+hint.TextColor3 = Color3.fromRGB(160, 175, 205)
+hint.TextSize = 10
+hint.Font = Enum.Font.Gotham
+hint.Parent = panel
