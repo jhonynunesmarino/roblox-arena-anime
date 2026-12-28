@@ -184,12 +184,20 @@ function ArenaBuilder.Build()
     end
 
     -- A layered eclipse sigil glows beneath the center of the arena.
-    makePart(arena, "EclipseOuterRing", Vector3.new(0.3, 52, 52),
-        Vector3.new(0, 0.25, 0), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.25
-    makePart(arena, "EclipseCore", Vector3.new(0.34, 30, 30),
-        Vector3.new(0, 0.42, 0), Color3.fromRGB(30, 40, 72), Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.12
-    makePart(arena, "EclipseInner", Vector3.new(0.38, 17, 17),
-        Vector3.new(0, 0.62, 0), COLORS.Teal, Enum.Material.Neon, Enum.PartType.Cylinder).Transparency = 0.3
+    local outerRing = makePart(arena, "EclipseOuterRing", Vector3.new(0.3, 52, 52),
+        Vector3.new(0, 0.25, 0), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder)
+    outerRing.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+    outerRing.Transparency = 0.25
+
+    local coreDisk = makePart(arena, "EclipseCore", Vector3.new(0.34, 30, 30),
+        Vector3.new(0, 0.42, 0), Color3.fromRGB(30, 40, 72), Enum.Material.Neon, Enum.PartType.Cylinder)
+    coreDisk.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+    coreDisk.Transparency = 0.12
+
+    local innerRing = makePart(arena, "EclipseInner", Vector3.new(0.38, 17, 17),
+        Vector3.new(0, 0.62, 0), COLORS.Teal, Enum.Material.Neon, Enum.PartType.Cylinder)
+    innerRing.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+    innerRing.Transparency = 0.3
 
     local boundary = Color3.fromRGB(80, 115, 155)
     local walls = {
@@ -234,6 +242,22 @@ function ArenaBuilder.Build()
             seat.CFrame = CFrame.lookAt(seat.Position, Vector3.new(0, seat.Position.Y, 0))
         end
     end
+
+    -- A suspended eclipse sculpture provides a recognizable skyline landmark.
+    local eclipseMoon = makePart(arena, "SkyEclipseMoon", Vector3.new(34, 34, 34),
+        Vector3.new(0, 142, -176), Color3.fromRGB(12, 18, 35), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+    eclipseMoon.CanCollide = false
+    local moonLight = Instance.new("PointLight")
+    moonLight.Color = COLORS.Teal
+    moonLight.Range = 45
+    moonLight.Brightness = 1.8
+    moonLight.Parent = eclipseMoon
+
+    local eclipseHalo = makePart(arena, "SkyEclipseHalo", Vector3.new(2, 46, 46),
+        Vector3.new(0, 142, -176), COLORS.Gold, Enum.Material.Neon, Enum.PartType.Cylinder)
+    eclipseHalo.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+    eclipseHalo.Transparency = 0.2
+    eclipseHalo.CanCollide = false
 
     addSign(arena, Vector3.new(0, 23, -118), 0)
     addSign(arena, Vector3.new(0, 23, 118), math.pi)

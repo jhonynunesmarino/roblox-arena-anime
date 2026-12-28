@@ -398,6 +398,10 @@ function Combat.Handle(player, action, payload, remote)
             return
         end
 
+        if now - state.dashAt < Config.DashCooldown then
+            return
+        end
+
         -- A dash can cancel ragdoll, but consumes a server-owned evasion reserve.
         if humanoid.PlatformStand or character:GetAttribute("Ragdolled") then
             if state.evasion < Config.EvasionCancelCost then
@@ -408,9 +412,6 @@ function Combat.Handle(player, action, payload, remote)
             Ragdoll.Cancel(character)
         end
 
-        if now - state.dashAt < Config.DashCooldown then
-            return
-        end
         state.dashAt = now
 
         local moveDirection = humanoid.MoveDirection
@@ -476,7 +477,7 @@ function Combat.Handle(player, action, payload, remote)
         elseif skill.Shape == "Radius" then
             effect(remote, "Wave", root.Position, kit.Accent, skill.Radius * (awakened and 2.8 or 2), 0.35)
             for _, target in ipairs(targetsInRadius(player, root.Position, skill.Radius)) do
-                damage(player, target, skill.Damage, skill.Knockback, 0.8, remote)
+                damage(player, target, skillDamage, skill.Knockback * powerMultiplier, awakened and 1.1 or 0.8, remote)
             end
         end
     elseif action == "Awaken" then
