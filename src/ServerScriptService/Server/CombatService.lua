@@ -602,7 +602,8 @@ function Combat.Handle(player, action, payload, remote)
         local ultimate = kit.Ultimate
         local color = ultimate.Color
         local domain = Instance.new("Part")
-        domain.Name = "EclipseDomain"
+        domain.Name = "EclipseDomain_" .. ultimate.Name:gsub("%W", "")
+        domain:SetAttribute("DomainName", ultimate.Name)
         domain.Shape = Enum.PartType.Ball
         domain.Size = Vector3.new(ultimate.Radius * 2, ultimate.Radius * 2, ultimate.Radius * 2)
         domain.CFrame = CFrame.new(root.Position)

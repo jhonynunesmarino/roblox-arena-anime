@@ -27,7 +27,7 @@ for index,id in ipairs(order) do
  card.Activated:Connect(function() footer.Text="Solicitando troca para "..info.DisplayName.."...";actionRemote:FireServer("SelectCharacter",{id=id}) end)
 end
 local selectedConnection=notifyRemote.OnClientEvent:Connect(function(kind,value)
- if kind=="Selected" then panel.Visible=false;footer.Text="Lutador equipado: "..(Config.Characters[value] and Config.Characters[value].DisplayName or value)
+ if kind=="Selected" then gui.Enabled=false;footer.Text="Lutador equipado: "..(Config.Characters[value] and Config.Characters[value].DisplayName or value)
  elseif kind=="Message" and typeof(value)=="string" then footer.Text=value end
 end)
 script.Destroying:Connect(function() if selectedConnection.Connected then selectedConnection:Disconnect() end end)
