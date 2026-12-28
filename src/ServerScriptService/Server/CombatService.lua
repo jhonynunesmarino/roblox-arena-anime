@@ -252,10 +252,10 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
         local previousHealth = humanoid.Health
         humanoid:TakeDamage(finalDamage)
         if humanoid.Health < previousHealth then
+            remote:FireAllClients("HitConfirmed", targetRoot.Position, math.floor(finalDamage),
+                targetPlayer and targetPlayer.UserId or 0, attacker.UserId)
             local awakeningGain = math.max(1, math.floor(finalDamage * 0.65))
-            if GamepassService.HasPass(attacker, "FastAwakening") then
-                awakeningGain = math.floor(awakeningGain * 1.5)
-            end
+            awakeningGain = math.floor(awakeningGain * GamepassService.AwakeningMultiplier(attacker))
             Combat.AddAwakening(attacker, awakeningGain)
             local now = os.clock()
             attackerState.lastCombatAt = now
@@ -488,6 +488,35 @@ function Combat.Handle(player, action, payload, remote)
             effect(remote, "Slash", frame.Position, kit.Accent, skill.Range, 0.25)
             for _, target in ipairs(targetsInBox(player, frame, skill.Size)) do
                 damage(player, target, skillDamage, skill.Knockback * powerMultiplier, awakened and 1.1 or 0.8, remote)
+            end
+        elseif skill.Shape == "TeleportStrike" then
+            local nearestTarget
+            local nearestDistance = skill.Range
+            for _, target in ipairs(targetsInRadius(player, root.Position, skill.Range)) do
+                local targetRoot = target:FindFirstChild("HumanoidRootPart")
+                local offset = targetRoot and targetRoot.Position - root.Position
+                local distance = offset and offset.Magnitude or math.huge
+                if targetRoot and distance < nearestDistance and distance > 2
+                    and root.CFrame.LookVector:Dot(offset.Unit) > 0.2 then
+                    nearestTarget = target
+                    nearestDistance = distance
+                end
+            end
+            if nearestTarget then
+                local targetRoot = nearestTarget:FindFirstChild("HumanoidRootPart")
+                local destination = targetRoot.Position - targetRoot.CFrame.LookVector * 3
+                local rayParams = RaycastParams.new()
+                rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                rayParams.FilterDescendantsInstances = { character, nearestTarget }
+                local obstruction = workspace:Raycast(root.Position, destination - root.Position, rayParams)
+                if not obstruction then
+                    root.CFrame = CFrame.lookAt(destination, targetRoot.Position)
+                end
+                effect(remote, "Burst", root.Position, kit.Accent, 7, 0.2)
+                effect(remote, "Burst", targetRoot.Position, kit.Accent, 9, 0.25)
+                damage(player, nearestTarget, skillDamage, skill.Knockback * powerMultiplier, 0.85, remote)
+            else
+                burst(remote, root.Position, kit.Accent, 4)
             end
         elseif skill.Shape == "Radius" then
             effect(remote, "Wave", root.Position, kit.Accent, skill.Radius * (awakened and 2.8 or 2), 0.35)

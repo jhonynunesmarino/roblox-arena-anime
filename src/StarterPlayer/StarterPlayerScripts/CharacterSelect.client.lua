@@ -14,7 +14,7 @@ gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(290, 260)
+panel.Size = UDim2.fromOffset(290, 320)
 panel.Position = UDim2.new(0, 14, 0, 112)
 panel.BackgroundColor3 = Color3.fromRGB(14, 18, 34)
 panel.BackgroundTransparency = 0.08
@@ -55,7 +55,7 @@ local function createCharacterButton(characterId, index)
     end)
 end
 
-for index, characterId in ipairs({ "Kael", "Mira", "Rook" }) do
+for index, characterId in ipairs({ "Kael", "Mira", "Rook", "Sable" }) do
     createCharacterButton(characterId, index)
 end
 
@@ -72,7 +72,7 @@ end)
 
 local hint = Instance.new("TextLabel")
 hint.Size = UDim2.new(1, -20, 0, 24)
-hint.Position = UDim2.fromOffset(10, 230)
+hint.Position = UDim2.fromOffset(10, 290)
 hint.BackgroundTransparency = 1
 hint.Text = "Mouse M1 • Q Dash • F Block • 1–4 Skills • G Despertar"
 hint.TextColor3 = Color3.fromRGB(160, 175, 205)

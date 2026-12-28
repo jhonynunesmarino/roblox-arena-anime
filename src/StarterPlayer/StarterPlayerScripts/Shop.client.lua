@@ -68,9 +68,9 @@ for index, item in ipairs(Config.Cosmetics.Titles) do
 end
 
 local passRows = {
-    { Key = "DoubleCoins", Name = "2x moedas por KO" },
-    { Key = "VIP", Name = "VIP • aura + título + bônus" },
-    { Key = "FastAwakening", Name = "Despertar 1.5x mais rápido" },
+    { Key = "DoubleCoins" },
+    { Key = "VIP" },
+    { Key = "FastAwakening" },
 }
 
 -- Prompts a Roblox gamepass purchase only when an ID is configured.
@@ -90,8 +90,10 @@ local function promptGamepass(passKey)
 end
 
 for index, pass in ipairs(passRows) do
-    createShopButton(pass.Name .. " • " ..
-        ((Config.Gamepasses[pass.Key].Id > 0) and "COMPRAR" or "EM BREVE"),
+    local details = Config.Gamepasses[pass.Key]
+    local priceLabel = details.Price and (tostring(details.Price) .. " ROBUX") or "VER PREÇO"
+    local stateLabel = details.Id > 0 and priceLabel or "EM BREVE"
+    createShopButton(details.DisplayName .. " • " .. stateLabel,
         244 + (index - 1) * 46, Color3.fromRGB(255, 215, 115), function()
             promptGamepass(pass.Key)
         end)

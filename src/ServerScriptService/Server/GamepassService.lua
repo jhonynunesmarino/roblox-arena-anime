@@ -49,6 +49,11 @@ function GamepassService.Refresh(player, passId)
     end
 end
 
+-- Server-only awakening multiplier. The client never supplies or selects this value.
+function GamepassService.AwakeningMultiplier(player)
+    return GamepassService.HasPass(player, "FastAwakening") and 1.5 or 1
+end
+
 -- Returns the combined server-calculated KO coin multiplier.
 function GamepassService.CoinMultiplier(player)
     local multiplier = 1

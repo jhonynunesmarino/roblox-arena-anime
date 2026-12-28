@@ -182,9 +182,12 @@ local function applyFighterAppearance(player, character)
     ornament.Material = Enum.Material.Neon
     ornament.Color = kit.Accent
     ornament.Size = characterId == "Mira" and Vector3.new(0.35, 0.35, 2.8)
+        or characterId == "Sable" and Vector3.new(1.5, 0.25, 1.5)
         or Vector3.new(0.45, 2.2, 0.8)
-    ornament.Shape = characterId == "Mira" and Enum.PartType.Cylinder or Enum.PartType.Block
-    ornament.CFrame = head.CFrame * CFrame.new(0, characterId == "Mira" and 1.25 or 0.1, -0.65)
+    ornament.Shape = characterId == "Mira" and Enum.PartType.Cylinder
+        or characterId == "Sable" and Enum.PartType.Ball or Enum.PartType.Block
+    ornament.CFrame = head.CFrame * CFrame.new(0, characterId == "Mira" and 1.25
+        or characterId == "Sable" and 0.9 or 0.1, -0.65)
     ornament.Parent = look
 
     local weld = Instance.new("WeldConstraint")

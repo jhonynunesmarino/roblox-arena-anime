@@ -40,9 +40,9 @@ Config.MissionKOGoal = 10
 Config.MissionReward = 300
 Config.GlobalRankingRefresh = 60
 Config.Gamepasses = {
-    DoubleCoins = { Id = 0 },
-    VIP = { Id = 0 },
-    FastAwakening = { Id = 0 },
+    DoubleCoins = { Id = 2134604792, Price = 149, DisplayName = "2x Moedas por KO" },
+    VIP = { Id = 2134255878, Price = 299, DisplayName = "VIP • Aura, título e bônus" },
+    FastAwakening = { Id = 2134273675, Price = 199, DisplayName = "Despertar Rápido" },
 }
 
 Config.Characters = {
@@ -90,6 +90,21 @@ Config.Characters = {
             { Name = "Colapso", Damage = 28, Range = 14, Cooldown = 18, Shape = "Box", Size = Vector3.new(16, 9, 15), Knockback = 76 },
         },
         Awakening = { Name = "Núcleo Absoluto", Duration = 18, DamageMultiplier = 1.35 },
+    },
+    Sable = {
+        DisplayName = "Sable Umbra",
+        Role = "Sombras • teleporte",
+        Accent = Color3.fromRGB(105, 88, 225),
+        M1Damage = 5,
+        Special = { Name = "Véu da Meia-Noite", Damage = 23, Radius = 16 },
+        Ultimate = { Name = "Eclipse das Mil Sombras", Damage = 36, Radius = 29, Color = Color3.fromRGB(78, 57, 190) },
+        Skills = {
+            { Name = "Agulha Umbral", Damage = 16, Range = 48, Cooldown = 7, Shape = "Projectile", Knockback = 30 },
+            { Name = "Passo das Sombras", Damage = 18, Range = 18, Cooldown = 10, Shape = "TeleportStrike", Knockback = 42 },
+            { Name = "Manto Noturno", Damage = 17, Range = 16, Cooldown = 13, Shape = "Radius", Radius = 13, Knockback = 38 },
+            { Name = "Prisão Penumbral", Damage = 22, Range = 15, Cooldown = 17, Shape = "Box", Size = Vector3.new(13, 8, 14), Knockback = 52 },
+        },
+        Awakening = { Name = "Soberania Umbral", Duration = 18, DamageMultiplier = 1.3 },
     },
 }
 
