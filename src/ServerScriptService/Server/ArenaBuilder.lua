@@ -390,7 +390,7 @@ for i=0,5 do
  for bay=1,3 do
   local frontZ=z-21.3
   local frame=part(arena,"RecessedShopFrame",Vector3.new(11,7,.6),Vector3.new(x+(bay-2)*13,4,frontZ),C.dark,Enum.Material.Metal);frame.CanCollide=false
-  local glass=fragile(arena,"PastelShopWindow",Vector3.new(9.4,5.5,.22),frame.Position+Vector3.new(0,0,z<0 and -.38 or .38),tint,Enum.Material.Glass,18);glass.Transparency=.28
+  local glass=fragile(arena,"PastelShopWindow",Vector3.new(9.4,5.5,.22),frame.Position+Vector3.new(0,0,-.38),tint,Enum.Material.Glass,18);glass.Transparency=.28
   local display=part(arena,"VisibleShopInterior",Vector3.new(8.8,1,.55),Vector3.new(frame.Position.X,1.4,frontZ+.42),tint,Enum.Material.SmoothPlastic);display.CanCollide=false
   for product=1,3 do local stock=part(arena,"ColorfulWindowStock",Vector3.new(1.1,1.4,.7),Vector3.new(frame.Position.X-3.2+(product-1)*3.2,2.65,frontZ+.4),({C.yellow,C.pink,C.cyan})[product],Enum.Material.SmoothPlastic);stock.CanCollide=false end
  end
