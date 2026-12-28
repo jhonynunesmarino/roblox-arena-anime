@@ -270,6 +270,7 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
         local previousHealth = humanoid.Health
         humanoid:TakeDamage(finalDamage)
         if humanoid.Health < previousHealth then
+            if finalDamage >= 15 then ArenaBuilder.DamageAt(targetRoot.Position, finalDamage) end
             remote:FireAllClients("HitConfirmed", targetRoot.Position, math.floor(finalDamage),
                 targetPlayer and targetPlayer.UserId or 0, attacker.UserId)
             local awakeningGain = math.max(1, math.floor(finalDamage * 0.65))
