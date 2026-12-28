@@ -304,6 +304,10 @@ Titles = {
 { Id = "Tempest", Name = "Tempestade", Cost = 500, Color = Color3.fromRGB(80, 190, 255) },
 { Id = "Solar", Name = "Radiante", Cost = 900, Color = Color3.fromRGB(255, 190, 70) },
 { Id = "Singularity", Name = "Singularidade", Cost = 1400, Color = Color3.fromRGB(180, 110, 255) },
+{ Id = "ShadowKing", Name = "Rei das Sombras", Cost = 0, RequiredKOs = 25, Color = Color3.fromRGB(125, 105, 185) },
+{ Id = "EclipseEye", Name = "Olho do Eclipse", Cost = 0, RequiredKOs = 75, Color = Color3.fromRGB(90, 205, 220) },
+{ Id = "NightSovereign", Name = "Soberano Noturno", Cost = 0, RequiredKOs = 150, Color = Color3.fromRGB(225, 125, 90) },
+{ Id = "Starfall", Name = "Queda Estelar", Cost = 0, RequiredKOs = 300, Color = Color3.fromRGB(255, 215, 110) },
 },
 }
 return Config
