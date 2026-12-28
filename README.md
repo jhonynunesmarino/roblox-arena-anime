@@ -158,5 +158,6 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 - Praça reforçada com relógio/placar, manchas de neve decorativas, lixeiras, bancos destrutíveis, postes listrados e cordões de luzes coloridas; a árvore festiva e presentes permanecem no centro.
 - Cerca de ripas brancas com pilares de tijolo, árvores secas sem folhas, becos, escadas e passagem subterrânea curta com paredes metálicas xadrez e acessos em rampa/escada.
 - Trechos de rua e calçada divididos em segmentos menores regeneráveis; destruição de asfalto gera blocos cinza, fumaça e retorno automático do trecho. Cercas, presentes, lixeiras, bancos e postes leves usam o sistema de partes destrutíveis existente.
+- Os oito pontos de spawn seguro foram reposicionados ao redor da praça central para que o passeio pela cidade seja o início padrão; a estação e a área de treino continuam preservadas.
 - Construção procedural continua sob o modelo EclipseArena, usa helpers compartilhados e mantém StreamingEnabled e os sistemas anteriores.
 - Validação pendente: abrir no Roblox Studio para conferir proporções, colisões e acesso real ao túnel, interação da máquina, streaming e desempenho em aparelhos móveis. Não foi executado teste de runtime neste commit.
