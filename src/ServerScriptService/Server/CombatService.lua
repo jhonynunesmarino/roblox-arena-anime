@@ -29,6 +29,11 @@ local function stateFor(player)
             rateCount = 0,
             stunnedUntil = 0,
             lastCombatAt = -math.huge,
+            evasion = Config.EvasionMax,
+            lastEvasionAt = os.clock(),
+            specialAt = 0,
+            ultimateAt = 0,
+            killstreak = 0,
         }
     end
 
@@ -147,6 +152,11 @@ local function awardKO(attacker, defeatedCharacter, remote)
         remote:FireClient(attacker, "MissionProgress", missionProgress, Config.MissionKOGoal)
     end
     attacker:SetAttribute("RoundKOs", (attacker:GetAttribute("RoundKOs") or 0) + 1)
+    local state = stateFor(attacker)
+    state.killstreak += 1
+    if state.killstreak == 3 or state.killstreak == 5 or state.killstreak % 10 == 0 then
+        remote:FireAllClients("Killstreak", attacker.DisplayName, state.killstreak)
+    end
 
     local stats = attacker:FindFirstChild("leaderstats")
     if stats then
@@ -232,12 +242,15 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
             Combat.AddAwakening(attacker, awakeningGain)
             local now = os.clock()
             attackerState.lastCombatAt = now
+            attackerState.evasion = math.min(Config.EvasionMax, attackerState.evasion + Config.EvasionRegenPerHit)
+            attackerState.lastEvasionAt = now
             if targetState then
                 targetState.lastCombatAt = now
+                targetState.lastEvasionAt = now
             end
         end
 
-        if humanoid.Health <= 0 then
+        if humanoid.Health <= 0 and not targetModel:GetAttribute("TrainingDummy") then
             awardKO(attacker, targetModel, remote)
         end
     end
@@ -327,21 +340,44 @@ function Combat.Handle(player, action, payload, remote)
         state.comboAt = now
 
         local hits = 0
-        for _, target in ipairs(targetsInBox(
-            player,
-            root.CFrame * CFrame.new(0, 0, -4.7),
-            Vector3.new(8, 6, 10)
-        )) do
-            if damage(
+        local humanoidState = humanoid:GetState()
+        local verticalSpeed = root.AssemblyLinearVelocity.Y
+        local finisher = state.combo == 4
+        local finisherType = "Knockback"
+
+        if finisher and (humanoidState == Enum.HumanoidStateType.Freefall or verticalSpeed < -5) then
+            finisherType = "Downslam"
+        elseif finisher and (humanoidState == Enum.HumanoidStateType.Jumping or verticalSpeed > 5) then
+            finisherType = "Uppercut"
+        end
+
+        local attackFrame = root.CFrame * CFrame.new(0, finisherType == "Downslam" and -1.5 or 0, -4.7)
+        for _, target in ipairs(targetsInBox(player, attackFrame, Vector3.new(8, 7, 11))) do
+            local hit = damage(
                 player,
                 target,
-                kit.M1Damage + (state.combo == 4 and 5 or 0),
-                state.combo == 4 and 62 or 16,
-                state.combo == 4 and 0.85 or nil,
+                kit.M1Damage + (finisher and 5 or 0),
+                finisher and 62 or 16,
+                finisher and 0.85 or nil,
                 remote
-            ) then
+            )
+            if hit then
                 hits += 1
+                local targetRoot = target:FindFirstChild("HumanoidRootPart")
+                if finisher and targetRoot then
+                    if finisherType == "Uppercut" then
+                        targetRoot.AssemblyLinearVelocity = root.CFrame.LookVector * 16 + Vector3.new(0, 72, 0)
+                    elseif finisherType == "Downslam" then
+                        targetRoot.AssemblyLinearVelocity = Vector3.new(0, -85, 0)
+                    else
+                        targetRoot.AssemblyLinearVelocity = root.CFrame.LookVector * 70 + Vector3.new(0, 18, 0)
+                    end
+                end
             end
+        end
+
+        if finisher then
+            remote:FireAllClients("Finisher", player.DisplayName, finisherType, root.Position, kit.Accent)
         end
 
         remote:FireClient(player, "Combo", state.combo)
@@ -349,19 +385,47 @@ function Combat.Handle(player, action, payload, remote)
             effect(remote, "Hitstop", root.Position, kit.Accent, 1, 0.08)
         end
     elseif action == "Dash" then
-        if now - state.dashAt < Config.DashCooldown or state.block then
+        if state.block then
             return
         end
 
+        -- A dash can cancel ragdoll, but consumes a server-owned evasion reserve.
+        if humanoid.PlatformStand or character:GetAttribute("Ragdolled") then
+            if state.evasion < Config.EvasionCancelCost then
+                remote:FireClient(player, "Message", "Evasão insuficiente para cancelar o ragdoll.")
+                return
+            end
+            state.evasion -= Config.EvasionCancelCost
+            Ragdoll.Cancel(character)
+        end
+
+        if now - state.dashAt < Config.DashCooldown then
+            return
+        end
         state.dashAt = now
-        local look = root.CFrame.LookVector
+
+        local moveDirection = humanoid.MoveDirection
+        local direction = moveDirection.Magnitude > 0.1 and moveDirection.Unit or root.CFrame.LookVector
+        local facingDot = direction:Dot(root.CFrame.LookVector)
+        local isForwardDash = facingDot > 0.55
+        local dashSpeed = isForwardDash and 82 or 68
         root.AssemblyLinearVelocity = Vector3.new(
-            look.X * 82,
-            math.max(root.AssemblyLinearVelocity.Y, 9),
-            look.Z * 82
+            direction.X * dashSpeed,
+            math.max(root.AssemblyLinearVelocity.Y, isForwardDash and 8 or 2),
+            direction.Z * dashSpeed
         )
+
+        if isForwardDash and now - (state.frontDashAt or 0) >= Config.FrontDashCooldown then
+            state.frontDashAt = now
+            local frame = root.CFrame * CFrame.new(0, 0, -5)
+            for _, target in ipairs(targetsInBox(player, frame, Vector3.new(7, 6, 10))) do
+                damage(player, target, Config.FrontDashDamage, 48, 0.55, remote)
+            end
+        end
+
         burst(remote, root.Position, kit.Accent, 5)
         remote:FireClient(player, "DashCooldown", Config.DashCooldown)
+        remote:FireClient(player, "Evasion", state.evasion, Config.EvasionMax)
     elseif action == "Skill" then
         local slot = tonumber(payload.slot)
         if not slot or slot % 1 ~= 0 or slot < 1 or slot > 4 or state.block then
@@ -375,9 +439,12 @@ function Combat.Handle(player, action, payload, remote)
 
         state.cooldowns[slot] = now
         remote:FireClient(player, "SkillCooldown", slot, skill.Cooldown)
+        local awakened = now < state.awakeningUntil
+        local powerMultiplier = awakened and 1.65 or 1
+        local skillDamage = skill.Damage * powerMultiplier
 
         if skill.Shape == "Heal" then
-            humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + skill.Heal)
+            humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + skill.Heal * powerMultiplier)
             burst(remote, root.Position, kit.Accent, 10)
         elseif skill.Shape == "Projectile" then
             local origin = root.Position + root.CFrame.LookVector * 4
@@ -389,16 +456,16 @@ function Combat.Handle(player, action, payload, remote)
             effect(remote, "Beam", origin, kit.Accent, (point - origin).Magnitude, 0.22)
             burst(remote, point, kit.Accent, 8)
             for _, target in ipairs(targetsInRadius(player, point, 8)) do
-                damage(player, target, skill.Damage, skill.Knockback, 0.7, remote)
+                damage(player, target, skillDamage, skill.Knockback * powerMultiplier, awakened and 1.1 or 0.7, remote)
             end
         elseif skill.Shape == "Box" then
             local frame = root.CFrame * CFrame.new(0, 0, -skill.Range / 2)
             effect(remote, "Slash", frame.Position, kit.Accent, skill.Range, 0.25)
             for _, target in ipairs(targetsInBox(player, frame, skill.Size)) do
-                damage(player, target, skill.Damage, skill.Knockback, 0.8, remote)
+                damage(player, target, skillDamage, skill.Knockback * powerMultiplier, awakened and 1.1 or 0.8, remote)
             end
         elseif skill.Shape == "Radius" then
-            effect(remote, "Wave", root.Position, kit.Accent, skill.Radius * 2, 0.35)
+            effect(remote, "Wave", root.Position, kit.Accent, skill.Radius * (awakened and 2.8 or 2), 0.35)
             for _, target in ipairs(targetsInRadius(player, root.Position, skill.Radius)) do
                 damage(player, target, skill.Damage, skill.Knockback, 0.8, remote)
             end
@@ -417,10 +484,62 @@ function Combat.Handle(player, action, payload, remote)
         remote:FireClient(player, "Awakened", kit.Awakening.Name)
 
         task.delay(kit.Awakening.Duration, function()
-            if character.Parent then
+            if character.Parent and state.awakeningUntil <= os.clock() then
                 character:SetAttribute("Awakened", false)
             end
         end)
+    elseif action == "Special" then
+        if state.block or now - (state.specialAt or 0) < Config.SpecialCooldown then
+            return
+        end
+
+        state.specialAt = now
+        local special = kit.Special
+        effect(remote, "Wave", root.Position, kit.Accent, special.Radius * 2.5, 0.55)
+        remote:FireAllClients("Special", player.DisplayName, special.Name, root.Position, kit.Accent)
+        for _, target in ipairs(targetsInRadius(player, root.Position, special.Radius)) do
+            damage(player, target, special.Damage * (now < state.awakeningUntil and 1.5 or 1),
+                58, 0.9, remote)
+        end
+        remote:FireClient(player, "SpecialCooldown", Config.SpecialCooldown)
+    elseif action == "Ultimate" then
+        if state.block or now - (state.ultimateAt or 0) < Config.UltimateCooldown
+            or now >= state.awakeningUntil
+            or (character:GetAttribute("Awakening") or 0) < Config.AwakeningThreshold then
+            return
+        end
+
+        state.ultimateAt = now
+        character:SetAttribute("Awakening", 0)
+        local ultimate = kit.Ultimate
+        local color = ultimate.Color
+        local domain = Instance.new("Part")
+        domain.Name = "EclipseDomain"
+        domain.Shape = Enum.PartType.Ball
+        domain.Size = Vector3.new(ultimate.Radius * 2, ultimate.Radius * 2, ultimate.Radius * 2)
+        domain.CFrame = CFrame.new(root.Position)
+        domain.Anchored = true
+        domain.CanCollide = false
+        domain.Material = Enum.Material.ForceField
+        domain.Color = color
+        domain.Transparency = 0.78
+        domain.Parent = workspace
+        game:GetService("Debris"):AddItem(domain, Config.UltimateDuration)
+
+        effect(remote, "Wave", root.Position, color, ultimate.Radius * 2, 1)
+        remote:FireAllClients("Ultimate", player.DisplayName, ultimate.Name, root.Position, color)
+        for _, target in ipairs(targetsInRadius(player, root.Position, ultimate.Radius)) do
+            damage(player, target, ultimate.Damage, 82, 1.4, remote)
+        end
+        remote:FireClient(player, "UltimateCooldown", Config.UltimateCooldown)
+        task.delay(Config.UltimateDuration, function()
+            if domain.Parent then
+                domain:Destroy()
+            end
+        end)
+    elseif action == "Sprint" then
+        local wantsSprint = payload.enabled == true
+        humanoid.WalkSpeed = wantsSprint and Config.SprintSpeed or Config.WalkSpeed
     end
 end
 
@@ -462,12 +581,15 @@ function Combat.ResetCharacterState(player)
     local state = stateFor(player)
     state.block = false
     state.blockAt = 0
+    state.evasion = Config.EvasionMax
+    state.killstreak = 0
     state.blockStartedAt = 0
     state.blockToken += 1
 
     local character = player.Character
     if character then
         character:SetAttribute("Blocking", false)
+        character:SetAttribute("Ragdolled", false)
         character:SetAttribute("BlockBroken", false)
     end
 end
