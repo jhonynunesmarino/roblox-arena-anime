@@ -10,13 +10,15 @@ Arena PvP original com Kael Vórtice, Mira Solaris e Rook Gravital. Personagens,
 5. Publique pelo Studio. Para DataStore no Studio, habilite API Services somente em universo de teste.
 
 ## Controles
-- PC: clique esquerdo M1; Q dash; F block/parry; 1–4 skills; G despertar; B abre loja.
-- Touch: botões grandes para M1, dash, block, skills, despertar e loja.
-- Gamepad: R2 M1; X dash; L2 block; A/B e D-pad cima/baixo skills; Y despertar.
+- PC: clique esquerdo M1; Q dash; F block/parry; 1–4 skills; R especial; G despertar; T Ultimate; Shift ou duplo W corre; Alt alterna shift-lock; B abre a loja.
+- Touch: skills em coluna à esquerda; M1, dash, block, especial, despertar e Ultimate em duas colunas à direita, acima da área padrão do pulo; loja no topo direito.
+- Gamepad: R2 M1; X dash; L2 block; A/B e D-pad cima/baixo skills; Y despertar; RB especial; D-pad esquerdo Ultimate.
 
 ## Sistemas
-- Combate FFA com combo M1, block/parry, dash, quatro skills por personagem e despertar.
-- Arena original 240×240 com plataformas, cobertura, pilares, limites, spawns e atmosfera.
+- Combate FFA com combo M1 de quatro golpes e finalizadores knockback/uppercut/downslam conforme o estado aéreo, block/parry, dash direcional, cancelamento de ragdoll com barra de evasão, quatro skills por personagem, especial e Ultimate.
+- Despertar reforça as quatro skills durante sua duração; o Ultimate exige barra cheia novamente e tem cooldown longo.
+- Arena original expandida com piso radial, símbolo central do eclipse, cristais por zona, plataformas, arquibancadas, placas, iluminação de entardecer cósmico e área de treino com bonecos regenerativos.
+- Kael, Mira e Rook recebem aura, highlight e ornamento original colorido aplicado no servidor; regeneração de HP começa após sair do combate.
 - DataStore sanitizado com migração defensiva, moedas, KOs, mortes, títulos, missão, códigos, recompensa diária e tutorial.
 - Recompensa diária crescente, resgatável a cada 24 horas; sequência cresce até sete dias.
 - Missão repetível de 10 KOs, com recompensa em moedas calculada no servidor.
@@ -24,7 +26,7 @@ Arena PvP original com Kael Vórtice, Mira Solaris e Rook Gravital. Personagens,
 - Ranking global Top 10 via OrderedDataStore, exibido na placa do mapa e na HUD.
 - Gamepasses configuráveis em `Config.Gamepasses`: DoubleCoins, VIP e FastAwakening. IDs iguais a zero desativam os passes e mostram “em breve”.
 - DoubleCoins concede 2x moedas por KO; VIP concede título/aura e 1.5x moedas; FastAwakening concede 1.5x carga por dano. Bônus de moedas acumulam quando o jogador possui mais de um passe.
-- HUD responsiva, botões touch e suporte básico a gamepad.
+- HUD com safe insets, skills nomeadas e barras de cooldown, painel de lutador que fecha após a escolha, botões touch e suporte básico a gamepad.
 - Tutorial inicial curto, marcado como visto no perfil.
 
 ## Configuração de gamepasses
