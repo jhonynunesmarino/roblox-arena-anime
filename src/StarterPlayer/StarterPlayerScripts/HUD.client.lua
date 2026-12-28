@@ -114,10 +114,12 @@ local scoreText = makeLabel(scorePanel, "KOs 0  •  Streak 0",
     UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 25), nil, 12)
 local roundText = makeLabel(scorePanel, "Aguardando rodada",
     UDim2.new(1, -12, 0, 28), UDim2.fromOffset(6, 47), Color3.fromRGB(255, 225, 165), 12)
-local modeText = makeLabel(scorePanel, "FFA • KOs 0",
+local modeText = makeLabel(scorePanel, "LÍDER: —",
     UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 75), Color3.fromRGB(150, 230, 220), 11)
+local modeScoreText = makeLabel(scorePanel, "SEUS PONTOS: 0",
+    UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 94), Color3.fromRGB(205, 185, 255), 11)
 local globalText = makeLabel(scorePanel, "TOP GLOBAL\nCarregando...",
-    UDim2.new(1, -12, 0, 48), UDim2.fromOffset(6, 98), Color3.fromRGB(145, 220, 235), 10)
+    UDim2.new(1, -12, 0, 39), UDim2.fromOffset(6, 115), Color3.fromRGB(145, 220, 235), 10)
 globalText.TextYAlignment = Enum.TextYAlignment.Top
 
 local missionText = makeLabel(gui, "MISSÃO 0/10 KOs",
@@ -309,7 +311,7 @@ local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b,
     if kind == "Timer" then
         roundText.Text = (b == "KING" and "REI DO ECLIPSE" or "FFA") .. "  •  " .. tostring(a) .. "s"
     elseif kind == "ModeScore" then
-        modeText.Text = "SEUS PONTOS NA ZONA: " .. tostring(a)
+        modeScoreText.Text = "SEUS PONTOS: " .. tostring(a)
     elseif kind == "ModeLeader" then
         modeText.Text = string.format("LÍDER: %s • %d", tostring(a), tonumber(b) or 0)
     elseif kind == "ModeWinner" then
