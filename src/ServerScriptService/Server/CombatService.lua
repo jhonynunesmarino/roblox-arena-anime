@@ -26,6 +26,7 @@ local function stateFor(player)
             blockToken = 0,
             cooldowns = {},
             awakeningUntil = 0,
+            barrierUntil = 0,
             rateAt = os.clock(),
             rateCount = 0,
             stunnedUntil = 0,
@@ -144,10 +145,9 @@ end
 -- Rejects movement destinations outside playable arena floors.
 local function validArenaPosition(character, position, extraIgnore)
     if typeof(position) ~= "Vector3" then return false end
-    local mainArea = math.abs(position.X) <= 124 and math.abs(position.Z) <= 124
-    local walkwayArea = math.abs(position.X) <= 12 and position.Z >= 124 and position.Z <= 162
-    local trainingArea = math.abs(position.X) <= 48 and position.Z >= 140 and position.Z <= 230
-    if (not mainArea and not walkwayArea and not trainingArea) or position.Y < -2 or position.Y > 80 then return false end
+    local inCityBounds = position.X >= -130 and position.X <= 950
+        and position.Z >= -500 and position.Z <= 500
+    if not inCityBounds or position.Y < -2 or position.Y > 110 then return false end
     local arena = workspace:FindFirstChild("EclipseArena")
     if not arena then return false end
     local params = RaycastParams.new()
@@ -246,6 +246,8 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
     local direction = delta.Magnitude > 0 and delta.Unit or attackerRoot.CFrame.LookVector
     local targetState = targetPlayer and stateFor(targetPlayer)
     local finalDamage = amount
+
+    if targetState and targetState.barrierUntil > os.clock() then finalDamage *= 0.35 end
 
     if targetState and targetState.block and targetRoot.CFrame.LookVector:Dot(-direction) > 0.1 then
         if os.clock() - targetState.blockAt <= Config.ParryWindow then
@@ -497,6 +499,7 @@ function Combat.Handle(player, action, payload, remote)
         local awakened = now < state.awakeningUntil
         local powerMultiplier = awakened and 1.65 or 1
         local skillDamage = skill.Damage * powerMultiplier
+        local skillColor = skill.Color or kit.Accent
 
         if skill.Shape == "Heal" then
             humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + skill.Heal * powerMultiplier)
@@ -553,10 +556,74 @@ function Combat.Handle(player, action, payload, remote)
                 burst(remote, root.Position, kit.Accent, 4)
             end
         elseif skill.Shape == "Radius" then
-            effect(remote, "Wave", root.Position, kit.Accent, skill.Radius * (awakened and 2.8 or 2), 0.35)
-            for _, target in ipairs(targetsInRadius(player, root.Position, skill.Radius)) do
-                damage(player, target, skillDamage, skill.Knockback * powerMultiplier, awakened and 1.1 or 0.8, remote)
+            effect(remote, "Wave", root.Position, skillColor, skill.Radius * (awakened and 2.8 or 2), .35)
+            for _, target in ipairs(targetsInRadius(player, root.Position, skill.Radius)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,awakened and 1.1 or .8,remote) end
+        elseif skill.Shape == "Pull" or skill.Shape == "Repel" then
+            for _,target in ipairs(targetsInRadius(player,root.Position,skill.Radius)) do
+                local tr=target:FindFirstChild("HumanoidRootPart")
+                if tr then local offset=root.Position-tr.Position;local direction=offset.Magnitude>.1 and offset.Unit or root.CFrame.LookVector
+                    if skill.Shape=="Repel" then direction=-direction end
+                    tr.AssemblyLinearVelocity=direction*skill.Knockback+Vector3.new(0,skill.Shape=="Pull" and 12 or 20,0)
+                end
+                damage(player,target,skillDamage,0,.65,remote)
             end
+            effect(remote,skill.Shape=="Pull" and "Wave" or "Burst",root.Position,skillColor,skill.Radius*2,.4)
+        elseif skill.Shape == "Barrier" then
+            state.barrierUntil=now+(skill.Duration or 2.5)
+            local shield=Instance.new("Part");shield.Name="RenjiroShortBarrier";shield.Shape=Enum.PartType.Ball;shield.Size=Vector3.new(15,15,15)
+            shield.CFrame=root.CFrame;shield.Anchored=true;shield.CanCollide=false;shield.Material=Enum.Material.ForceField
+            shield.Color=skillColor;shield.Transparency=.72;shield.Parent=workspace;game:GetService("Debris"):AddItem(shield,skill.Duration or 2.5)
+            burst(remote,root.Position,skillColor,12)
+        elseif skill.Shape == "DelayedRadius" then
+            local center,radius=root.Position,skill.Radius
+            effect(remote,"Wave",center,skillColor,radius*2,skill.Delay or .7)
+            task.delay(skill.Delay or .7,function()
+                if not character.Parent then return end
+                burst(remote,center,skillColor,radius)
+                for _,target in ipairs(targetsInRadius(player,center,radius)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.9,remote) end
+            end)
+        elseif skill.Shape == "DelayedProjectile" then
+            local origin=root.Position+root.CFrame.LookVector*4
+            local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={character}
+            local hit=workspace:Raycast(origin,root.CFrame.LookVector*skill.Range,params)
+            local point=hit and hit.Position or origin+root.CFrame.LookVector*skill.Range
+            effect(remote,"Beam",origin,skillColor,(point-origin).Magnitude,skill.Delay or .9)
+            task.delay(skill.Delay or .9,function()
+                if not character.Parent then return end
+                burst(remote,point,skillColor,12)
+                for _,target in ipairs(targetsInRadius(player,point,8)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.8,remote) end
+            end)
+        elseif skill.Shape == "Summon" then
+            local creature=Instance.new("Model");creature.Name=skill.Creature=="Crow" and "EclipseShadowCrow" or "EclipseShadowWolf";creature.Parent=workspace
+            local sr=Instance.new("Part");sr.Name="HumanoidRootPart";sr.Size=Vector3.new(1.6,1.6,2);sr.Transparency=1;sr.CanCollide=false;sr.CFrame=root.CFrame*CFrame.new(2,1,-4);sr.Parent=creature
+            local body=Instance.new("Part");body.Name="Torso";body.Size=skill.Creature=="Crow" and Vector3.new(2.2,1.1,2.2) or Vector3.new(2.6,1.5,3.4)
+            body.Color=skillColor:Lerp(Color3.new(0,0,0),.45);body.Material=Enum.Material.Neon;body.CanCollide=false;body.CFrame=sr.CFrame;body.Parent=creature
+            local w=Instance.new("WeldConstraint");w.Part0=sr;w.Part1=body;w.Parent=sr
+            local head=Instance.new("Part");head.Name="Head";head.Shape=Enum.PartType.Ball;head.Size=Vector3.new(1.2,1.2,1.2);head.Color=skillColor;head.Material=Enum.Material.Neon;head.CanCollide=false;head.CFrame=sr.CFrame*CFrame.new(0,.2,-1.35);head.Parent=creature
+            local hw=Instance.new("WeldConstraint");hw.Part0=sr;hw.Part1=head;hw.Parent=sr
+            if skill.Creature=="Crow" then for side=-1,1,2 do
+                local wing=Instance.new("Part");wing.Name="ShadowWing";wing.Size=Vector3.new(1.5,.18,1);wing.Color=skillColor;wing.Material=Enum.Material.Neon;wing.CanCollide=false;wing.CFrame=sr.CFrame*CFrame.new(side*1.2,0,0);wing.Parent=creature
+                local ww=Instance.new("WeldConstraint");ww.Part0=sr;ww.Part1=wing;ww.Parent=sr
+            end end
+            local ch=Instance.new("Humanoid");ch.MaxHealth=1;ch.Health=1;ch.WalkSpeed=skill.Creature=="Crow" and 25 or 19;ch.Parent=creature
+            creature.PrimaryPart=sr;game:GetService("Debris"):AddItem(creature,7)
+            task.spawn(function()
+                local expires,lastStrike=os.clock()+6,0
+                while creature.Parent and ch.Health>0 and os.clock()<expires do
+                    local nearest,nearestDistance
+                    for _,candidate in ipairs(Players:GetPlayers()) do if candidate~=player and candidate.Character then
+                        local cr=candidate.Character:FindFirstChild("HumanoidRootPart");local hum=candidate.Character:FindFirstChildOfClass("Humanoid")
+                        if cr and hum and hum.Health>0 then local d=(cr.Position-sr.Position).Magnitude;if d<42 and (not nearestDistance or d<nearestDistance) then nearest,nearestDistance=candidate,d end end
+                    end end
+                    if nearest and nearest.Character then local tr=nearest.Character:FindFirstChild("HumanoidRootPart");if tr then
+                        ch:MoveTo(tr.Position)
+                        if nearestDistance<=5 and os.clock()-lastStrike>=1.15 then lastStrike=os.clock();damage(player,nearest.Character,skillDamage*.45,skill.Knockback,.35,remote) end
+                    end end
+                    task.wait(.25)
+                end
+                if creature.Parent then creature:Destroy() end
+            end)
+            burst(remote,sr.Position,skillColor,6)
         end
     elseif action == "Awaken" then
         if state.block or now < state.awakeningUntil
@@ -583,6 +650,7 @@ function Combat.Handle(player, action, payload, remote)
 
         state.specialAt = now
         local special = kit.Special
+        if special.Heal then humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + special.Heal) end
         effect(remote, "Wave", root.Position, kit.Accent, special.Radius * 2.5, 0.55)
         remote:FireAllClients("Special", player.DisplayName, special.Name, root.Position, kit.Accent)
         for _, target in ipairs(targetsInRadius(player, root.Position, special.Radius)) do
