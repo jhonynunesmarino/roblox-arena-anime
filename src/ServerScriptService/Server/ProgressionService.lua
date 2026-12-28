@@ -48,6 +48,7 @@ function Progression.ClaimDaily(player)
     local reward = Config.DailyRewardBase + (data.DailyStreak - 1) * Config.DailyRewardStep
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     syncCoins(player, data)
+    DataService.Save(player)
     return true, string.format("Dia %d: +%d moedas.", data.DailyStreak, reward)
 end
 
@@ -71,6 +72,7 @@ function Progression.RedeemCode(player, code)
     table.insert(data.RedeemedCodes, code)
     data.Coins = math.min(Config.MaxCoins, data.Coins + reward)
     syncCoins(player, data)
+    DataService.Save(player)
     return true, string.format("Código resgatado: +%d moedas.", reward)
 end
 
@@ -86,6 +88,7 @@ function Progression.RecordKO(player)
         data.MissionKOs -= Config.MissionKOGoal
         data.Coins = math.min(Config.MaxCoins, data.Coins + Config.MissionReward)
         syncCoins(player, data)
+        DataService.Save(player)
         return Config.MissionReward, data.MissionKOs
     end
     return 0, data.MissionKOs

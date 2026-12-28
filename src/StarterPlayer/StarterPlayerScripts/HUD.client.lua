@@ -93,7 +93,7 @@ roundLabel.BackgroundTransparency = 0.25
 roundLabel.BackgroundColor3 = Color3.fromRGB(20, 22, 38)
 
 local board = Instance.new("Frame")
-board.Size = UDim2.fromOffset(190, 180)
+board.Size = UDim2.fromOffset(190, 230)
 board.Position = UDim2.new(1, -204, 0, 14)
 board.BackgroundColor3 = Color3.fromRGB(15, 18, 32)
 board.BackgroundTransparency = 0.18
@@ -113,7 +113,7 @@ local globalRank = createLabel(board, "TOP GLOBAL\nCarregando...", UDim2.new(1, 
 globalRank.TextYAlignment = Enum.TextYAlignment.Top
 globalRank.TextSize = 11
 
-local cooldowns = {}
+local missionLabel = createLabel(gui, "MISSÃO: 0/10 KOs", UDim2.fromOffset(190, 24),\n    UDim2.fromOffset(14, 112), Color3.fromRGB(255, 220, 135))\n\nlocal cooldowns = {}
 local dashReadyAt = 0
 local dashLabel = createLabel(gui, "Q DASH • pronto", UDim2.fromOffset(160, 26),
     UDim2.new(0, 14, 1, -42), Color3.fromRGB(155, 220, 255))
@@ -264,6 +264,8 @@ local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b)
         dashReadyAt = os.clock() + a
     elseif kind == "SkillCooldown" then
         cooldowns[a] = os.clock() + b
+    elseif kind == "MissionProgress" then
+        missionLabel.Text = string.format("MISSÃO: %d/%d KOs", a or 0, b or 10)
     elseif kind == "GlobalTop" then
         local lines = { "TOP GLOBAL" }
         for index, row in ipairs(a or {}) do
