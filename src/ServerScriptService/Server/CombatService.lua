@@ -29,6 +29,9 @@ local function stateFor(player)
         blockStartedAt = 0,
         blockBrokenUntil = 0,
         blockToken = 0,
+        blockStamina = 100,
+        blockRegenToken = 0,
+        evasiveUntil = 0,
         cooldowns = {},
         awakeningUntil = 0,
         barrierUntil = 0,
@@ -246,6 +249,16 @@ local function stopBlock(player, character, state, broken)
             end
         end)
     end
+    state.blockRegenToken += 1
+    local regenToken=state.blockRegenToken
+    task.spawn(function()
+        while states[player]==state and not state.block and state.blockRegenToken==regenToken
+        and state.blockStamina<100 do
+            task.wait(.1)
+            state.blockStamina=math.min(100,state.blockStamina+2.2)
+            if character and character.Parent then character:SetAttribute("BlockStamina",state.blockStamina) end
+        end
+    end)
 end
 
 -- Applies validated damage, block/parry rules, and one-time KO credit.
@@ -264,6 +277,10 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
     local delta = targetRoot.Position - attackerRoot.Position
     local direction = delta.Magnitude > 0 and delta.Unit or attackerRoot.CFrame.LookVector
     local targetState = targetPlayer and stateFor(targetPlayer)
+    if targetState and targetState.evasiveUntil and targetState.evasiveUntil>os.clock() then
+        burst(remote,targetRoot.Position,Color3.fromRGB(135,225,255),4)
+        return false
+    end
     local finalDamage = amount
     if targetState and targetState.barrierUntil > os.clock() then
         finalDamage *= 0.35
@@ -418,9 +435,10 @@ function Combat.Handle(player, action, payload, remote)
             stopBlock(player, character, state, false)
             return
         end
-        if state.block or now < state.blockBrokenUntil then
+        if state.block or now < state.blockBrokenUntil or state.blockStamina<18 then
             return
         end
+        state.blockRegenToken += 1
         state.block = true
         state.blockAt = now
         state.blockStartedAt = now
@@ -428,6 +446,18 @@ function Combat.Handle(player, action, payload, remote)
         local blockToken = state.blockToken
         character:SetAttribute("Blocking", true)
         character:SetAttribute("BlockBroken", false)
+        character:SetAttribute("BlockStamina",state.blockStamina)
+        task.spawn(function()
+            while states[player]==state and state.block and state.blockToken==blockToken do
+                task.wait(.1)
+                state.blockStamina=math.max(0,state.blockStamina-3.5)
+                character:SetAttribute("BlockStamina",state.blockStamina)
+                if state.blockStamina<=0 then
+                    stopBlock(player,character,state,true)
+                    break
+                end
+            end
+        end)
         task.delay(Config.BlockMaxDuration, function()
             if states[player] == state and state.block and state.blockToken == blockToken then
                 stopBlock(player, character, state, true)
@@ -523,6 +553,7 @@ function Combat.Handle(player, action, payload, remote)
             return
         end
         state.dashAt = now
+        state.evasiveUntil = now + 0.22
         root.AssemblyLinearVelocity = Vector3.new(direction.X * dashSpeed,
         math.max(root.AssemblyLinearVelocity.Y, isForwardDash and 8 or 2), direction.Z * dashSpeed)
         if isForwardDash and now - (state.frontDashAt or 0) >= Config.FrontDashCooldown then
