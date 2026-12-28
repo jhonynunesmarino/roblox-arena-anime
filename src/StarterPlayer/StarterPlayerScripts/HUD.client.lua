@@ -322,6 +322,7 @@ local districtCompass=label(gui,"DistrictCompass","DISTRITO • ESTAÇÃO ECLIPS
 1,-52),10,Color3.fromRGB(145,220,235))
 local evasion=label(gui,"Evasion","EVASÃO 100%",UDim2.fromOffset(120,18),UDim2.new(0,10,1,-28),10,Color3.fromRGB(120,
 210,200))
+local guardStamina=label(gui,"GuardStamina","GUARDA 100%",UDim2.fromOffset(130,18),UDim2.new(0,138,1,-28),10,Color3.fromRGB(185,195,220))
 local comboLabel=label(gui,"ComboCounter","",UDim2.fromOffset(190,34),UDim2.new(.5,-95,.43,0),22,Color3.fromRGB(255,225,145))
 comboLabel.TextStrokeColor3=Color3.fromRGB(20,25,35)
 comboLabel.TextStrokeTransparency=.15
@@ -340,6 +341,13 @@ local function bindCharacter(char) for _,c in ipairs(characterConnections) do
         return
     end
 
+    local function updateGuard()
+        local stamina=math.clamp(char:GetAttribute("BlockStamina") or 100,0,100)
+        guardStamina.Text=string.format("GUARDA %d%%",math.floor(stamina))
+        guardStamina.TextColor3=stamina<25 and Color3.fromRGB(255,135,120) or Color3.fromRGB(185,195,220)
+    end
+    table.insert(characterConnections,char:GetAttributeChangedSignal("BlockStamina"):Connect(updateGuard))
+    updateGuard()
     local function update() local hp=math.clamp(hum.Health/math.max(hum.MaxHealth,1),0,1)
         local e=math.clamp((char:GetAttribute("Awakening") or 0)/100,0,1)
         hpFill.Size=UDim2.fromScale(hp,1)
