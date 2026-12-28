@@ -275,9 +275,11 @@ task.spawn(function()
             local endAt = skillEnds[slot] or 0
             local remaining = math.max(0, endAt - os.clock())
             local skill = (Config.Characters[characterId] or Config.Characters.Kael).Skills[slot]
+            local awakened = player.Character and player.Character:GetAttribute("Awakened")
+            local skillName = awakened and ("✦ " .. skill.Name) or skill.Name
             button.Text = remaining > 0
-                and string.format("%d  %s\n%.1fs", slot, skill.Name, remaining)
-                or string.format("%d  %s", slot, skill.Name)
+                and string.format("%d  %s\\n%.1fs", slot, skillName, remaining)
+                or string.format("%d  %s", slot, skillName)
             skillFills[slot].Size = UDim2.new(
                 remaining > 0 and math.clamp(remaining / skill.Cooldown, 0, 1) or 0,
                 0, 0, 4
