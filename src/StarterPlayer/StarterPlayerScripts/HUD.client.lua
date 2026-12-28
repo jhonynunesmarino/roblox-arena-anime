@@ -127,6 +127,8 @@ local cooldowns = {}
 local skillButtons = {}
 local skillFills = {}
 local skillEnds = {}
+local actionButtonByName = {}
+local actionCooldownEnds = {}
 local actionButtons = {}
 local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
 
@@ -206,6 +208,7 @@ local function buildActionButtons()
             UDim2.new(1, xOffset, yOffset, 0),
             item[5], item[6], 68, 46)
         table.insert(actionButtons, button)
+        actionButtonByName[item[1]] = button
     end
 
     local shopButton = makeActionButton("OpenShop", "LOJA",
@@ -280,6 +283,12 @@ task.spawn(function()
                 0, 0, 4
             )
         end
+        for actionName, button in pairs(actionButtonByName) do
+            local remaining = math.max(0, (actionCooldownEnds[actionName] or 0) - os.clock())
+            if remaining > 0 then
+                button.Text = string.format("%s\\n%.1fs", actionName:upper(), remaining)
+            end
+        end
         task.wait(0.12)
     end
 end)
@@ -294,6 +303,12 @@ local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b,
             or tostring(a)
     elseif kind == "SkillCooldown" then
         skillEnds[a] = os.clock() + b
+    elseif kind == "DashCooldown" then
+        actionCooldownEnds.Dash = os.clock() + a
+    elseif kind == "SpecialCooldown" then
+        actionCooldownEnds.Special = os.clock() + a
+    elseif kind == "UltimateCooldown" then
+        actionCooldownEnds.Ultimate = os.clock() + a
     elseif kind == "MissionProgress" then
         missionText.Text = string.format("MISSÃO %d/%d KOs", a or 0, b or 10)
     elseif kind == "GlobalTop" then
