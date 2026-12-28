@@ -35,14 +35,21 @@ local function setTitleVisual(p,id)
 end
 function S.GetSkinColor(id) local item=skins[id];return item and item.Color or nil end
 function S.ApplyEquippedTitle(p) local d=Data.Get(p);if d then setTitleVisual(p,d.EquippedTitle) end end
-function S.AwardKO(p,remote)
+function S.SyncAchievements(p,remote)
  local d=Data.Get(p);if not d then return end
+ local changed=false
  for _,it in ipairs(Config.Cosmetics.Titles) do
   if it.RequiredKOs and d.KOs>=it.RequiredKOs and not owns(d,"OwnedTitles",it.Id) then
-   table.insert(d.OwnedTitles,it.Id);syncCollection(remote,p,d);tell(remote,p,"Título desbloqueado: "..it.Name.." • Coleção > Títulos")
+   table.insert(d.OwnedTitles,it.Id);changed=true
+   tell(remote,p,"Título desbloqueado: "..it.Name.." • Coleção > Títulos")
    remote:FireClient(p,"TitleUnlocked",it.Id,it.Name)
   end
  end
+ if changed then syncCollection(remote,p,d) end
+end
+function S.AwardKO(p,remote)
+ local d=Data.Get(p);if not d then return end
+ S.SyncAchievements(p,remote)
  local flash=d.EquippedFlash
  if flash~="" and flashes[flash] then remote:FireAllClients("VictoryFlash",p.UserId,flash) end
 end
