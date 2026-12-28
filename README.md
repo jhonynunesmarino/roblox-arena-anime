@@ -135,3 +135,16 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   GUI/peças/partículas do Roblox; não foram adicionados assets de anime.
 - Pendências: validar no Roblox Studio em servidor com vários jogadores, desempenho móvel, colisões, sincronização
   de câmera, balanceamento dos pulsos e aparência final dos 24 domínios.
+
+
+## Lote 11 — menus completos e coleção Eclipse
+- Barra superior preta original com acesso a personagens/busca, loja, configurações, coleção/emotes, ranking, bloqueio de layout e corrida.
+- Coleção separada em Emotes, Skins, Títulos e Vitórias. Emotes procedurais usam Tween nos membros; skins alteram a paleta, aura e traje do lutador equipado; flashes equipados são disparados pelo KO confirmado.
+- Títulos Novato, Tempestade, Radiante e Singularidade continuam disponíveis; Rei das Sombras (25 KOs), Olho do Eclipse (75), Soberano Noturno (150) e Queda Estelar (300) são desbloqueados por KOs e equipáveis.
+- Loja separada em Loja, Passes e Presentear. Os três gamepasses existentes mantêm IDs e preços; cosméticos e entregas usam moedas do jogo. Refrigerante restaura 18 HP com recarga de 45s.
+- Presentes de moedas e itens exigem destinatário selecionado, confirmação do remetente e aceite do destinatário. O servidor limita valor, frequência, pedidos pendentes, expiração e ownership, e impede saldo acima do teto.
+- Configurações Geral, Controles, Áudio, Desempenho e Diversão são salvas no perfil; incluem dano, tremor, corrida automática, escala, grupos de volume, sombras, fumaça destrutível, FPS/ping, chuva e efeitos de cor/ambiente locais.
+- Frases originais dos lutadores aparecem em balões sobre a cabeça com cooldown no servidor. Regras do Eclipse estão disponíveis no painel.
+- Inventário e configurações são migrados defensivamente no DataStore; perfis recebem autosave periódico e flush no encerramento.
+- Limitação visual: Roblox não expõe um shader de inversão real de pixels a LocalScripts; “Inverter cores” usa ColorCorrection aproximada. “Gravidade visual” altera câmera/FOV, não a física do servidor. Volumes são roteados por SoundGroups; a trilha de música só terá efeito quando houver sons classificados como música.
+- Pendências de validação: testar Roblox Studio/live DataStore, compras reais, presentes em multiplayer, UI em resoluções móveis, áudio e efeitos em dispositivos reais. Nenhum teste de runtime foi executado neste commit.
