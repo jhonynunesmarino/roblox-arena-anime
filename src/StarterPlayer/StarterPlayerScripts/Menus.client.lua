@@ -144,7 +144,7 @@ local function renderShop(tab)
   local choices={}
   if categoryBox.Text=="Emote" then for _,id in ipairs(inventory.emotes) do table.insert(choices,id) end
   elseif categoryBox.Text=="Skin" then for _,id in ipairs(inventory.skins) do table.insert(choices,id) end
-  elseif categoryBox.Text=="Title" then for _,id in ipairs(inventory.titles) do table.insert(choices,id) end
+  elseif categoryBox.Text=="Title" then for _,id in ipairs(inventory.titles) do if id~="Rookie" then table.insert(choices,id) end end
   elseif categoryBox.Text=="Flash" then for _,id in ipairs(inventory.flashes) do table.insert(choices,id) end end
   for _,id in ipairs(choices) do local itemId=id;row(y,"Selecionar item • "..itemId,function() idBox.Text=itemId end);y+=40 end
   row(y,"CONFIRMAR E ENVIAR PRESENTE",function()
