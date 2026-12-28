@@ -14,6 +14,9 @@ local skins={
 local flashes={Nova={Name="Nova de Vitória",Cost=300},Petals={Name="Chuva de Pétalas",Cost=400},Comet={Name="Cometa Final",Cost=650}}
 local phrases={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
 local function tell(r,p,msg) r:FireClient(p,"Message",msg) end
+local function syncCollection(r,p,d)
+ r:FireClient(p,"CollectionData",{titles=d.OwnedTitles,emotes=d.OwnedEmotes,skins=d.OwnedSkins,flashes=d.OwnedFlashes,equippedTitle=d.EquippedTitle,equippedEmote=d.EquippedEmote,equippedSkin=d.EquippedSkin,equippedFlash=d.EquippedFlash})
+end
 local function syncCoins(p,d) local ls=p:FindFirstChild("leaderstats");local c=ls and ls:FindFirstChild("Coins");if c then c.Value=d.Coins end end
 local function catalog(category)
  if category=="Emote" then return emotes,"OwnedEmotes" end
@@ -63,10 +66,10 @@ function S.Handle(p,k,v,r)
   if not item or v.category=="Title" and item.RequiredKOs then return end
   if owns(d,field,v.id) then tell(r,p,"Você já possui esse item.");return end
   if d.Coins<item.Cost then tell(r,p,"Moedas insuficientes.");return end
-  d.Coins-=item.Cost;table.insert(d[field],v.id);syncCoins(p,d);tell(r,p,"Adquirido: "..item.Name)
+  d.Coins-=item.Cost;table.insert(d[field],v.id);syncCoins(p,d);syncCollection(r,p,d);tell(r,p,"Adquirido: "..item.Name)
  elseif k=="CollectionEquip" then
   if not setOwned(p,d,v.category,v.id) then tell(r,p,"Item ainda não desbloqueado.");return end
-  tell(r,p,"Equipado com sucesso.")
+  syncCollection(r,p,d);tell(r,p,"Equipado com sucesso.")
  elseif k=="PlayEmote" then
   if not owns(d,"OwnedEmotes",v.id) or not emotes[v.id] then return end
   local now=os.clock();if now-(voiceCooldown[p.."emote"] or 0)<2 then return end;voiceCooldown[p.."emote"]=now
@@ -114,7 +117,7 @@ function S.Handle(p,k,v,r)
    if offer.category=="Title" and fd.EquippedTitle==offer.id then fd.EquippedTitle="Rookie";S.ApplyEquippedTitle(from) end
    if offer.category=="Skin" and fd.EquippedSkin==offer.id then fd.EquippedSkin="";from:SetAttribute("EquippedSkin","");remoteSkinRefresh(from) end
   end
-  tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
+  syncCollection(r,p,d);syncCollection(r,from,fd);tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
  elseif k=="VoiceLine" then
   local now=os.clock();if now-(voiceCooldown[p] or 0)<8 then return end
   local index=math.clamp(math.floor(tonumber(v.index) or 1),1,#phrases);voiceCooldown[p]=now
@@ -124,6 +127,6 @@ end
 Players.PlayerRemoving:Connect(function(p)
  sodaCooldown[p]=nil;voiceCooldown[p]=nil;giftCooldown[p]=nil
  pendingGifts[p]=nil
- for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil;r= nil end end
+ for target,offer in pairs(pendingGifts) do if offer.from==p then pendingGifts[target]=nil end end
 end)
 return S
