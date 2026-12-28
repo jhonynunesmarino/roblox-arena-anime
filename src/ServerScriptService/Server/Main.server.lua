@@ -134,7 +134,7 @@ local function findStreetSpawn(player)
             local origin=marker.Position+Vector3.new(0,35,0)
             local hit=workspace:Raycast(origin,Vector3.new(0,-100,0),ray)
             if hit and hit.Normal.Y>.65 and city and hit.Instance:IsDescendantOf(city) then
-                local point=hit.Position+Vector3.new(0,4.2,0)
+                local point=hit.Position+Vector3.new(0,3.2,0)
                 local nearest=math.huge
                 for _,other in ipairs(Players:GetPlayers()) do
                     if other~=player then
@@ -161,7 +161,7 @@ local function findStreetSpawn(player)
         return CFrame.lookAt(choice.position,choice.position+Vector3.new(0,0,-1))
     end
     -- Last-resort road point still lies above the guaranteed world baseplate.
-    return CFrame.new(420,4.2,0)
+    return CFrame.new(420,-1,0)
 end
 
 -- Adds the server-verified VIP visual and equipped title to the character.
