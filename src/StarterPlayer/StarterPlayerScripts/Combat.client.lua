@@ -127,6 +127,7 @@ end
 
 -- Shows server-confirmed damage as a local floating number.
 local function showDamageNumber(position, amount)
+    if player:GetAttribute("EclipseSetting_damage") == false then return end
     if typeof(position) ~= "Vector3" or activeDamageNumbers >= MAX_DAMAGE_NUMBERS then return end
     activeDamageNumbers += 1
     local anchor = Instance.new("Part")
@@ -163,6 +164,7 @@ end
 
 -- A small local camera offset avoids fighting Roblox's camera controller.
 local function shakeCamera(intensity)
+    if player:GetAttribute("EclipseSetting_shake") == false then return end
     local character = player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
     if not humanoid then
@@ -270,6 +272,9 @@ local function playImpactSound(strong)
     sound.SoundId = strong and "rbxasset://sounds/swordslash.wav"
         or "rbxasset://sounds/electronicpingshort.wav"
     sound.Volume = strong and 0.28 or 0.18
+    local combatGroup = SoundService:FindFirstChild("EclipseCombat")
+    if not combatGroup then combatGroup = Instance.new("SoundGroup"); combatGroup.Name = "EclipseCombat"; combatGroup.Parent = SoundService end
+    sound.SoundGroup = combatGroup
     sound.PlaybackSpeed = strong and 0.92 or 1.12
     sound.Parent = SoundService
     SoundService:PlayLocalSound(sound)
