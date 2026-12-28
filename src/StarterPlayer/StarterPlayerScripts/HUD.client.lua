@@ -167,10 +167,10 @@ local function buildSkillButtons()
     for slot, skill in ipairs(kit.Skills) do
         local button = makeActionButton("Skill" .. slot,
             string.format("%d  %s", slot, skill.Name),
-            UDim2.new(0, 12, 0.34, (slot - 1) * 54),
+            UDim2.new(0, 12, 0.40, (slot - 1) * 48),
             kit.Accent, function()
                 actionRemote:FireServer("Skill", { slot = slot })
-            end, 116, 48)
+            end, 116, 44)
         button.TextStrokeTransparency = 0.65
 
         local bar = Instance.new("Frame")
@@ -203,10 +203,10 @@ local function buildActionButtons()
 
     for _, item in ipairs(right) do
         local xOffset = item[3] == 1 and -156 or -82
-        local yOffset = 0.36 + (item[4] - 1) * 0.09
+        local yOffset = 0.40 + (item[4] - 1) * 0.085
         local button = makeActionButton(item[1], item[2],
             UDim2.new(1, xOffset, yOffset, 0),
-            item[5], item[6], 68, 46)
+            item[5], item[6], 68, 42)
         table.insert(actionButtons, button)
         actionButtonByName[item[1]] = button
     end
