@@ -36,3 +36,11 @@ Os IDs e preços informados foram preenchidos em `src/ReplicatedStorage/Shared/G
 O cliente envia somente intenção de ação, slot, ID de personagem ou código. O servidor aplica rate limit global, valida tipos/campos antes do roteamento e usa rate limit adicional no combate. Dano, cooldowns, moeda, missão, resgate e posse de passes são calculados/confirmados no servidor. O servidor monitora deslocamentos impossíveis; dash e teleporte verificam linha de visão, limites e piso da arena. Pontuação do Rei exige jogador vivo dentro do volume da zona; empate não concede prêmio. O anti-exploit é uma camada de validação, não um anti-cheat completo.
 
 Antes da abertura pública, teste DataStore/OrderedDataStore com API Services habilitado, permissões de publicação, Game Passes reais, multiplayer com latência, rigs R6/R15 e interfaces em vários tamanhos de tela. Nenhum teste Roblox Studio foi executado pelo pipeline GitHub.
+
+
+## Lote 5 — Estação Eclipse
+- Arena reconstruída como praça/estação urbana diurna com concreto claro, faixas táteis, trilhos, trem, pilares brancos, vitrines, lojas originais, bancos, pôsteres e área de treino integrada.
+- Props destrutíveis são controlados pelo servidor, com limite global de seis peças por segundo, física limitada, limpeza e regeneração após 30 segundos.
+- HUD em pill superior, missão separada, placar recolhível, HP/Eclipse central inferior, quatro skills e controles circulares touch. O layout pode ser arrastado, bloqueado e redefinido durante a sessão.
+- Título sobre o personagem foi reduzido; ornamento preso ao rosto removido e substituído por paleta corporal por lutador.
+- Limitação: Roblox LocalScripts não têm acesso a armazenamento local persistente arbitrário; posições personalizadas dos botões permanecem durante a sessão, mas não são garantidas entre sessões.

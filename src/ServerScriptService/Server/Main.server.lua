@@ -240,6 +240,8 @@ end
 local function onPlayerAdded(player)
     local data = DataService.Load(player)
     player:SetAttribute("SelectedCharacter", data.Character)
+    player:SetAttribute("EquippedTitle", data.EquippedTitle)
+    player:SetAttribute("IsVIP", GamepassService.HasPass(player, "VIP"))
     player:SetAttribute("DataReady", true)
     createLeaderstats(player, data)
 

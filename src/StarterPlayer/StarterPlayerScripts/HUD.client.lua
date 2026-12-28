@@ -57,7 +57,8 @@ for _,n in ipairs(names) do local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOff
  b.InputEnded:Connect(function() if dragging==n then dragging=nil end end)
 end
 resetLayout()
-local lockButton=button(gui,"LayoutLock","BLOQUEAR LAYOUT",UDim2.fromOffset(116,26),UDim2.new(1,-128,0,6),Color3.fromRGB(32,48,59),function() locked=not locked;lockButton.Text=locked and "LAYOUT BLOQUEADO" or "BLOQUEAR LAYOUT" end)
+local lockButton
+lockButton=button(gui,"LayoutLock","BLOQUEAR LAYOUT",UDim2.fromOffset(116,26),UDim2.new(1,-128,0,6),Color3.fromRGB(32,48,59),function() locked=not locked;lockButton.Text=locked and "LAYOUT BLOQUEADO" or "BLOQUEAR LAYOUT" end)
 local resetButton=button(gui,"LayoutReset","↺",UDim2.fromOffset(28,26),UDim2.new(1,-158,0,6),Color3.fromRGB(32,48,59),resetLayout);lockButton.Visible=touch;resetButton.Visible=touch
 nav[4].Activated:Connect(function() locked=not locked;lockButton.Text=locked and "LAYOUT BLOQUEADO" or "BLOQUEAR LAYOUT" end);nav[5].Activated:Connect(function() score.Visible=not score.Visible end)
 local evasion=label(gui,"Evasion","EVASÃO 100%",UDim2.fromOffset(120,18),UDim2.new(0,10,1,-28),10,Color3.fromRGB(120,210,200))
@@ -67,7 +68,7 @@ local function bindCharacter(char) for _,c in ipairs(characterConnections) do c:
  table.insert(characterConnections,hum.HealthChanged:Connect(update));table.insert(characterConnections,char:GetAttributeChangedSignal("Awakening"):Connect(update));update()
 end
 if player.Character then task.spawn(bindCharacter,player.Character) end;local charAdded=player.CharacterAdded:Connect(bindCharacter)
-local function rebuild() kit=Config.Characters[characterId] or Config.Characters.Kael;fighterName.Text=kit.DisplayName.." • "..(player:GetAttribute("IsVIP") and "VIP" or "ECLIPSE");for s,sk in ipairs(kit.Skills) do skillButtons[s].Text=s.."  "..sk.Name;skillButtons[s].Visible=selected end;for _,n in ipairs(names) do actionButtons[n].Visible=touch and selected end end
+local function rebuild() kit=Config.Characters[characterId] or Config.Characters.Kael;local titleId=player:GetAttribute("EquippedTitle") or "Rookie";local titleName="Novato";for _,t in ipairs(Config.Cosmetics.Titles) do if t.Id==titleId then titleName=t.Name;break end end;fighterName.Text=(player:GetAttribute("IsVIP") and "VIP • " or "")..titleName.."  —  "..kit.DisplayName;for s,sk in ipairs(kit.Skills) do skillButtons[s].Text=s.."  "..sk.Name;skillButtons[s].Visible=selected end;for _,n in ipairs(names) do actionButtons[n].Visible=touch and selected end end
 local function viewport() local cam=workspace.CurrentCamera;if not cam then return end;local v=cam.ViewportSize;scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.68,1);top.Size=UDim2.new(0,touch and 370 or 480,0,42);top.Position=UDim2.new(.5,touch and -185 or -240,0,6);status.Position=UDim2.new(.5,touch and -155 or -195,1,-142);dock.Position=UDim2.new(.5,touch and -158 or -195,1,-64) end
 if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(viewport) end;viewport()
 local stats=player:WaitForChild("leaderstats",15);local coins=stats and stats:WaitForChild("Coins",10);local function updateCoins() nav[3].Text="◈ "..tostring(coins and coins.Value or 0) end;if coins then coins.Changed:Connect(updateCoins) end;updateCoins()
