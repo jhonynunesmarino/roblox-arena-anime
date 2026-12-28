@@ -113,6 +113,51 @@ local function createLeaderstats(player, data)
     end
 end
 
+-- Picks a real collision surface from the city spawn network, preferring empty streets.
+local function findStreetSpawn(player)
+    local city=workspace:FindFirstChild("EclipseArena")
+    local folder=city and city:FindFirstChild("CitySpawnPoints")
+    local markers=folder and folder:GetChildren() or {}
+    local candidates={}
+    local ray=RaycastParams.new()
+    ray.FilterType=Enum.RaycastFilterType.Exclude
+    local excluded={}
+    for _,other in ipairs(Players:GetPlayers()) do
+        if other.Character then table.insert(excluded,other.Character) end
+    end
+    ray.FilterDescendantsInstances=excluded
+    local start= #markers>0 and math.random(1,#markers) or 1
+    for offset=0,#markers-1 do
+        local marker=markers[((start+offset-1)%#markers)+1]
+        if marker:IsA("BasePart") then
+            local origin=marker.Position+Vector3.new(0,35,0)
+            local hit=workspace:Raycast(origin,Vector3.new(0,-100,0),ray)
+            if hit and hit.Normal.Y>.65 and city and hit.Instance:IsDescendantOf(city) then
+                local point=hit.Position+Vector3.new(0,4.2,0)
+                local nearest=math.huge
+                for _,other in ipairs(Players:GetPlayers()) do
+                    if other~=player then
+                        local otherRoot=other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+                        if otherRoot then nearest=math.min(nearest,(otherRoot.Position-point).Magnitude) end
+                    end
+                end
+                table.insert(candidates,{position=point,clearance=nearest})
+            end
+        end
+    end
+    if #candidates>0 then
+        local safe={}
+        for _,candidate in ipairs(candidates) do
+            if candidate.clearance>=24 then table.insert(safe,candidate) end
+        end
+        local pool=#safe>0 and safe or candidates
+        local choice=pool[math.random(1,#pool)]
+        return CFrame.lookAt(choice.position,choice.position+Vector3.new(0,0,-1))
+    end
+    -- Last-resort road point still lies above the guaranteed world baseplate.
+    return CFrame.new(420,4.2,0)
+end
+
 -- Adds the server-verified VIP visual and equipped title to the character.
 
 local function applyTitle(player, character, data)
@@ -336,8 +381,12 @@ local function onCharacterAdded(player, character, data)
     if root and humanoid then
         -- Hold the new character still while the server places it on the plaza safety floor.
         root.Anchored = true
-        character:PivotTo(CFrame.new(420, 8, 34))
+        root.AssemblyLinearVelocity = Vector3.zero
+        root.AssemblyAngularVelocity = Vector3.zero
+        character:PivotTo(findStreetSpawn(player))
+        humanoid.AutoRotate = true
         humanoid.Health = humanoid.MaxHealth
+        character:SetAttribute("ServerTeleportAt", os.clock())
         task.delay(1.25, function()
             if character.Parent and root.Parent then
                 root.Anchored = false
@@ -374,6 +423,13 @@ local function onCharacterAdded(player, character, data)
             end
             disconnectAll(characterConnections[player])
             characterConnections[player] = {}
+            -- CharacterAutoLoads is disabled; explicitly respawn into another random street point.
+            task.delay(3, function()
+                if player.Parent and not player.Character then
+                    local ok,err=pcall(function() player:LoadCharacterAsync() end)
+                    if not ok then warn("[EclipseSpawn] Respawn failed for "..player.Name..": "..tostring(err)) end
+                end
+            end)
         end))
     end
 end
@@ -749,7 +805,7 @@ task.spawn(function()
                 end
                 if groundMissingSince[player] and now - groundMissingSince[player] >= 2 then
                     root.Anchored = true
-                    character:PivotTo(CFrame.new(420, 8, 34))
+                    character:PivotTo(findStreetSpawn(player))
                     root.AssemblyLinearVelocity = Vector3.zero
                     root.AssemblyAngularVelocity = Vector3.zero
                     humanoid.Health = humanoid.MaxHealth
