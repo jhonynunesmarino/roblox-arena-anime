@@ -127,6 +127,75 @@ local function applyTitle(player, character, data)
     end
 end
 
+-- Applies an original, server-replicated fighter silhouette and color aura.
+local function applyFighterAppearance(player, character)
+    local root = character:FindFirstChild("HumanoidRootPart")
+    local head = character:FindFirstChild("Head")
+    if not root or not head then
+        return
+    end
+
+    local oldLook = character:FindFirstChild("EclipseFighterLook")
+    if oldLook then
+        oldLook:Destroy()
+    end
+
+    local characterId = player:GetAttribute("SelectedCharacter") or "Kael"
+    local kit = Config.Characters[characterId] or Config.Characters.Kael
+    local look = Instance.new("Folder")
+    look.Name = "EclipseFighterLook"
+    look.Parent = character
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "FighterHighlight"
+    highlight.FillColor = kit.Accent
+    highlight.OutlineColor = Color3.new(1, 1, 1)
+    highlight.FillTransparency = 0.88
+    highlight.OutlineTransparency = 0.28
+    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+    highlight.Parent = look
+    highlight.Adornee = character
+
+    local aura = Instance.new("ParticleEmitter")
+    aura.Name = "FighterAura"
+    aura.Rate = 12
+    aura.Lifetime = NumberRange.new(0.5, 0.9)
+    aura.Speed = NumberRange.new(0.4, 1.8)
+    aura.SpreadAngle = Vector2.new(180, 180)
+    aura.Color = ColorSequence.new(kit.Accent)
+    aura.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.28),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    aura.Parent = root
+    aura.Parent = look
+    aura.Parent = root
+
+    local ornament = Instance.new("Part")
+    ornament.Name = characterId .. "SignatureOrnament"
+    ornament.Anchored = false
+    ornament.CanCollide = false
+    ornament.Massless = true
+    ornament.Material = Enum.Material.Neon
+    ornament.Color = kit.Accent
+    ornament.Size = characterId == "Mira" and Vector3.new(0.35, 0.35, 2.8)
+        or Vector3.new(0.45, 2.2, 0.8)
+    ornament.Shape = characterId == "Mira" and Enum.PartType.Cylinder or Enum.PartType.Block
+    ornament.CFrame = head.CFrame * CFrame.new(0, characterId == "Mira" and 1.25 or 0.1, -0.65)
+    ornament.Parent = look
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = head
+    weld.Part1 = ornament
+    weld.Parent = ornament
+
+    local light = Instance.new("PointLight")
+    light.Color = kit.Accent
+    light.Range = 10
+    light.Brightness = 0.8
+    light.Parent = ornament
+end
+
 -- Resets character flags and connects death handling for the new life.
 local function onCharacterAdded(player, character, data)
     disconnectAll(characterConnections[player])
@@ -137,10 +206,12 @@ local function onCharacterAdded(player, character, data)
     character:SetAttribute("Blocking", false)
     character:SetAttribute("BlockBroken", false)
     character:SetAttribute("KOCounted", false)
+    character:SetAttribute("Ragdolled", false)
 
     task.delay(0.35, function()
         if character.Parent then
             applyTitle(player, character, data)
+            applyFighterAppearance(player, character)
         end
     end)
 
@@ -148,6 +219,9 @@ local function onCharacterAdded(player, character, data)
     if humanoid then
         table.insert(characterConnections[player], humanoid.Died:Connect(function()
             data.Deaths += 1
+            local combatState = player:GetAttribute("Killstreak") or 0
+            player:SetAttribute("Killstreak", 0)
+            notifyRemote:FireAllClients("StreakEnded", player.DisplayName, combatState)
             local stats = player:FindFirstChild("leaderstats")
             local deaths = stats and stats:FindFirstChild("Deaths")
             if deaths then
@@ -191,6 +265,7 @@ local function onPlayerAdded(player)
         onCharacterAdded(player, player.Character, data)
     end
 
+    player:SetAttribute("Killstreak", 0)
     local topRows = Progression.GetGlobalTop()
     notifyRemote:FireClient(player, "GlobalTop", topRows)
 end
@@ -222,6 +297,9 @@ local function selectCharacter(player, payload)
     switchCooldowns[player] = now + Config.CharacterSwitchCooldown
     data.Character = payload.id
     player:SetAttribute("SelectedCharacter", payload.id)
+    if player.Character then
+        applyFighterAppearance(player, player.Character)
+    end
     notifyRemote:FireClient(player, "Selected", payload.id)
 end
 
@@ -346,6 +424,25 @@ Players.PlayerRemoving:Connect(function(player)
     playerConnections[player] = nil
     switchCooldowns[player] = nil
     GamepassService.Remove(player)
+end)
+
+-- Regenerates health only after the player has stayed out of combat.
+task.spawn(function()
+    while true do
+        task.wait(1)
+        for _, player in ipairs(Players:GetPlayers()) do
+            local character = player.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            local lastCombatAt = player:GetAttribute("LastCombatAt") or 0
+            if humanoid and humanoid.Health > 0 and humanoid.Health < humanoid.MaxHealth
+                and os.clock() - lastCombatAt >= Config.HealthRegenDelay then
+                humanoid.Health = math.min(
+                    humanoid.MaxHealth,
+                    humanoid.Health + Config.HealthRegenPerSecond
+                )
+            end
+        end
+    end
 end)
 
 -- Periodically persists loaded profiles to reduce progress loss on server failure.
