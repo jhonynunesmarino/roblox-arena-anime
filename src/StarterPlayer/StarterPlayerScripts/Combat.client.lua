@@ -142,9 +142,9 @@ local function onInputBegan(input, processed)
         sendAction("Skill", { slot = 4 })
     elseif input.KeyCode == Enum.KeyCode.G or input.KeyCode == Enum.KeyCode.ButtonY then
         sendAction("Awaken")
-    elseif input.KeyCode == Enum.KeyCode.R then
+    elseif input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonR1 then
         sendAction("Special")
-    elseif input.KeyCode == Enum.KeyCode.T then
+    elseif input.KeyCode == Enum.KeyCode.T or input.KeyCode == Enum.KeyCode.DPadLeft then
         sendAction("Ultimate")
     elseif input.KeyCode == Enum.KeyCode.LeftShift then
         shiftHeld = true
