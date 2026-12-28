@@ -89,3 +89,6 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 - Todos os oito novos kits têm quatro skills, especial, despertar, Eclipse Total, cor/aura e traje gerado por código. Os tipos novos de habilidade são executados pelo servidor.
 - Regras de balanceamento: cooldowns de 7–18s nas skills, dano base em faixa comparável, crítico aleatório limitado e penalidade vocal/zonas com duração finita; valores ainda precisam de validação em partidas reais.
 - Pendências: testar o elenco completo em Roblox Studio/multiplayer, ajustar hitboxes e tempos em latência real, validar colisões das poças e trocas de posição, e refinar silhuetas/roupas com assets artísticos se desejado.
+
+- **Renzo, a Voz do Eclipse:** comandos vocais de empurrão e paralisia com custo de garganta; Eclipse Total Cântico do Eclipse Silente.
+- **Elenco total:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora, Kenta, Hina e Ryuji.
