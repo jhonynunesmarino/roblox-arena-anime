@@ -31,6 +31,7 @@ local actionRate = {}
 local ACTION_RATE_LIMIT = 32
 local ACTION_RATE_WINDOW = 2
 local movementGuard = {}
+local groundMissingSince = {}
 ArenaBuilder.Build()
 workspace:SetAttribute("EclipseWorldReady", true)
 Progression.StartWorldBoard()
@@ -707,7 +708,52 @@ Players.PlayerRemoving:Connect(function(player)
     switchCooldowns[player] = nil
     actionRate[player] = nil
     movementGuard[player] = nil
+    groundMissingSince[player] = nil
     GamepassService.Remove(player)
+end)
+
+-- Recovers characters that fall below the world or remain unsupported near street level.
+task.spawn(function()
+    local rayParams = RaycastParams.new()
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+    while true do
+        task.wait(0.5)
+        for _, player in ipairs(Players:GetPlayers()) do
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            if root and humanoid and humanoid.Health > 0 then
+                rayParams.FilterDescendantsInstances = {character}
+                local ground = workspace:Raycast(root.Position, Vector3.new(0, -18, 0), rayParams)
+                local now = os.clock()
+                if root.Position.Y < -20 then
+                    groundMissingSince[player] = now - 3
+                elseif not ground and root.Position.Y < 15 then
+                    groundMissingSince[player] = groundMissingSince[player] or now
+                else
+                    groundMissingSince[player] = nil
+                end
+                if groundMissingSince[player] and now - groundMissingSince[player] >= 2 then
+                    root.Anchored = true
+                    character:PivotTo(CFrame.new(420, 8, 34))
+                    root.AssemblyLinearVelocity = Vector3.zero
+                    root.AssemblyAngularVelocity = Vector3.zero
+                    humanoid.Health = humanoid.MaxHealth
+                    character:SetAttribute("ServerTeleportAt", now)
+                    movementGuard[player] = nil
+                    groundMissingSince[player] = nil
+                    task.delay(0.5, function()
+                        if character.Parent and root.Parent then
+                            root.Anchored = false
+                        end
+                    end)
+                    notifyRemote:FireClient(player, "Message", "Retorno de segurança: você voltou à praça central.")
+                end
+            else
+                groundMissingSince[player] = nil
+            end
+        end
+    end
 end)
 
 -- Rejects impossible client-owned position jumps while allowing server dash/knockback.
