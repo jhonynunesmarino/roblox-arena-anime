@@ -165,7 +165,7 @@ local function renderCharacters(query)
  search:GetPropertyChangedSignal("Text"):Connect(fill);fill()
 end
 local rankingRows={}
-local function renderRanking() show("RANKING GLOBAL");if #rankingRows==0 then text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34)) else for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.Value or v.value or 0).." KOs",function() end) end end end
+local function renderRanking() show("RANKING GLOBAL");if #rankingRows==0 then text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34)) else for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.KOs or v.Value or v.value or 0).." KOs",function() end) end end end
 renderVoice=function()
  show("FRASES DO ECLIPSE");local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
  for i,v in ipairs(lines) do row((i-1)*43,v,function() act:FireServer("VoiceLine",{index=i}) end) end
