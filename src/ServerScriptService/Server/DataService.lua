@@ -9,6 +9,20 @@ local Store = DataStoreService:GetDataStore(Config.DataStoreName)
 local DataService = {}
 local cache = {}
 local loadSucceeded = {}
+local saving = {}
+
+local MAX_ATTEMPTS = 3
+local function retry(operation, label, userId)
+    local lastError
+    for attempt = 1, MAX_ATTEMPTS do
+        local ok, result = pcall(operation)
+        if ok then return true, result end
+        lastError = result
+        if attempt < MAX_ATTEMPTS then task.wait(0.35 * (2 ^ (attempt - 1))) end
+    end
+    warn("[DataService] " .. label .. " failed after retries:", userId, lastError)
+    return false, lastError
+end
 
 local DEFAULT = {
     Version = Config.DataVersion,
@@ -93,14 +107,14 @@ end
 -- Loads and migrates the profile; failed loads are marked read-only for safety.
 function DataService.Load(player)
     local loaded
-    local success, err = pcall(function()
-        loaded = Store:UpdateAsync("u_" .. player.UserId, function(oldData)
+    local success, result = retry(function()
+        return Store:UpdateAsync("u_" .. player.UserId, function(oldData)
             return sanitize(oldData)
         end)
-    end)
+    end, "Load", player.UserId)
+    loaded = result
 
     if not success then
-        warn("[DataService] Load failed for", player.UserId, err)
         loaded = table.clone(DEFAULT)
         loaded.OwnedTitles = { "Rookie" }
         loaded.RedeemedCodes = {}
@@ -115,22 +129,22 @@ end
 
 -- Saves a sanitized snapshot only after a successful load.
 function DataService.Save(player)
+    while saving[player] do task.wait(0.05) end
     local data = cache[player]
     if not data or not loadSucceeded[player] then
         warn("[DataService] Save skipped; profile is not writable for", player.UserId)
         return
     end
 
+    saving[player] = true
     local snapshot = sanitize(data)
-    local success, err = pcall(function()
-        Store:UpdateAsync("u_" .. player.UserId, function()
+    local success = retry(function()
+        return Store:UpdateAsync("u_" .. player.UserId, function()
             return snapshot
         end)
-    end)
-
-    if not success then
-        warn("[DataService] Save failed for", player.UserId, err)
-    end
+    end, "Save", player.UserId)
+    saving[player] = nil
+    return success
 end
 
 -- Saves and releases profile memory when the player leaves.

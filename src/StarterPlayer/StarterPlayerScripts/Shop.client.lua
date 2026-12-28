@@ -127,7 +127,7 @@ redeemButton.Activated:Connect(function()
 end)
 
 -- Displays server responses without changing authoritative shop state.
-notifyRemote.OnClientEvent:Connect(function(kind, message)
+local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, message)
     if kind == "Message" then
         title.Text = tostring(message)
         task.delay(2.5, function()
@@ -136,4 +136,8 @@ notifyRemote.OnClientEvent:Connect(function(kind, message)
             end
         end)
     end
+end)
+
+script.Destroying:Connect(function()
+    if notifyConnection.Connected then notifyConnection:Disconnect() end
 end)

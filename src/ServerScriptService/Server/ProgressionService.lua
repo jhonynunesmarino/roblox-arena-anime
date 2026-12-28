@@ -7,6 +7,23 @@ local DataService = require(script.Parent.DataService)
 local Progression = {}
 local rankingStore = DataStoreService:GetOrderedDataStore("EclipseArena_GlobalKOs_v1")
 local nameCache = {}
+local pendingKOs = {}
+local lastRankWrite = {}
+local rankWriting = {}
+local RANK_WRITE_INTERVAL = 60
+local MAX_ATTEMPTS = 3
+
+local function retry(operation, label, userId)
+    local lastError
+    for attempt = 1, MAX_ATTEMPTS do
+        local ok, result = pcall(operation)
+        if ok then return true, result end
+        lastError = result
+        if attempt < MAX_ATTEMPTS then task.wait(0.4 * (2 ^ (attempt - 1))) end
+    end
+    warn("[ProgressionService] " .. label .. " failed after retries:", userId, lastError)
+    return false, lastError
+end
 
 local REDEEM_CODES = {
     ECLIPSE100 = 100,
@@ -96,21 +113,50 @@ end
 
 -- Updates the global OrderedDataStore using the server-owned KO total.
 function Progression.UpdateGlobalKOs(player, totalKOs)
-    local success, err = pcall(function()
-        rankingStore:SetAsync(tostring(player.UserId), math.max(0, math.floor(totalKOs)))
-    end)
-    if not success then
-        warn("[ProgressionService] Global KO update failed:", player.UserId, err)
+    if not player or typeof(totalKOs) ~= "number" or totalKOs ~= totalKOs then return end
+    local userId = player.UserId
+    pendingKOs[userId] = math.clamp(math.floor(totalKOs), 0, 10000000)
+    if rankWriting[userId] or os.clock() - (lastRankWrite[userId] or -math.huge) < RANK_WRITE_INTERVAL then return end
+
+    local value = pendingKOs[userId]
+    rankWriting[userId] = true
+    local success = retry(function()
+        return rankingStore:UpdateAsync(tostring(userId), function(oldValue)
+            return math.max(tonumber(oldValue) or 0, value)
+        end)
+    end, "OrderedDataStore write", userId)
+    rankWriting[userId] = nil
+    if success then
+        lastRankWrite[userId] = os.clock()
+        if pendingKOs[userId] == value then pendingKOs[userId] = nil end
+    end
+end
+
+-- Flushes deferred KO totals at a bounded cadence, never once per combat hit.
+function Progression.FlushGlobalKOs()
+    for userId, value in pairs(pendingKOs) do
+        if not rankWriting[userId] and os.clock() - (lastRankWrite[userId] or -math.huge) >= RANK_WRITE_INTERVAL then
+            rankWriting[userId] = true
+            local success = retry(function()
+                return rankingStore:UpdateAsync(tostring(userId), function(oldValue)
+                    return math.max(tonumber(oldValue) or 0, value)
+                end)
+            end, "OrderedDataStore flush", userId)
+            rankWriting[userId] = nil
+            if success then
+                lastRankWrite[userId] = os.clock()
+                if pendingKOs[userId] == value then pendingKOs[userId] = nil end
+            end
+        end
     end
 end
 
 -- Fetches the global top ten and returns display-ready rows.
 function Progression.GetGlobalTop()
-    local success, pages = pcall(function()
+    local success, pages = retry(function()
         return rankingStore:GetSortedAsync(false, 10)
-    end)
+    end, "OrderedDataStore read", "global")
     if not success then
-        warn("[ProgressionService] Global ranking read failed:", pages)
         return {}
     end
 
@@ -166,6 +212,7 @@ function Progression.StartWorldBoard()
 
     task.spawn(function()
         while board.Parent do
+            Progression.FlushGlobalKOs()
             local rows = Progression.GetGlobalTop()
             local lines = { "ECLIPSE • TOP 10 GLOBAL" }
             for index, row in ipairs(rows) do

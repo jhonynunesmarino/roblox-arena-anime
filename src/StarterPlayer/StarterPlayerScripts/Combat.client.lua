@@ -16,6 +16,11 @@ local sprinting = false
 local shiftHeld = false
 local lastWPress = 0
 local connections = {}
+local activeVisuals = 0
+local activeDamageNumbers = 0
+local cameraShakeToken = 0
+local MAX_LOCAL_VISUALS = 12
+local MAX_DAMAGE_NUMBERS = 12
 
 -- Sends an action request without sending damage, currency, or cooldown values.
 local function sendAction(action, payload)
@@ -24,9 +29,10 @@ end
 
 -- Creates a short-lived local visual effect from server-replicated parameters.
 local function createVisual(kind, position, color, size, duration)
-    if typeof(position) ~= "Vector3" then
-        return
-    end
+    if typeof(position) ~= "Vector3" or typeof(size) ~= "number" or activeVisuals >= MAX_LOCAL_VISUALS then return end
+    activeVisuals += 1
+    size = math.clamp(size, 1, 40)
+    duration = math.clamp(typeof(duration) == "number" and duration or 0.25, 0.1, 0.75)
 
     local effectPart = Instance.new("Part")
     effectPart.Anchored = true
@@ -63,7 +69,7 @@ local function createVisual(kind, position, color, size, duration)
     light.Brightness = 2
     light.Parent = effectPart
 
-    local effectDuration = duration or 0.25
+    local effectDuration = duration
     task.spawn(function()
         local startedAt = os.clock()
         while effectPart.Parent and os.clock() - startedAt < effectDuration do
@@ -74,7 +80,8 @@ local function createVisual(kind, position, color, size, duration)
             end
             task.wait()
         end
-        effectPart:Destroy()
+        if effectPart.Parent then effectPart:Destroy() end
+        activeVisuals = math.max(0, activeVisuals - 1)
     end)
 
     Debris:AddItem(effectPart, effectDuration + 0.2)
@@ -89,14 +96,20 @@ local function createAwakeningAura(userId, color, duration)
         return
     end
 
+    local oldLight = root:FindFirstChild("EclipseAwakeningLight")
+    local oldEmitter = root:FindFirstChild("EclipseAwakeningParticles")
+    if oldLight then oldLight:Destroy() end
+    if oldEmitter then oldEmitter:Destroy() end
     local light = Instance.new("PointLight")
+    light.Name = "EclipseAwakeningLight"
     light.Color = color
-    light.Range = 18
-    light.Brightness = 3
+    light.Range = 14
+    light.Brightness = 2
     light.Parent = root
 
     local emitter = Instance.new("ParticleEmitter")
-    emitter.Rate = 35
+    emitter.Name = "EclipseAwakeningParticles"
+    emitter.Rate = 12
     emitter.Lifetime = NumberRange.new(0.45, 0.9)
     emitter.Speed = NumberRange.new(2, 5)
     emitter.SpreadAngle = Vector2.new(180, 180)
@@ -114,9 +127,8 @@ end
 
 -- Shows server-confirmed damage as a local floating number.
 local function showDamageNumber(position, amount)
-    if typeof(position) ~= "Vector3" then
-        return
-    end
+    if typeof(position) ~= "Vector3" or activeDamageNumbers >= MAX_DAMAGE_NUMBERS then return end
+    activeDamageNumbers += 1
     local anchor = Instance.new("Part")
     anchor.Name = "LocalDamageNumberAnchor"
     anchor.Anchored = true
@@ -146,6 +158,7 @@ local function showDamageNumber(position, amount)
         { Position = anchor.Position + Vector3.new(0, 2.2, 0) }):Play()
     TweenService:Create(label, TweenInfo.new(0.65), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
     Debris:AddItem(anchor, 0.75)
+    task.delay(0.8, function() activeDamageNumbers = math.max(0, activeDamageNumbers - 1) end)
 end
 
 -- A small local camera offset avoids fighting Roblox's camera controller.
@@ -155,9 +168,11 @@ local function shakeCamera(intensity)
     if not humanoid then
         return
     end
+    cameraShakeToken += 1
+    local thisShake = cameraShakeToken
     task.spawn(function()
         local started = os.clock()
-        while os.clock() - started < 0.16 and humanoid.Parent do
+        while thisShake == cameraShakeToken and os.clock() - started < 0.16 and humanoid.Parent do
             local fade = 1 - (os.clock() - started) / 0.16
             humanoid.CameraOffset = Vector3.new(
                 (math.random() - 0.5) * intensity * fade,
@@ -166,9 +181,7 @@ local function shakeCamera(intensity)
             )
             task.wait(0.025)
         end
-        if humanoid.Parent then
-            humanoid.CameraOffset = Vector3.zero
-        end
+        if thisShake == cameraShakeToken and humanoid.Parent then humanoid.CameraOffset = Vector3.zero end
     end)
 end
 
@@ -291,7 +304,8 @@ end))
 -- Releases held block and disconnects local input events when this script is removed.
 script.Destroying:Connect(function()
     stopBlocking()
-    for _, connection in ipairs(connections) do
-        connection:Disconnect()
-    end
+    cameraShakeToken += 1
+    local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.CameraOffset = Vector3.zero end
+    for _, connection in ipairs(connections) do connection:Disconnect() end
 end)

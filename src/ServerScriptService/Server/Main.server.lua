@@ -13,6 +13,10 @@ local Progression = require(script.Parent.ProgressionService)
 local switchCooldowns = {}
 local playerConnections = {}
 local characterConnections = {}
+local actionRate = {}
+local ACTION_RATE_LIMIT = 32
+local ACTION_RATE_WINDOW = 2
+local movementGuard = {}
 
 ArenaBuilder.Build()
 Progression.StartWorldBoard()
@@ -208,6 +212,11 @@ local function onCharacterAdded(player, character, data)
     characterConnections[player] = {}
 
     Combat.ResetCharacterState(player)
+    local root = character:FindFirstChild("HumanoidRootPart")
+    movementGuard[player] = root and {
+        position = root.Position, cframe = root.CFrame, checkedAt = os.clock(),
+        teleportAt = character:GetAttribute("ServerTeleportAt") or 0,
+    } or nil
     character:SetAttribute("Awakening", 0)
     character:SetAttribute("Blocking", false)
     character:SetAttribute("BlockBroken", false)
@@ -353,7 +362,30 @@ end
 
 -- Routes client intent; all rewards and ownership decisions remain server-side.
 actionRemote.OnServerEvent:Connect(function(player, kind, payload)
-    if typeof(kind) ~= "string" or typeof(payload) ~= "table" then
+    if typeof(kind) ~= "string" or #kind > 32 or typeof(payload) ~= "table" then return end
+    if not player:GetAttribute("DataReady") then return end
+
+    -- A global server-side rate window covers every client action.
+    local now = os.clock()
+    local rate = actionRate[player]
+    if not rate or now - rate.startedAt >= ACTION_RATE_WINDOW then
+        rate = { startedAt = now, count = 0 }
+        actionRate[player] = rate
+    end
+    rate.count += 1
+    if rate.count > ACTION_RATE_LIMIT then return end
+
+    -- Validate scalar payloads before feature-specific routing.
+    if kind == "SelectCharacter" or kind == "BuyCosmetic" or kind == "EquipTitle" then
+        if typeof(payload.id) ~= "string" or #payload.id > 32 then return end
+    elseif kind == "RedeemCode" then
+        if typeof(payload.code) ~= "string" or #payload.code > 32 then return end
+    elseif kind == "Block" or kind == "Sprint" then
+        if typeof(payload.enabled) ~= "boolean" then return end
+    elseif kind == "Skill" then
+        if typeof(payload.slot) ~= "number" or payload.slot % 1 ~= 0 or payload.slot < 1 or payload.slot > 4 then return end
+    elseif kind ~= "M1" and kind ~= "Dash" and kind ~= "Awaken" and kind ~= "Special"
+        and kind ~= "Ultimate" and kind ~= "ClaimDaily" then
         return
     end
 
@@ -418,6 +450,7 @@ task.spawn(function()
                     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
                     local root = character and character:FindFirstChild("HumanoidRootPart")
                     if humanoid and humanoid.Health > 0 and root
+                        and math.abs(root.Position.Y - 3) <= 18
                         and Vector3.new(root.Position.X, 0, root.Position.Z).Magnitude <= Config.KingZoneRadius then
                         roundScores[player] = (roundScores[player] or 0) + 1
                         player:SetAttribute("HillPoints", roundScores[player])
@@ -427,13 +460,18 @@ task.spawn(function()
 
                 local leader
                 local leaderPoints = 0
+                local leaderTied = false
                 for player, points in pairs(roundScores) do
                     if player.Parent == Players and points > leaderPoints then
                         leader = player
                         leaderPoints = points
+                        leaderTied = false
+                    elseif player.Parent == Players and points > 0 and points == leaderPoints then
+                        leaderTied = true
                     end
                 end
-                notifyRemote:FireAllClients("ModeLeader", leader and leader.DisplayName or "Ninguém", leaderPoints)
+                notifyRemote:FireAllClients("ModeLeader",
+                    leaderTied and "Empate" or (leader and leader.DisplayName or "Ninguém"), leaderPoints)
             end
             task.wait(1)
         end
@@ -456,6 +494,7 @@ task.spawn(function()
                 if data then
                     data.Coins = math.min(Config.MaxCoins, data.Coins + Config.KingPointReward)
                     syncCoins(winner, data)
+                    task.spawn(DataService.Save, winner)
                     notifyRemote:FireClient(winner, "Message",
                         "Rei do Eclipse! +" .. Config.KingPointReward .. " moedas.")
                 end
@@ -476,7 +515,47 @@ Players.PlayerRemoving:Connect(function(player)
     characterConnections[player] = nil
     playerConnections[player] = nil
     switchCooldowns[player] = nil
+    actionRate[player] = nil
+    movementGuard[player] = nil
     GamepassService.Remove(player)
+end)
+
+-- Rejects impossible client-owned position jumps while allowing server dash/knockback.
+task.spawn(function()
+    while true do
+        task.wait(0.25)
+        for _, player in ipairs(Players:GetPlayers()) do
+            local character = player.Character
+            local root = character and character:FindFirstChild("HumanoidRootPart")
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            if root and humanoid and humanoid.Health > 0 then
+                local now = os.clock()
+                local guard = movementGuard[player]
+                local teleportAt = character:GetAttribute("ServerTeleportAt") or 0
+                if not guard or teleportAt ~= guard.teleportAt then
+                    movementGuard[player] = {
+                        position = root.Position, cframe = root.CFrame,
+                        checkedAt = now, teleportAt = teleportAt,
+                    }
+                else
+                    local elapsed = math.max(0.1, now - guard.checkedAt)
+                    local allowed = 30 + math.min(elapsed, 0.5) * 90
+                    local inArena = (math.abs(root.Position.X) <= 126 and math.abs(root.Position.Z) <= 126)
+                        or (math.abs(root.Position.X) <= 12 and root.Position.Z >= 124 and root.Position.Z <= 162)
+                        or (math.abs(root.Position.X) <= 48 and root.Position.Z >= 140 and root.Position.Z <= 230)
+                    local distance = (root.Position - guard.position).Magnitude
+                    if distance > allowed or not inArena or root.Position.Y < -8 or root.Position.Y > 110 then
+                        root.CFrame = guard.cframe
+                        root.AssemblyLinearVelocity = Vector3.zero
+                    else
+                        guard.position = root.Position
+                        guard.cframe = root.CFrame
+                        guard.checkedAt = now
+                    end
+                end
+            end
+        end
+    end
 end)
 
 -- Regenerates health only after the player has stayed out of combat.
@@ -510,7 +589,14 @@ end)
 
 -- Saves all loaded profiles during a controlled server shutdown.
 game:BindToClose(function()
+    local pending = 0
     for _, player in ipairs(Players:GetPlayers()) do
-        DataService.Save(player)
+        pending += 1
+        task.spawn(function()
+            DataService.Save(player)
+            pending -= 1
+        end)
     end
+    local deadline = os.clock() + 25
+    while pending > 0 and os.clock() < deadline do task.wait(0.1) end
 end)

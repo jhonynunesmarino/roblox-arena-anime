@@ -19,7 +19,7 @@ Arena PvP original com Kael Vórtice, Mira Solaris, Rook Gravital e Sable Umbra.
 - Despertar reforça as quatro skills durante sua duração; o Ultimate exige barra cheia novamente e tem cooldown longo.
 - Arena original expandida com piso radial, símbolo central do eclipse, cristais por zona, plataformas, arquibancadas, placas, iluminação de entardecer cósmico e área de treino com bonecos regenerativos.
 - Kael, Mira, Rook e Sable recebem aura, highlight e ornamento original colorido aplicado no servidor; Sable usa teleporte curto e técnicas umbrais. Regeneração de HP começa após sair do combate.
-- DataStore sanitizado com migração defensiva, moedas, KOs, mortes, títulos, missão, códigos, recompensa diária e tutorial.
+- DataStore sanitizado com migração defensiva, até três tentativas com espera progressiva, moedas, KOs, mortes, títulos, missão, códigos, recompensa diária e tutorial; salva ao sair, periodicamente e no BindToClose. OrderedDataStore usa retry e throttle por jogador.
 - Recompensa diária crescente, resgatável a cada 24 horas; sequência cresce até sete dias.
 - Missão repetível de 10 KOs, com recompensa em moedas calculada no servidor.
 - Código de resgate inicial `ECLIPSE100`, uma utilização por jogador.
@@ -33,6 +33,6 @@ Arena PvP original com Kael Vórtice, Mira Solaris, Rook Gravital e Sable Umbra.
 Os IDs e preços informados foram preenchidos em `src/ReplicatedStorage/Shared/GameConfig.lua`. A loja exibe os preços e abre o prompt oficial do Roblox. O servidor confirma a propriedade com `UserOwnsGamePassAsync`, `pcall` e cache; nunca aceita posse enviada pelo cliente.
 
 ## Segurança e validação
-O cliente envia somente intenção de ação, slot, ID de personagem ou código. Dano, cooldowns, moeda, missão, resgate e posse de passes são validados no servidor. O anti-exploit é uma camada básica, não um anti-cheat completo.
+O cliente envia somente intenção de ação, slot, ID de personagem ou código. O servidor aplica rate limit global, valida tipos/campos antes do roteamento e usa rate limit adicional no combate. Dano, cooldowns, moeda, missão, resgate e posse de passes são calculados/confirmados no servidor. O servidor monitora deslocamentos impossíveis; dash e teleporte verificam linha de visão, limites e piso da arena. Pontuação do Rei exige jogador vivo dentro do volume da zona; empate não concede prêmio. O anti-exploit é uma camada de validação, não um anti-cheat completo.
 
 Antes da abertura pública, teste DataStore/OrderedDataStore com API Services habilitado, permissões de publicação, Game Passes reais, multiplayer com latência, rigs R6/R15 e interfaces em vários tamanhos de tela. Nenhum teste Roblox Studio foi executado pelo pipeline GitHub.

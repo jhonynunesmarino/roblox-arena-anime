@@ -140,6 +140,23 @@ local function targetsInRadius(attacker, center, radius)
     return targets
 end
 
+-- Rejects movement destinations outside playable arena floors.
+local function validArenaPosition(character, position, extraIgnore)
+    if typeof(position) ~= "Vector3" then return false end
+    local mainArea = math.abs(position.X) <= 124 and math.abs(position.Z) <= 124
+    local walkwayArea = math.abs(position.X) <= 12 and position.Z >= 124 and position.Z <= 162
+    local trainingArea = math.abs(position.X) <= 48 and position.Z >= 140 and position.Z <= 230
+    if (not mainArea and not walkwayArea and not trainingArea) or position.Y < -2 or position.Y > 80 then return false end
+    local arena = workspace:FindFirstChild("EclipseArena")
+    if not arena then return false end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = extraIgnore and { character, extraIgnore } or { character }
+    local floorHit = workspace:Raycast(position + Vector3.new(0, 8, 0), Vector3.new(0, -22, 0), params)
+    return floorHit ~= nil and floorHit.Instance:IsDescendantOf(arena)
+        and position.Y >= floorHit.Position.Y + 1.5 and position.Y <= floorHit.Position.Y + 9
+end
+
 -- Awards one KO and a capped coin reward from server-owned data.
 local function awardKO(attacker, defeatedCharacter, remote)
     if defeatedCharacter:GetAttribute("KOCounted") then
@@ -427,18 +444,28 @@ function Combat.Handle(player, action, payload, remote)
             Ragdoll.Cancel(character)
         end
 
-        state.dashAt = now
-
         local moveDirection = humanoid.MoveDirection
         local direction = moveDirection.Magnitude > 0.1 and moveDirection.Unit or root.CFrame.LookVector
+        direction = Vector3.new(direction.X, 0, direction.Z)
+        if direction.Magnitude < 0.1 then
+            direction = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+        end
+        direction = direction.Unit
         local facingDot = direction:Dot(root.CFrame.LookVector)
         local isForwardDash = facingDot > 0.55
         local dashSpeed = isForwardDash and 82 or 68
-        root.AssemblyLinearVelocity = Vector3.new(
-            direction.X * dashSpeed,
-            math.max(root.AssemblyLinearVelocity.Y, isForwardDash and 8 or 2),
-            direction.Z * dashSpeed
-        )
+        local destination = root.Position + direction * (isForwardDash and 14 or 11)
+        local rayParams = RaycastParams.new()
+        rayParams.FilterType = Enum.RaycastFilterType.Exclude
+        rayParams.FilterDescendantsInstances = { character }
+        local obstruction = workspace:Raycast(root.Position + Vector3.new(0, 1.5, 0), destination - root.Position, rayParams)
+        if obstruction or not validArenaPosition(character, destination) then
+            remote:FireClient(player, "Message", "Dash bloqueado: obstáculo ou limite da arena.")
+            return
+        end
+        state.dashAt = now
+        root.AssemblyLinearVelocity = Vector3.new(direction.X * dashSpeed,
+            math.max(root.AssemblyLinearVelocity.Y, isForwardDash and 8 or 2), direction.Z * dashSpeed)
 
         if isForwardDash and now - (state.frontDashAt or 0) >= Config.FrontDashCooldown then
             state.frontDashAt = now
@@ -508,13 +535,17 @@ function Combat.Handle(player, action, payload, remote)
                 local rayParams = RaycastParams.new()
                 rayParams.FilterType = Enum.RaycastFilterType.Exclude
                 rayParams.FilterDescendantsInstances = { character, nearestTarget }
-                local obstruction = workspace:Raycast(root.Position, destination - root.Position, rayParams)
-                if not obstruction then
+                local obstruction = workspace:Raycast(root.Position + Vector3.new(0, 1.5, 0), destination - root.Position, rayParams)
+                if not obstruction and validArenaPosition(character, destination, nearestTarget) then
+                    character:SetAttribute("ServerTeleportAt", os.clock())
                     root.CFrame = CFrame.lookAt(destination, targetRoot.Position)
+                    effect(remote, "Burst", root.Position, kit.Accent, 7, 0.2)
+                    effect(remote, "Burst", targetRoot.Position, kit.Accent, 9, 0.25)
+                    damage(player, nearestTarget, skillDamage, skill.Knockback * powerMultiplier, 0.85, remote)
+                else
+                    burst(remote, root.Position, kit.Accent, 4)
+                    remote:FireClient(player, "Message", "Passo das Sombras bloqueado.")
                 end
-                effect(remote, "Burst", root.Position, kit.Accent, 7, 0.2)
-                effect(remote, "Burst", targetRoot.Position, kit.Accent, 9, 0.25)
-                damage(player, nearestTarget, skillDamage, skill.Knockback * powerMultiplier, 0.85, remote)
             else
                 burst(remote, root.Position, kit.Accent, 4)
             end
