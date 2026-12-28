@@ -389,7 +389,7 @@ local function viewport() local cam=workspace.CurrentCamera
     end
     local v=cam.ViewportSize
     scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.68,1)
-    local navigationWidth = touch and (v.X < 380 and 340 or 370) or 480
+    local navigationWidth = touch and (v.X < 380 and 286 or 306) or 480
     top.Size = UDim2.new(0, navigationWidth, 0, 42)
     top.Position = UDim2.new(.5, -navigationWidth / 2, 0, 6)
     updateNavigation(v.X)
@@ -442,7 +442,7 @@ task.spawn(function() while gui.Parent do
         for s,sk in ipairs(kit.Skills) do
             local rem=math.max(0,(skillEnds[s] or 0)-os.clock())
             local f=math.clamp(rem/math.max(sk.Cooldown,.1),0,1)
-            skillButtons[s].Text=rem>0 and string.format("%d %s %.1fs",s,sk.Name,rem) or string.format("%d %s",s,sk.Name)
+            skillButtons[s].Text=rem>0 and string.format("%d\n%s\n%.0fs",s,sk.Name,rem) or string.format("%d\n%s",s,sk.Name)
             skillBars[s].AnchorPoint=Vector2.new(0,1)
             skillBars[s].Position=UDim2.new(0,0,1,0)
             skillBars[s].Visible=true
