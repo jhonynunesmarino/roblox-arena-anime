@@ -113,7 +113,10 @@ local globalRank = createLabel(board, "TOP GLOBAL\nCarregando...", UDim2.new(1, 
 globalRank.TextYAlignment = Enum.TextYAlignment.Top
 globalRank.TextSize = 11
 
-local missionLabel = createLabel(gui, "MISSÃO: 0/10 KOs", UDim2.fromOffset(190, 24),\n    UDim2.fromOffset(14, 112), Color3.fromRGB(255, 220, 135))\n\nlocal cooldowns = {}
+local missionLabel = createLabel(gui, "MISSÃO: 0/10 KOs", UDim2.fromOffset(190, 24),
+    UDim2.fromOffset(14, 112), Color3.fromRGB(255, 220, 135))
+
+local cooldowns = {}
 local dashReadyAt = 0
 local dashLabel = createLabel(gui, "Q DASH • pronto", UDim2.fromOffset(160, 26),
     UDim2.new(0, 14, 1, -42), Color3.fromRGB(155, 220, 255))
