@@ -389,37 +389,81 @@ task.spawn(function()
     end
 end)
 
--- Runs the timed free-for-all round loop.
+-- Alternates FFA and King of the Hill. Scores and rewards are server-owned.
+local nextMode = "FFA"
 task.spawn(function()
     while true do
         for seconds = Config.IntermissionDuration, 1, -1 do
-            notifyRemote:FireAllClients("Round", "Próxima rodada em " .. seconds)
+            notifyRemote:FireAllClients("Round", "Próxima rodada em " .. seconds .. " • " .. nextMode)
             task.wait(1)
         end
 
+        local mode = nextMode
+        nextMode = mode == "FFA" and "KING" or "FFA"
+        local roundScores = {}
         for _, player in ipairs(Players:GetPlayers()) do
             player:SetAttribute("RoundKOs", 0)
+            player:SetAttribute("HillPoints", 0)
+            roundScores[player] = 0
         end
-        notifyRemote:FireAllClients("Round", "RODADA INICIADA • FFA")
+
+        local modeName = mode == "KING" and "REI DO ECLIPSE" or "FREE FOR ALL"
+        notifyRemote:FireAllClients("Round", "RODADA INICIADA • " .. modeName)
 
         for seconds = Config.RoundDuration, 1, -1 do
-            notifyRemote:FireAllClients("Timer", seconds)
+            notifyRemote:FireAllClients("Timer", seconds, mode)
+            if mode == "KING" then
+                for _, player in ipairs(Players:GetPlayers()) do
+                    local character = player.Character
+                    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                    local root = character and character:FindFirstChild("HumanoidRootPart")
+                    if humanoid and humanoid.Health > 0 and root
+                        and Vector3.new(root.Position.X, 0, root.Position.Z).Magnitude <= Config.KingZoneRadius then
+                        roundScores[player] = (roundScores[player] or 0) + 1
+                        player:SetAttribute("HillPoints", roundScores[player])
+                        notifyRemote:FireClient(player, "ModeScore", roundScores[player])
+                    end
+                end
+
+                local leader
+                local leaderPoints = 0
+                for player, points in pairs(roundScores) do
+                    if player.Parent == Players and points > leaderPoints then
+                        leader = player
+                        leaderPoints = points
+                    end
+                end
+                notifyRemote:FireAllClients("ModeLeader", leader and leader.DisplayName or "Ninguém", leaderPoints)
+            end
             task.wait(1)
         end
 
         local winner
-        local bestKOs = -1
+        local bestScore = -1
         for _, player in ipairs(Players:GetPlayers()) do
-            local roundKOs = player:GetAttribute("RoundKOs") or 0
-            if roundKOs > bestKOs then
+            local score = mode == "KING"
+                and (player:GetAttribute("HillPoints") or 0)
+                or (player:GetAttribute("RoundKOs") or 0)
+            if score > bestScore then
                 winner = player
-                bestKOs = roundKOs
+                bestScore = score
             end
         end
 
-        notifyRemote:FireAllClients("Winner", winner and winner.Name or "Sem vencedor", math.max(bestKOs, 0))
-        if winner then
+        if winner and bestScore > 0 then
+            if mode == "KING" then
+                local data = DataService.Get(winner)
+                if data then
+                    data.Coins = math.min(Config.MaxCoins, data.Coins + Config.KingPointReward)
+                    syncCoins(winner, data)
+                    notifyRemote:FireClient(winner, "Message",
+                        "Rei do Eclipse! +" .. Config.KingPointReward .. " moedas.")
+                end
+            end
+            notifyRemote:FireAllClients("ModeWinner", mode, winner.DisplayName, bestScore)
             notifyRemote:FireAllClients("VictoryFX", winner.UserId)
+        else
+            notifyRemote:FireAllClients("ModeWinner", mode, "Sem vencedor", 0)
         end
         task.wait(7)
     end

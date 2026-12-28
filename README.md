@@ -1,6 +1,6 @@
 # Eclipse Arena — Roblox (Rojo)
 
-Arena PvP original com Kael Vórtice, Mira Solaris e Rook Gravital. Personagens, habilidades, mapa e efeitos são originais.
+Arena PvP original com Kael Vórtice, Mira Solaris, Rook Gravital e Sable Umbra. Personagens, habilidades, mapa e efeitos são originais.
 
 ## Importar e publicar
 1. Instale Roblox Studio e Rojo.
@@ -10,27 +10,27 @@ Arena PvP original com Kael Vórtice, Mira Solaris e Rook Gravital. Personagens,
 5. Publique pelo Studio. Para DataStore no Studio, habilite API Services somente em universo de teste.
 
 ## Controles
-- PC: clique esquerdo M1; Q dash; F block/parry; 1–4 skills; R especial; G despertar; T Ultimate; Shift ou duplo W corre; Alt alterna shift-lock; B abre a loja.
+- PC: clique esquerdo M1; Q dash; F block/parry; 1–4 skills; R especial; G despertar; T Ultimate; Shift ou duplo W corre; Alt alterna shift-lock; B abre a loja.\n- Mobile: toque nos botões de M1, dash, block, skills, especial, despertar e Ultimate; use LOJA para abrir a loja.\n- Gamepad: R2 M1; X dash; L2 block; A/B e D-pad cima/baixo skills; Y despertar; RB especial; D-pad esquerdo Ultimate.
 - Touch: skills em coluna à esquerda; M1, dash, block, especial, despertar e Ultimate em duas colunas à direita, acima da área padrão do pulo; loja no topo direito.
 - Gamepad: R2 M1; X dash; L2 block; A/B e D-pad cima/baixo skills; Y despertar; RB especial; D-pad esquerdo Ultimate.
 
 ## Sistemas
-- Combate FFA com combo M1 de quatro golpes e finalizadores knockback/uppercut/downslam conforme o estado aéreo, block/parry, dash direcional, cancelamento de ragdoll com barra de evasão, quatro skills por personagem, especial e Ultimate.
+- Modos alternados por rodada: FFA e Rei do Eclipse. Na zona central, permanecer dentro soma pontos por segundo; o líder aparece na HUD e o vencedor recebe 200 moedas validadas no servidor.\n- Impactos usam sons padrão Roblox em volume moderado, números flutuantes de dano e screen shake local; o número visual vem do evento de dano calculado no servidor.\n- Combate FFA com combo M1 de quatro golpes e finalizadores knockback/uppercut/downslam conforme o estado aéreo, block/parry, dash direcional, cancelamento de ragdoll com barra de evasão, quatro skills por personagem, especial e Ultimate.
 - Despertar reforça as quatro skills durante sua duração; o Ultimate exige barra cheia novamente e tem cooldown longo.
 - Arena original expandida com piso radial, símbolo central do eclipse, cristais por zona, plataformas, arquibancadas, placas, iluminação de entardecer cósmico e área de treino com bonecos regenerativos.
-- Kael, Mira e Rook recebem aura, highlight e ornamento original colorido aplicado no servidor; regeneração de HP começa após sair do combate.
+- Kael, Mira, Rook e Sable recebem aura, highlight e ornamento original colorido aplicado no servidor; Sable usa teleporte curto e técnicas umbrais. Regeneração de HP começa após sair do combate.
 - DataStore sanitizado com migração defensiva, moedas, KOs, mortes, títulos, missão, códigos, recompensa diária e tutorial.
 - Recompensa diária crescente, resgatável a cada 24 horas; sequência cresce até sete dias.
 - Missão repetível de 10 KOs, com recompensa em moedas calculada no servidor.
 - Código de resgate inicial `ECLIPSE100`, uma utilização por jogador.
 - Ranking global Top 10 via OrderedDataStore, exibido na placa do mapa e na HUD.
-- Gamepasses configuráveis em `Config.Gamepasses`: DoubleCoins, VIP e FastAwakening. IDs iguais a zero desativam os passes e mostram “em breve”.
+- Gamepasses ativos: DoubleCoins (149 Robux, ID 2134604792), VIP (299 Robux, ID 2134255878) e FastAwakening (199 Robux, ID 2134273675). A loja abre `PromptGamePassPurchase`; propriedade é confirmada no servidor com `UserOwnsGamePassAsync`, `pcall` e cache.
 - DoubleCoins concede 2x moedas por KO; VIP concede título/aura e 1.5x moedas; FastAwakening concede 1.5x carga por dano. Bônus de moedas acumulam quando o jogador possui mais de um passe.
 - HUD com safe insets, skills nomeadas e barras de cooldown, painel de lutador que fecha após a escolha, botões touch e suporte básico a gamepad.
 - Tutorial inicial curto, marcado como visto no perfil.
 
 ## Configuração de gamepasses
-Edite `src/ReplicatedStorage/Shared/GameConfig.lua` e substitua cada `Id = 0` pelo ID real do Game Pass publicado no mesmo universo Roblox. A propriedade é consultada no servidor com `UserOwnsGamePassAsync`, `pcall` e cache; nunca é aceita do cliente.
+Os IDs e preços informados foram preenchidos em `src/ReplicatedStorage/Shared/GameConfig.lua`. A loja exibe os preços e abre o prompt oficial do Roblox. O servidor confirma a propriedade com `UserOwnsGamePassAsync`, `pcall` e cache; nunca aceita posse enviada pelo cliente.
 
 ## Segurança e validação
 O cliente envia somente intenção de ação, slot, ID de personagem ou código. Dano, cooldowns, moeda, missão, resgate e posse de passes são validados no servidor. O anti-exploit é uma camada básica, não um anti-cheat completo.

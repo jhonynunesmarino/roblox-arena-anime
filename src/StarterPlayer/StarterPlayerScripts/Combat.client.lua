@@ -3,6 +3,8 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
@@ -109,6 +111,79 @@ local function createAwakeningAura(userId, color, duration)
     Debris:AddItem(emitter, duration)
 end
 
+
+-- Shows server-confirmed damage as a local floating number.
+local function showDamageNumber(position, amount)
+    if typeof(position) ~= "Vector3" then
+        return
+    end
+    local anchor = Instance.new("Part")
+    anchor.Name = "LocalDamageNumberAnchor"
+    anchor.Anchored = true
+    anchor.CanCollide = false
+    anchor.CanQuery = false
+    anchor.CanTouch = false
+    anchor.Transparency = 1
+    anchor.Size = Vector3.new(0.1, 0.1, 0.1)
+    anchor.Position = position + Vector3.new(0, 2.5, 0)
+    anchor.Parent = workspace
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.fromOffset(110, 44)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = anchor
+    billboard.Parent = anchor
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = "-" .. tostring(amount)
+    label.TextColor3 = Color3.fromRGB(255, 225, 155)
+    label.TextStrokeColor3 = Color3.fromRGB(30, 18, 45)
+    label.TextStrokeTransparency = 0.15
+    label.Font = Enum.Font.GothamBlack
+    label.TextScaled = true
+    label.Parent = billboard
+    TweenService:Create(anchor, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        { Position = anchor.Position + Vector3.new(0, 2.2, 0) }):Play()
+    TweenService:Create(label, TweenInfo.new(0.65), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+    Debris:AddItem(anchor, 0.75)
+end
+
+-- A small local camera offset avoids fighting Roblox's camera controller.
+local function shakeCamera(intensity)
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then
+        return
+    end
+    task.spawn(function()
+        local started = os.clock()
+        while os.clock() - started < 0.16 and humanoid.Parent do
+            local fade = 1 - (os.clock() - started) / 0.16
+            humanoid.CameraOffset = Vector3.new(
+                (math.random() - 0.5) * intensity * fade,
+                (math.random() - 0.5) * intensity * fade,
+                0
+            )
+            task.wait(0.025)
+        end
+        if humanoid.Parent then
+            humanoid.CameraOffset = Vector3.zero
+        end
+    end)
+end
+
+-- Uses built-in Roblox sound assets at deliberately low volume.
+local function playImpactSound(strong)
+    local sound = Instance.new("Sound")
+    sound.SoundId = strong and "rbxasset://sounds/swordslash.wav"
+        or "rbxasset://sounds/electronicpingshort.wav"
+    sound.Volume = strong and 0.28 or 0.18
+    sound.PlaybackSpeed = strong and 0.92 or 1.12
+    sound.Parent = SoundService
+    SoundService:PlayLocalSound(sound)
+    Debris:AddItem(sound, 2)
+end
+
 -- Ends block input and notifies the server that the key was released.
 local function stopBlocking()
     if not blocking then
@@ -185,7 +260,16 @@ table.insert(connections, UserInputService.InputBegan:Connect(onInputBegan))
 table.insert(connections, UserInputService.InputEnded:Connect(onInputEnded))
 
 table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d, e)
-    if kind == "FX" then
+    if kind == "HitConfirmed" then
+        showDamageNumber(a, b)
+        local wasTarget = c == player.UserId
+        local wasAttacker = d == player.UserId
+        if wasTarget or wasAttacker then
+            local strong = (tonumber(b) or 0) >= 18
+            shakeCamera(wasTarget and (strong and 0.55 or 0.25) or 0.14)
+            playImpactSound(strong)
+        end
+    elseif kind == "FX" then
         createVisual(a, b, c, d, e)
     elseif kind == "AwakeningAura" then
         createAwakeningAura(a, b, c)

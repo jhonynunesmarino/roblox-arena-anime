@@ -106,7 +106,7 @@ Instance.new("UICorner", awakeningFill).CornerRadius = UDim.new(1, 0)
 local healthInfo = makeLabel(statusPanel, "HP 100%  •  ECLIPSE 0%",
     UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 61), Color3.fromRGB(220, 230, 245), 12)
 
-local scorePanel = makePanel("ScorePanel", UDim2.fromOffset(178, 124),
+local scorePanel = makePanel("ScorePanel", UDim2.fromOffset(178, 164),
     UDim2.new(1, -188, 0, 8))
 makeLabel(scorePanel, "PLACAR FFA", UDim2.new(1, -12, 0, 20),
     UDim2.fromOffset(6, 3), Color3.fromRGB(255, 210, 125), 13)
@@ -306,7 +306,13 @@ end)
 -- Displays authoritative server messages, timers, streaks, and global ranking.
 local notifyConnection = notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d)
     if kind == "Timer" then
-        roundText.Text = "FFA  •  " .. tostring(a) .. "s"
+        roundText.Text = (b == "KING" and "REI DO ECLIPSE" or "FFA") .. "  •  " .. tostring(a) .. "s"
+    elseif kind == "ModeScore" then
+        modeText.Text = "SEUS PONTOS NA ZONA: " .. tostring(a)
+    elseif kind == "ModeLeader" then
+        modeText.Text = string.format("LÍDER: %s • %d", tostring(a), tonumber(b) or 0)
+    elseif kind == "ModeWinner" then
+        roundText.Text = string.format("%s: %s • %s", a == "KING" and "REI DO ECLIPSE" or "VENCEDOR FFA", tostring(b), tostring(c))
     elseif kind == "Round" or kind == "Winner" then
         roundText.Text = kind == "Winner"
             and string.format("VENCEDOR: %s (%s)", tostring(a), tostring(b))
