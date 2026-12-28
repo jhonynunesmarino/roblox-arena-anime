@@ -118,7 +118,7 @@ local function renderShop(tab)
   local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Skin surpresa • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Flash de vitória • 250 moedas",function() act:FireServer("RandomDrop",{}) end},{"Entrega de Refrigerante • +18 HP / 45s",function() act:FireServer("UseSoda",{}) end},{"Entrega de Itens • item aleatório",function() act:FireServer("RandomDrop",{}) end}}
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
   local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
-  button(body,"RESGATAR",UDim2.new(.68,0,rows.length*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
+  button(body,"RESGATAR",UDim2.new(.68,0,#rows*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text}) end)
  elseif tab=="Passes" then
   local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
