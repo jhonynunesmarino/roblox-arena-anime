@@ -2,6 +2,19 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
+-- Disable Roblox's automatic spawn until the complete city collision map exists.
+Players.CharacterAutoLoads = false
+local emergencyFloor = workspace:FindFirstChild("EclipseEmergencyBaseplate")
+if not emergencyFloor then
+    emergencyFloor = Instance.new("Part")
+    emergencyFloor.Name = "EclipseEmergencyBaseplate"
+    emergencyFloor.Anchored = true
+    emergencyFloor.Size = Vector3.new(1500, 4, 1300)
+    emergencyFloor.Position = Vector3.new(420, -6, 0)
+    emergencyFloor.Material = Enum.Material.Concrete
+    emergencyFloor.Color = Color3.fromRGB(104, 111, 119)
+    emergencyFloor.Parent = workspace
+end
 local Config = require(ReplicatedStorage.Shared.GameConfig)
 local DataService = require(script.Parent.DataService)
 local ArenaBuilder = require(script.Parent.ArenaBuilder)
@@ -19,6 +32,7 @@ local ACTION_RATE_LIMIT = 32
 local ACTION_RATE_WINDOW = 2
 local movementGuard = {}
 ArenaBuilder.Build()
+workspace:SetAttribute("EclipseWorldReady", true)
 Progression.StartWorldBoard()
 local remotes = Instance.new("Folder")
 remotes.Name = "EclipseRemotes"
@@ -302,7 +316,20 @@ local function onCharacterAdded(player, character, data)
     disconnectAll(characterConnections[player])
     characterConnections[player] = {}
     Combat.ResetCharacterState(player)
-    local root = character:FindFirstChild("HumanoidRootPart")
+    local root = character:WaitForChild("HumanoidRootPart", 10)
+    local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5)
+    if root and humanoid then
+        -- Hold the new character still while the server places it on the plaza safety floor.
+        root.Anchored = true
+        character:PivotTo(CFrame.new(420, 8, 34))
+        humanoid.Health = humanoid.MaxHealth
+        task.delay(1.25, function()
+            if character.Parent and root.Parent then
+                root.Anchored = false
+                humanoid.Health = math.max(1, humanoid.Health)
+            end
+        end)
+    end
     movementGuard[player] = root and {
     position = root.Position, cframe = root.CFrame, checkedAt = os.clock(),
     teleportAt = character:GetAttribute("ServerTeleportAt") or 0,
@@ -371,6 +398,22 @@ local function onPlayerAdded(player)
     }
     if player.Character then
         onCharacterAdded(player, player.Character, data)
+    else
+        -- Explicit load occurs only after ArenaBuilder.Build() and profile setup completed.
+        task.spawn(function()
+            if not player.Parent then return end
+            local ok, err = pcall(function()
+                player:LoadCharacterAsync()
+            end)
+            if not ok then
+                warn("[EclipseSpawn] LoadCharacterAsync failed for " .. player.Name .. ": " .. tostring(err))
+                task.delay(2, function()
+                    if player.Parent and not player.Character then
+                        pcall(function() player:LoadCharacterAsync() end)
+                    end
+                end)
+            end
+        end)
     end
     player:SetAttribute("Killstreak", 0)
     local topRows = Progression.GetGlobalTop()
