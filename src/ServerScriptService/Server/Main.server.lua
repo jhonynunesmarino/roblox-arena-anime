@@ -190,6 +190,13 @@ local function applyFighterAppearance(player, character)
     bodyColors.LeftLegColor3 = Color3.fromRGB(42, 52, 66)
     bodyColors.RightLegColor3 = Color3.fromRGB(42, 52, 66)
     bodyColors.Parent = character
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if kit.Costume=="Golem" and humanoid then
+        for _,scaleName in ipairs({"BodyHeightScale","BodyWidthScale","BodyDepthScale","HeadScale"}) do
+            local scale=humanoid:FindFirstChild(scaleName)
+            if scale then scale.Value=scaleName=="HeadScale" and 1.08 or 1.16 end
+        end
+    end
     local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
     if torso then
         local function costumePiece(name,size,offset,color,shape,material)
@@ -210,7 +217,15 @@ local function applyFighterAppearance(player, character)
         elseif costume=="Forjadora" then costumePiece("LunarBelt",Vector3.new(2.05,.3,.9),CFrame.new(0,-.65,0),kit.Accent)
         elseif costume=="Vento" then costumePiece("VortexScarf",Vector3.new(2.2,.18,.78),CFrame.new(0,.42,.46),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
         elseif costume=="Solar" then costumePiece("SolarBreastplate",Vector3.new(1.1,.9,.18),CFrame.new(0,.02,-.55),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Gravital" then costumePiece("GravityCore",Vector3.new(.62,.62,.24),CFrame.new(0,.05,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon) end
+        elseif costume=="Gravital" then costumePiece("GravityCore",Vector3.new(.62,.62,.24),CFrame.new(0,.05,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
+        elseif costume=="Voz" then costumePiece("VoiceResonator",Vector3.new(.48,.48,.18),CFrame.new(0,.08,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
+        elseif costume=="Golem" then costumePiece("GolemHeart",Vector3.new(.85,.85,.24),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon);costumePiece("StoneGauntletL",Vector3.new(.6,.9,.65),CFrame.new(-1.05,-.25,0),dark);costumePiece("StoneGauntletR",Vector3.new(.6,.9,.65),CFrame.new(1.05,-.25,0),dark);costumePiece("PlushStoneCollar",Vector3.new(2.3,.38,1.05),CFrame.new(0,.56,.12),kit.Accent,Enum.PartType.Ball)
+        elseif costume=="Arsenal" then costumePiece("WeaponHarness",Vector3.new(1.7,.25,.75),CFrame.new(0,.55,.38),dark)
+        elseif costume=="Sanguíneo" then costumePiece("BloodSigil",Vector3.new(.65,.8,.18),CFrame.new(0,.05,-.58),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Comediante" then costumePiece("JesterBadge",Vector3.new(.55,.55,.2),CFrame.new(0,.12,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
+        elseif costume=="Apostador" then costumePiece("GoldenToken",Vector3.new(.7,.7,.18),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Neon)
+        elseif costume=="Árbitra" then costumePiece("RuleEmblem",Vector3.new(.55,.75,.18),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Vulcão" then costumePiece("MagmaCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon) end
     end
 end
 

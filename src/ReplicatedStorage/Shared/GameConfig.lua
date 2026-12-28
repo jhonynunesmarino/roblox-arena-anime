@@ -64,6 +64,47 @@ Config.Characters = {
  {Name="Raio Âmbar",Damage=18,Range=62,Cooldown=7,Shape="Projectile",Knockback=28},{Name="Halo Solar",Damage=13,Range=13,Cooldown=10,Shape="Radius",Radius=12,Knockback=34},{Name="Pulso Restaurador",Damage=0,Range=0,Cooldown=14,Shape="Heal",Heal=26},{Name="Chuva de Centelhas",Damage=23,Range=18,Cooldown=17,Shape="Radius",Radius=15,Knockback=48}},Awakening={Name="Aurora Viva",Duration=18,DamageMultiplier=1.28}},
  Rook={DisplayName="Rook Gravital",Title="Gravital",Description="Manipula massa e gravidade para prender, erguer e esmagar oponentes.",Role="Força • gravidade",Costume="Gravital",Accent=Color3.fromRGB(185,115,255),M1Damage=7,Special={Name="Impacto Gravitacional",Damage=30,Radius=15},Ultimate={Name="Núcleo do Eclipse Colapsado",Damage=42,Radius=27,Color=Color3.fromRGB(185,115,255)},Skills={
  {Name="Punho de Basalto",Damage=21,Range=12,Cooldown=7,Shape="Box",Size=Vector3.new(10,7,11),Knockback=55},{Name="Poço de Massa",Damage=16,Range=18,Cooldown=11,Shape="Pull",Radius=13,Knockback=24},{Name="Salto Sísmico",Damage=19,Range=16,Cooldown=13,Shape="Radius",Radius=12,Knockback=62},{Name="Colapso",Damage=28,Range=14,Cooldown=18,Shape="Box",Size=Vector3.new(16,9,15),Knockback=76}},Awakening={Name="Núcleo Absoluto",Duration=18,DamageMultiplier=1.35}},
+
+ Renzo={DisplayName="Renzo, a Voz do Eclipse",Title="Voz do Eclipse",Description="Comandos sonoros empurram, interrompem e paralisam; forçar a voz cobra um preço.",Role="Controle • voz",Costume="Voz",Accent=Color3.fromRGB(90,205,220),M1Damage=5,Special={Name="Ordem: Recuar",Damage=18,Radius=17},Ultimate={Name="Cântico do Eclipse Silente",Damage=35,Radius=26,Color=Color3.fromRGB(90,205,220)},Skills={
+ {Name="Eco: Afastar",Damage=15,Range=18,Cooldown=7,Shape="VoiceCommand",Command="Push",Radius=17,Knockback=58},
+ {Name="Eco: Silêncio",Damage=9,Range=15,Cooldown=12,Shape="VoiceCommand",Command="Freeze",Radius=14,Knockback=0},
+ {Name="Vibração Cortante",Damage=18,Range=48,Cooldown=10,Shape="Projectile",Knockback=35},
+ {Name="Última Palavra",Damage=24,Range=17,Cooldown=17,Shape="DelayedRadius",Radius=16,Delay=.75,Knockback=48}},Awakening={Name="Voz do Vazio",Duration=18,DamageMultiplier=1.28}},
+ Goro={DisplayName="Goro, o Golem Gentil",Title="Golem Gentil",Description="Colosso de pedra macia e pelúcia; golpes lentos, fortes e resistentes.",Role="Tanque • impacto",Costume="Golem",Accent=Color3.fromRGB(190,165,130),M1Damage=8,Special={Name="Abraço Sísmico",Damage=27,Radius=14},Ultimate={Name="Coração de Pedra Estelar",Damage=39,Radius=27,Color=Color3.fromRGB(190,165,130)},Skills={
+ {Name="Punho de Granito",Damage=22,Range=13,Cooldown=7,Shape="Box",Size=Vector3.new(11,9,13),Knockback=50},
+ {Name="Passo do Colosso",Damage=19,Range=16,Cooldown=11,Shape="Radius",Radius=13,Knockback=58},
+ {Name="Muralha Acolhedora",Damage=0,Range=0,Cooldown=16,Shape="Barrier",Duration=3.2},
+ {Name="Núcleo em Fúria",Damage=28,Range=15,Cooldown=18,Shape="DelayedRadius",Radius=15,Delay=1,Knockback=62}},Awakening={Name="Núcleo Furioso",Duration=18,DamageMultiplier=1.34}},
+ Yuna={DisplayName="Yuna Lâminas",Title="Mestra das Três Armas",Description="Alterna lança, katana e bastão para mudar alcance, ritmo e impacto.",Role="Armas • versátil",Costume="Arsenal",Accent=Color3.fromRGB(235,110,125),M1Damage=6,Special={Name="Dança das Três Armas",Damage=24,Radius=16},Ultimate={Name="Arsenal do Eclipse Carmesim",Damage=38,Radius=27,Color=Color3.fromRGB(235,110,125)},Skills={
+ {Name="Lança: Linha Longa",Damage=18,Range=17,Cooldown=7,Shape="WeaponStyle",Weapon="Lança",Knockback=42},
+ {Name="Katana: Corte Rápido",Damage=19,Range=12,Cooldown=8,Shape="WeaponStyle",Weapon="Katana",Knockback=48},
+ {Name="Bastão: Varredura",Damage=17,Range=14,Cooldown=10,Shape="WeaponStyle",Weapon="Bastão",Knockback=56},
+ {Name="Troca de Arsenal",Damage=24,Range=15,Cooldown=17,Shape="WeaponStyle",Weapon="Arsenal",Knockback=54}},Awakening={Name="Mestra do Arsenal",Duration=18,DamageMultiplier=1.29}},
+ Daichi={DisplayName="Daichi Sangue Eclipse",Title="Sangue Eclipse",Description="Projéteis e lâminas rubras; desperta uma regeneração lenta e constante.",Role="Projétil • sustento",Costume="Sanguíneo",Accent=Color3.fromRGB(205,55,80),M1Damage=5,Special={Name="Maré Rubra",Damage=23,Radius=18},Ultimate={Name="Mar Vermelho do Eclipse",Damage=37,Radius=28,Color=Color3.fromRGB(205,55,80)},Skills={
+ {Name="Agulhas Carmesins",Damage=17,Range=58,Cooldown=7,Shape="Projectile",Knockback=30},
+ {Name="Lâmina Hemática",Damage=20,Range=13,Cooldown=9,Shape="Box",Size=Vector3.new(9,7,14),Knockback=44},
+ {Name="Estilhaço Rubro",Damage=19,Range=52,Cooldown=12,Shape="DelayedProjectile",Delay=.6,Knockback=38},
+ {Name="Crescente de Sangue",Damage=25,Range=16,Cooldown=17,Shape="Radius",Radius=14,Knockback=48}},Awakening={Name="Pulso Hemático",Duration=18,DamageMultiplier=1.27,HealPerSecond=2}},
+ Sora={DisplayName="Sora Comediante",Title="Caos Cômico",Description="Truques imprevisíveis e controlados: salto curto, balão explosivo ou troca de lugar.",Role="Caos • mobilidade",Costume="Comediante",Accent=Color3.fromRGB(255,190,80),M1Damage=5,Special={Name="Piada de Impacto",Damage=20,Radius=17},Ultimate={Name="Festival do Eclipse Absurdo",Damage=36,Radius=28,Color=Color3.fromRGB(255,190,80)},Skills={
+ {Name="Pegadinha Relâmpago",Damage=17,Range=16,Cooldown=9,Shape="Chaos",Mode="Random",Knockback=44},
+ {Name="Balão Surpresa",Damage=19,Range=42,Cooldown=11,Shape="DelayedProjectile",Delay=.8,Knockback=36},
+ {Name="Troca de Cena",Damage=14,Range=18,Cooldown=13,Shape="Chaos",Mode="Swap",Knockback=32},
+ {Name="Final de Comédia",Damage=24,Range=17,Cooldown=18,Shape="Chaos",Mode="Burst",Knockback=52}},Awakening={Name="Riso Fora do Roteiro",Duration=18,DamageMultiplier=1.28}},
+ Kenta={DisplayName="Kenta Apostador",Title="Mão da Sorte",Description="Aposta em críticos dourados; seu Eclipse Total transforma a rodada em jackpot.",Role="Sorte • crítico",Costume="Apostador",Accent=Color3.fromRGB(245,195,65),M1Damage=5,Special={Name="Roleta Dourada",Damage=22,Radius=16,CriticalChance=.45},Ultimate={Name="Jackpot do Eclipse Dourado",Damage=40,Radius=27,Color=Color3.fromRGB(245,195,65),Jackpot=true},Skills={
+ {Name="Ficha da Sorte",Damage=17,Range=50,Cooldown=7,Shape="Gamble",CriticalChance=.28,Knockback=32},
+ {Name="Cartas Marcadas",Damage=18,Range=13,Cooldown=9,Shape="Gamble",CriticalChance=.32,Knockback=42},
+ {Name="Dado de Ouro",Damage=12,Range=16,Cooldown=12,Shape="Gamble",CriticalChance=.5,Knockback=54},
+ {Name="Tudo ou Nada",Damage=25,Range=16,Cooldown=18,Shape="Gamble",CriticalChance=.35,Knockback=58}},Awakening={Name="Sorte Impossível",Duration=18,DamageMultiplier=1.28}},
+ Hina={DisplayName="Hina Regras",Title="Árbitra do Eclipse",Description="Cria zonas de julgamento: quem inicia ataques dentro delas paga uma penalidade.",Role="Zona • estratégia",Costume="Árbitra",Accent=Color3.fromRGB(120,185,245),M1Damage=4,Special={Name="Advertência Formal",Damage=15,Radius=16},Ultimate={Name="Tribunal da Última Regra",Damage=32,Radius=27,Color=Color3.fromRGB(120,185,245),RuleDomain=true},Skills={
+ {Name="Círculo de Conduta",Damage=0,Range=0,Cooldown=13,Shape="RuleZone",Radius=18,Duration=7,Knockback=0},
+ {Name="Cláusula de Recuo",Damage=16,Range=14,Cooldown=8,Shape="Box",Size=Vector3.new(9,7,13),Knockback=42},
+ {Name="Ordem de Paralisação",Damage=11,Range=16,Cooldown=12,Shape="VoiceCommand",Command="Freeze",Radius=13,Knockback=0},
+ {Name="Sentença",Damage=24,Range=17,Cooldown=18,Shape="DelayedRadius",Radius=15,Delay=.9,Knockback=46}},Awakening={Name="Autoridade Absoluta",Duration=18,DamageMultiplier=1.26}},
+ Ryuji={DisplayName="Ryuji Vulcão",Title="Coração Vulcânico",Description="Fogo e lava em erupções crescentes; encerra o combate com um meteoro ígneo.",Role="Fogo • área",Costume="Vulcão",Accent=Color3.fromRGB(245,105,55),M1Damage=6,Special={Name="Coluna Magmática",Damage=25,Radius=17},Ultimate={Name="Meteoro do Eclipse Ígneo",Damage=40,Radius=30,Color=Color3.fromRGB(245,105,55)},Skills={
+ {Name="Jato de Brasa",Damage=17,Range=48,Cooldown=7,Shape="Projectile",Knockback=34},
+ {Name="Fissura de Lava",Damage=19,Range=16,Cooldown=10,Shape="LavaPool",Radius=13,Duration=3,TickDamage=4,Knockback=38},
+ {Name="Erupção",Damage=22,Range=16,Cooldown=13,Shape="DelayedRadius",Radius=16,Delay=.8,Knockback=54},
+ {Name="Chuva de Magma",Damage=26,Range=18,Cooldown=18,Shape="LavaPool",Radius=16,Duration=3.5,TickDamage=5,Knockback=48}},Awakening={Name="Manto do Vulcão",Duration=18,DamageMultiplier=1.3}},
 }
 
 Config.Cosmetics = {

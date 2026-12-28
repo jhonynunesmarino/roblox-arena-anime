@@ -74,3 +74,18 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 - Novos tipos de skill processados no servidor: atração, repulsão, barreira com mitigação temporária, explosão atrasada, projétil temporizado e invocações temporárias. A troca de personagem continua validada no servidor e bloqueada durante combate.
 - O elenco não utiliza personagens, nomes, técnicas, domínios ou assets de franquias existentes.
 - Pendência: balanceamento definitivo requer testes PvP com jogadores reais, incluindo dano, cooldowns, alcance e comportamento das invocações em latência.
+
+
+## Elenco completo — 16 lutadores originais (Lote 8)
+- **Renjiro, a Voz do Eclipse:** comandos sonoros de empurrão e silêncio; uso repetido cobra dano de garganta. Eclipse Total: Cântico do Eclipse Silente.
+- **Goro, o Golem Gentil:** tanque de pedra macia, punhos pesados e núcleo furioso. Eclipse Total: Coração de Pedra Estelar.
+- **Yuna Lâminas:** alterna lança, katana e bastão em ataques de alcance e impacto diferentes. Eclipse Total: Arsenal do Eclipse Carmesim.
+- **Daichi Sangue Eclipse:** projéteis e lâminas rubras, com cura gradual durante o despertar. Eclipse Total: Mar Vermelho do Eclipse.
+- **Sora Comediante:** efeitos caóticos controlados, teleporte curto, explosão e troca de posição. Eclipse Total: Festival do Eclipse Absurdo.
+- **Kenta Apostador:** críticos dourados probabilísticos e jackpot com bônus no domínio. Eclipse Total: Jackpot do Eclipse Dourado.
+- **Hina Regras:** zona de conduta que penaliza quem ataca dentro dela; domínio de tribunal original. Eclipse Total: Tribunal da Última Regra.
+- **Ryuji Vulcão:** projéteis ígneos, poças de lava com dano periódico e erupções. Eclipse Total: Meteoro do Eclipse Ígneo.
+- A tela de seleção agora exibe os 16 cards em grade rolável, com nome, título, função, descrição, cor e Eclipse Total.
+- Todos os oito novos kits têm quatro skills, especial, despertar, Eclipse Total, cor/aura e traje gerado por código. Os tipos novos de habilidade são executados pelo servidor.
+- Regras de balanceamento: cooldowns de 7–18s nas skills, dano base em faixa comparável, crítico aleatório limitado e penalidade vocal/zonas com duração finita; valores ainda precisam de validação em partidas reais.
+- Pendências: testar o elenco completo em Roblox Studio/multiplayer, ajustar hitboxes e tempos em latência real, validar colisões das poças e trocas de posição, e refinar silhuetas/roupas com assets artísticos se desejado.

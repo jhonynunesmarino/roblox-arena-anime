@@ -10,6 +10,7 @@ local ArenaBuilder = require(script.Parent.ArenaBuilder)
 
 local Combat = {}
 local states = {}
+local activeRuleZones = {}
 
 -- Creates the authoritative combat state for a player.
 local function stateFor(player)
@@ -27,6 +28,13 @@ local function stateFor(player)
             cooldowns = {},
             awakeningUntil = 0,
             barrierUntil = 0,
+            voiceAt = 0,
+            yunaWeapon = 0,
+            ruleZoneUntil = 0,
+            ruleZoneCenter = nil,
+            ruleZoneRadius = 0,
+            rulePenaltyAt = 0,
+            daichiHealAt = 0,
             rateAt = os.clock(),
             rateCount = 0,
             stunnedUntil = 0,
@@ -263,6 +271,17 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
     end
 
     local attackerState = stateFor(attacker)
+    for _, zone in ipairs(activeRuleZones) do
+        if zone.expires > os.clock() and attackerRoot
+            and (attackerRoot.Position - zone.center).Magnitude <= zone.radius
+            and os.clock() - attackerState.rulePenaltyAt >= 1 then
+            attackerState.rulePenaltyAt = os.clock()
+            local attackerHumanoid = attacker.Character and attacker.Character:FindFirstChildOfClass("Humanoid")
+            if attackerHumanoid then attackerHumanoid:TakeDamage(math.max(2, attackerHumanoid.MaxHealth * 0.045)) end
+            remote:FireClient(attacker, "Message", "Regra violada: a zona cobra seu preço!")
+            break
+        end
+    end
     if os.clock() < attackerState.awakeningUntil then
         local kit = Config.Characters[attacker:GetAttribute("SelectedCharacter") or "Kaito"]
         finalDamage *= kit.Awakening.DamageMultiplier
@@ -398,14 +417,13 @@ function Combat.Handle(player, action, payload, remote)
 
         local attackFrame = root.CFrame * CFrame.new(0, finisherType == "Downslam" and -1.5 or 0, -4.7)
         for _, target in ipairs(targetsInBox(player, attackFrame, Vector3.new(8, 7, 11))) do
-            local hit = damage(
-                player,
-                target,
-                kit.M1Damage + (finisher and 5 or 0),
-                finisher and 62 or 16,
-                finisher and 0.85 or nil,
-                remote
-            )
+            local m1Damage = kit.M1Damage + (finisher and 5 or 0)
+            if characterId == "Kenta" and math.random() < 0.2 then
+                m1Damage *= 1.65
+                burst(remote, root.Position, Color3.fromRGB(255, 211, 72), 8)
+                remote:FireClient(player, "Message", "CRÍTICO DOURADO!")
+            end
+            local hit = damage(player,target,m1Damage,finisher and 62 or 16,finisher and 0.85 or nil,remote)
             if hit then
                 hits += 1
                 local targetRoot = target:FindFirstChild("HumanoidRootPart")
@@ -568,6 +586,85 @@ function Combat.Handle(player, action, payload, remote)
                 damage(player,target,skillDamage,0,.65,remote)
             end
             effect(remote,skill.Shape=="Pull" and "Wave" or "Burst",root.Position,skillColor,skill.Radius*2,.4)
+        elseif skill.Shape == "VoiceCommand" then
+            if now - state.voiceAt < 3.5 then humanoid:TakeDamage(math.max(2, humanoid.MaxHealth * .025)); remote:FireClient(player,"Message","Sua garganta está sobrecarregada!") end
+            state.voiceAt = now
+            for _,target in ipairs(targetsInRadius(player,root.Position,skill.Radius)) do
+                if skill.Command=="Freeze" then
+                    local targetPlayer=Players:GetPlayerFromCharacter(target)
+                    if targetPlayer then stateFor(targetPlayer).stunnedUntil=math.max(stateFor(targetPlayer).stunnedUntil,now+1.15) end
+                end
+                damage(player,target,skillDamage,skill.Knockback,.4,remote)
+                local tr=target:FindFirstChild("HumanoidRootPart")
+                if tr and skill.Command=="Push" then tr.AssemblyLinearVelocity=root.CFrame.LookVector*skill.Knockback+Vector3.new(0,18,0) end
+            end
+            effect(remote,"Wave",root.Position,skillColor,skill.Radius*2,.45)
+        elseif skill.Shape == "WeaponStyle" then
+            state.yunaWeapon = (state.yunaWeapon or 0) + 1
+            local style=skill.Weapon
+            if style=="Arsenal" then style=({"Lança","Katana","Bastão"})[(state.yunaWeapon-1)%3+1] end
+            local range=style=="Lança" and 18 or style=="Katana" and 12 or 15
+            local size=style=="Lança" and Vector3.new(6,7,range) or style=="Katana" and Vector3.new(9,7,range) or Vector3.new(12,6,range)
+            local frame=root.CFrame*CFrame.new(0,0,-range/2)
+            local oldWeapon=character:FindFirstChild("YunaWeaponVisual");if oldWeapon then oldWeapon:Destroy() end
+            local weapon=Instance.new("Folder");weapon.Name="YunaWeaponVisual";weapon.Parent=character
+            local blade=Instance.new("Part");blade.Name=style;blade.Anchored=false;blade.CanCollide=false;blade.CanTouch=false;blade.Massless=true
+            blade.Material=Enum.Material.Neon;blade.Color=skillColor
+            blade.Size=style=="Lança" and Vector3.new(.18,.18,5.8) or style=="Katana" and Vector3.new(.16,3.8,.2) or Vector3.new(.22,4.4,.22)
+            local hand=character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm") or root
+            blade.CFrame=hand.CFrame*CFrame.new(0,-.8,-1.5)*(style=="Lança" and CFrame.Angles(math.rad(90),0,0) or CFrame.new())
+            blade.Parent=weapon
+            local weld=Instance.new("WeldConstraint");weld.Part0=hand;weld.Part1=blade;weld.Parent=blade
+            game:GetService("Debris"):AddItem(weapon,2.5)
+            effect(remote,"Slash",frame.Position,skillColor,range,.28)
+            remote:FireClient(player,"Message","Arma equipada: "..style.." • sequência "..tostring(state.yunaWeapon))
+            for _,target in ipairs(targetsInBox(player,frame,size)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.7,remote) end
+        elseif skill.Shape == "Gamble" then
+            local critical=math.random() < (skill.CriticalChance or .25)
+            local final=skillDamage*(critical and 1.8 or 1)
+            if critical then burst(remote,root.Position,Color3.fromRGB(255,211,72),11);remote:FireClient(player,"Message","Aposta premiada: crítico dourado!") end
+            local frame=root.CFrame*CFrame.new(0,0,-skill.Range/2)
+            for _,target in ipairs(targetsInBox(player,frame,Vector3.new(12,8,skill.Range))) do damage(player,target,final,skill.Knockback*powerMultiplier,.8,remote) end
+            effect(remote,"Burst",root.Position,critical and Color3.fromRGB(255,211,72) or skillColor,critical and 13 or 7,.35)
+        elseif skill.Shape == "Chaos" then
+            local mode=skill.Mode=="Random" and math.random(1,3) or skill.Mode
+            if mode==1 or mode=="Teleport" then
+                local destination=root.Position+root.CFrame.RightVector*math.random(-9,9)+root.CFrame.LookVector*math.random(-7,7)
+                if validArenaPosition(character,destination) then character:SetAttribute("ServerTeleportAt",os.clock());root.CFrame=CFrame.new(destination, destination+root.CFrame.LookVector) end
+                burst(remote,root.Position,skillColor,8)
+            elseif mode==2 or mode=="Burst" then
+                local center=root.Position+root.CFrame.LookVector*7
+                burst(remote,center,skillColor,13)
+                for _,target in ipairs(targetsInRadius(player,center,11)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.6,remote) end
+            else
+                local nearest,nearestDistance
+                for _,target in ipairs(targetsInRadius(player,root.Position,skill.Range)) do local tr=target:FindFirstChild("HumanoidRootPart");local d=tr and (tr.Position-root.Position).Magnitude or math.huge;if d<(nearestDistance or math.huge) then nearest,nearestDistance=target,d end end
+                if nearest then
+                    local tr=nearest:FindFirstChild("HumanoidRootPart");local destination=root.CFrame
+                    if tr and validArenaPosition(character,tr.Position,nearest) and validArenaPosition(nearest,root.Position,character) then local old=root.CFrame;character:SetAttribute("ServerTeleportAt",os.clock());nearest:SetAttribute("ServerTeleportAt",os.clock());root.CFrame=CFrame.new(tr.Position+Vector3.new(0,0,3),tr.Position);tr.CFrame=old end
+                    damage(player,nearest,skillDamage,skill.Knockback,.6,remote)
+                end
+            end
+        elseif skill.Shape == "RuleZone" then
+            state.ruleZoneUntil=now+(skill.Duration or 7);state.ruleZoneCenter=root.Position;state.ruleZoneRadius=skill.Radius
+            local ruleEntry={center=root.Position,radius=skill.Radius,expires=now+(skill.Duration or 7),owner=player}
+            table.insert(activeRuleZones,ruleEntry)
+            task.delay(skill.Duration or 7,function() for i,zone in ipairs(activeRuleZones) do if zone==ruleEntry then table.remove(activeRuleZones,i);break end end end)
+            local zone=Instance.new("Part");zone.Name="HinaRuleCircle";zone.Shape=Enum.PartType.Cylinder;zone.Size=Vector3.new(.25,skill.Radius*2,skill.Radius*2)
+            zone.CFrame=CFrame.new(root.Position+Vector3.new(0,.2,0))*CFrame.Angles(0,0,math.rad(90));zone.Anchored=true;zone.CanCollide=false;zone.CanTouch=false
+            zone.Material=Enum.Material.Neon;zone.Color=skillColor;zone.Transparency=.68;zone.Parent=workspace;game:GetService("Debris"):AddItem(zone,skill.Duration or 7)
+            remote:FireAllClients("Special",player.DisplayName,"Círculo de Conduta",root.Position,skillColor)
+        elseif skill.Shape == "LavaPool" then
+            local center=root.Position+root.CFrame.LookVector*7
+            local pool=Instance.new("Part");pool.Name="EclipseLavaPool";pool.Shape=Enum.PartType.Cylinder;pool.Size=Vector3.new(.6,skill.Radius*2,skill.Radius*2)
+            pool.CFrame=CFrame.new(center+Vector3.new(0,-2.2,0))*CFrame.Angles(0,0,math.rad(90));pool.Anchored=true;pool.CanCollide=false
+            pool.Material=Enum.Material.Neon;pool.Color=skillColor;pool.Transparency=.25;pool.Parent=workspace
+            game:GetService("Debris"):AddItem(pool,skill.Duration or 3)
+            task.spawn(function() local finish=os.clock()+(skill.Duration or 3);while pool.Parent and os.clock()<finish do
+                for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do damage(player,target,skill.TickDamage or 4,0,.1,remote) end
+                task.wait(1)
+            end end)
+            burst(remote,center,skillColor,skill.Radius)
         elseif skill.Shape == "Barrier" then
             state.barrierUntil=now+(skill.Duration or 2.5)
             local shield=Instance.new("Part");shield.Name="RenjiroShortBarrier";shield.Shape=Enum.PartType.Ball;shield.Size=Vector3.new(15,15,15)
@@ -642,6 +739,16 @@ function Combat.Handle(player, action, payload, remote)
         burst(remote, root.Position, kit.Accent, 20)
         remote:FireAllClients("AwakeningAura", player.UserId, kit.Accent, kit.Awakening.Duration)
         remote:FireClient(player, "Awakened", kit.Awakening.Name)
+        if kit.Awakening.HealPerSecond then
+            task.spawn(function()
+                local finish=state.awakeningUntil
+                while character.Parent and os.clock()<finish and state.awakeningUntil==finish do
+                    local liveHumanoid=character:FindFirstChildOfClass("Humanoid")
+                    if liveHumanoid and liveHumanoid.Health>0 then liveHumanoid.Health=math.min(liveHumanoid.MaxHealth,liveHumanoid.Health+kit.Awakening.HealPerSecond) end
+                    task.wait(1)
+                end
+            end)
+        end
 
         task.delay(kit.Awakening.Duration, function()
             if character.Parent and state.awakeningUntil <= os.clock() then
@@ -655,6 +762,7 @@ function Combat.Handle(player, action, payload, remote)
 
         state.specialAt = now
         local special = kit.Special
+        if special.CriticalChance and math.random() < special.CriticalChance then special = table.clone(special);special.Damage *= 1.8;burst(remote,root.Position,Color3.fromRGB(255,211,72),12) end
         if special.Heal then humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + special.Heal) end
         effect(remote, "Wave", root.Position, kit.Accent, special.Radius * 2.5, 0.55)
         remote:FireAllClients("Special", player.DisplayName, special.Name, root.Position, kit.Accent)
@@ -674,6 +782,16 @@ function Combat.Handle(player, action, payload, remote)
         character:SetAttribute("Awakening", 0)
         local ultimate = kit.Ultimate
         local color = ultimate.Color
+        if ultimate.RuleDomain then
+            local ruleEntry={center=root.Position,radius=ultimate.Radius,expires=os.clock()+Config.UltimateDuration,owner=player}
+            table.insert(activeRuleZones,ruleEntry)
+            task.delay(Config.UltimateDuration,function() for i,zone in ipairs(activeRuleZones) do if zone==ruleEntry then table.remove(activeRuleZones,i);break end end end)
+            remote:FireAllClients("Special",player.DisplayName,"TRIBUNAL DA ÚLTIMA REGRA",root.Position,color)
+        end
+        if ultimate.Jackpot then
+            effect(remote,"Burst",root.Position,Color3.fromRGB(255,211,72),ultimate.Radius*2,.9)
+            remote:FireAllClients("Special",player.DisplayName,"JACKPOT DO ECLIPSE!",root.Position,Color3.fromRGB(255,211,72))
+        end
         local domain = Instance.new("Part")
         domain.Name = "EclipseDomain_" .. ultimate.Name:gsub("%W", "")
         domain:SetAttribute("DomainName", ultimate.Name)
@@ -691,7 +809,7 @@ function Combat.Handle(player, action, payload, remote)
         effect(remote, "Wave", root.Position, color, ultimate.Radius * 2, 1)
         remote:FireAllClients("Ultimate", player.DisplayName, ultimate.Name, root.Position, color)
         for _, target in ipairs(targetsInRadius(player, root.Position, ultimate.Radius)) do
-            damage(player, target, ultimate.Damage, 82, 1.4, remote)
+            damage(player, target, ultimate.Damage * (ultimate.Jackpot and 1.2 or 1), 82, 1.4, remote)
         end
         remote:FireClient(player, "UltimateCooldown", Config.UltimateCooldown)
         task.delay(Config.UltimateDuration, function()
