@@ -539,7 +539,7 @@ task.spawn(function()
                     }
                 else
                     local elapsed = math.max(0.1, now - guard.checkedAt)
-                    local allowed = 30 + math.min(elapsed, 0.5) * 90
+                    local allowed = 12 + math.min(elapsed, 0.5) * 82
                     local inArena = (math.abs(root.Position.X) <= 126 and math.abs(root.Position.Z) <= 126)
                         or (math.abs(root.Position.X) <= 12 and root.Position.Z >= 124 and root.Position.Z <= 162)
                         or (math.abs(root.Position.X) <= 48 and root.Position.Z >= 140 and root.Position.Z <= 230)
