@@ -1,19 +1,8 @@
-local Players=game:GetService("Players")
-local ReplicatedStorage=game:GetService("ReplicatedStorage")
-local Config=require(ReplicatedStorage.Shared.GameConfig)
-local action=ReplicatedStorage:WaitForChild("EclipseRemotes"):WaitForChild("Action")
-local player=Players.LocalPlayer
-local gui=Instance.new("ScreenGui"); gui.Name="EclipseSelect"; gui.ResetOnSpawn=false; gui.Parent=player:WaitForChild("PlayerGui")
-local frame=Instance.new("Frame"); frame.Size=UDim2.fromOffset(220,160); frame.Position=UDim2.new(0,14,0.5,-80)
-frame.BackgroundColor3=Color3.fromRGB(20,22,36); frame.BackgroundTransparency=0.15; frame.Parent=gui
-Instance.new("UICorner",frame).CornerRadius=UDim.new(0,10)
-local heading=Instance.new("TextLabel"); heading.Size=UDim2.new(1,0,0,30); heading.BackgroundTransparency=1
-heading.Text="LUTADOR"; heading.TextColor3=Color3.new(1,1,1); heading.Font=Enum.Font.GothamBold; heading.Parent=frame
-local y=34
-for id,info in pairs(Config.Characters) do
-    local button=Instance.new("TextButton"); button.Size=UDim2.new(1,-16,0,34); button.Position=UDim2.fromOffset(8,y)
-    button.Text=info.DisplayName; button.TextColor3=Color3.new(1,1,1); button.BackgroundColor3=Color3.fromRGB(48,55,85)
-    button.Parent=frame
-    button.MouseButton1Click:Connect(function() action:FireServer("SelectCharacter",{id=id}) end)
-    y+=38
-end
+local Players=game:GetService("Players");local RS=game:GetService("ReplicatedStorage");local Config=require(RS.Shared.GameConfig);local action=RS:WaitForChild("EclipseRemotes"):WaitForChild("Action");local player=Players.LocalPlayer
+local gui=Instance.new("ScreenGui");gui.Name="EclipseSelect";gui.ResetOnSpawn=false;gui.Parent=player:WaitForChild("PlayerGui")
+local panel=Instance.new("Frame");panel.Size=UDim2.fromOffset(290,245);panel.Position=UDim2.new(0,14,0.5,-122);panel.BackgroundColor3=Color3.fromRGB(14,18,34);panel.BackgroundTransparency=0.08;panel.Parent=gui;Instance.new("UICorner",panel).CornerRadius=UDim.new(0,16)
+local stroke=Instance.new("UIStroke");stroke.Color=Color3.fromRGB(95,130,195);stroke.Transparency=0.25;stroke.Parent=panel
+local head=Instance.new("TextLabel");head.Size=UDim2.new(1,-20,0,38);head.Position=UDim2.fromOffset(10,7);head.BackgroundTransparency=1;head.Text="ESCOLHA SEU LUTADOR";head.TextColor3=Color3.fromRGB(220,235,255);head.Font=Enum.Font.GothamBlack;head.TextSize=16;head.Parent=panel
+local y=52
+for _,id in ipairs({"Kael","Mira","Rook"}) do local info=Config.Characters[id];local b=Instance.new("TextButton");b.Size=UDim2.new(1,-22,0,52);b.Position=UDim2.fromOffset(11,y);b.BackgroundColor3=Color3.fromRGB(35,43,68);b.Text=info.DisplayName.."\n"..info.Role;b.TextColor3=info.Accent;b.TextSize=14;b.Font=Enum.Font.GothamBold;b.Parent=panel;Instance.new("UICorner",b).CornerRadius=UDim.new(0,10);b.Activated:Connect(function() action:FireServer("SelectCharacter",{id=id}) end);y+=59 end
+local hint=Instance.new("TextLabel");hint.Size=UDim2.new(1,-20,0,22);hint.Position=UDim2.fromOffset(10,222);hint.BackgroundTransparency=1;hint.Text="M1 • Q Dash • F Block • 1–4 Skills • G Despertar";hint.TextColor3=Color3.fromRGB(160,175,205);hint.TextSize=10;hint.Font=Enum.Font.Gotham;hint.Parent=panel
