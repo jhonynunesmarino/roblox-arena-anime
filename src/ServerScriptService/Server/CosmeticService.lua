@@ -57,12 +57,14 @@ local function setOwned(p,d,category,id)
  if category=="Skin" then p:SetAttribute("EquippedSkin",id);remoteSkinRefresh(p) end
  return true
 end
-remoteSkinRefresh=function(p) p:SetAttribute("EclipseRefreshAppearance",os.clock()) end
+remoteSkinRefresh=function(p) p:SetAttribute("EclipseRefreshAppearance",(p:GetAttribute("EclipseRefreshAppearance") or 0)+1) end
 local settingsBoolean={damage=true,shake=true,auto=true,shadows=true,smoke=true,stats=true,invert=true,gravity=true,sunset=true,dark=true,rain=true}
 local settingsNumber={scale={.75,1.35},sfx={0,1},music={0,1},combat={0,1}}
 function S.Handle(p,k,v,r)
  local d=Data.Get(p);if not d then return end
- if k=="CollectionBuy" then
+ if k=="RequestMenuData" then
+  r:FireClient(p,"ClientSettings",d.Settings);syncCollection(r,p,d)
+ elseif k=="CollectionBuy" then
   local cat,field=catalog(v.category);local item=v.category=="Title" and titleItem(v.id) or cat and cat[v.id]
   if not item or v.category=="Title" and item.RequiredKOs then return end
   if owns(d,field,v.id) then tell(r,p,"Você já possui esse item.");return end
@@ -73,7 +75,7 @@ function S.Handle(p,k,v,r)
   syncCollection(r,p,d);tell(r,p,"Equipado com sucesso.")
  elseif k=="PlayEmote" then
   if not owns(d,"OwnedEmotes",v.id) or not emotes[v.id] then return end
-  local now=os.clock();if now-(voiceCooldown[p.."emote"] or 0)<2 then return end;voiceCooldown[p.."emote"]=now
+  local now=os.clock();if now-(voiceCooldown[p] or 0)<2 then return end;voiceCooldown[p]=now
   r:FireAllClients("PlayEmote",p.UserId,v.id)
  elseif k=="UseSoda" then
   local now=os.clock();if now-(sodaCooldown[p] or 0)<45 then tell(r,p,"Refrigerante em recarga.");return end
@@ -125,7 +127,8 @@ function S.Handle(p,k,v,r)
   syncCollection(r,p,d);syncCollection(r,from,fd);tell(r,p,"Presente recebido!");tell(r,from,"Presente entregue com sucesso.")
  elseif k=="VoiceLine" then
   local now=os.clock();if now-(voiceCooldown[p] or 0)<8 then return end
-  local index=math.clamp(math.floor(tonumber(v.index) or 1),1,#phrases);voiceCooldown[p]=now
+  local rawIndex=tonumber(v.index) or 1;if rawIndex~=rawIndex or rawIndex==math.huge or rawIndex==-math.huge then return end
+  local index=math.clamp(math.floor(rawIndex),1,#phrases);voiceCooldown[p]=now
   r:FireAllClients("VoiceLine",p.UserId,phrases[index])
  end
 end
