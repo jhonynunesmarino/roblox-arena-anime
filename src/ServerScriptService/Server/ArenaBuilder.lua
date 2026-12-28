@@ -886,6 +886,7 @@ smokeAttachment.Name="EclipseDestructionSmokeAttachment"
 smokeAttachment.Parent=p
 local smoke=Instance.new("ParticleEmitter")
 smoke.Name="EclipseDestructionSmoke"
+smoke.Texture="rbxasset://textures/particles/smoke_main.dds"
 smoke.Rate=22
 smoke.Lifetime=NumberRange.new(.35,.75)
 smoke.Speed=NumberRange.new(1,3)
