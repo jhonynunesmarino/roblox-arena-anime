@@ -324,6 +324,7 @@ local function onPlayerAdded(player)
     local topRows = Progression.GetGlobalTop()
     notifyRemote:FireClient(player, "GlobalTop", topRows)
     notifyRemote:FireClient(player, "ClientSettings", data.Settings)
+    notifyRemote:FireClient(player, "CollectionData", {titles=data.OwnedTitles,emotes=data.OwnedEmotes,skins=data.OwnedSkins,flashes=data.OwnedFlashes,equippedTitle=data.EquippedTitle,equippedEmote=data.EquippedEmote,equippedSkin=data.EquippedSkin,equippedFlash=data.EquippedFlash})
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -381,6 +382,7 @@ local function handleCosmetic(player, kind, payload)
                         applyTitle(player, player.Character, data)
                     end
                     syncCoins(player, data)
+                    notifyRemote:FireClient(player, "CollectionData", {titles=data.OwnedTitles,emotes=data.OwnedEmotes,skins=data.OwnedSkins,flashes=data.OwnedFlashes,equippedTitle=data.EquippedTitle,equippedEmote=data.EquippedEmote,equippedSkin=data.EquippedSkin,equippedFlash=data.EquippedFlash})
                     notifyRemote:FireClient(player, "Message", "Comprado e equipado: " .. item.Name)
                 end
             elseif table.find(data.OwnedTitles, item.Id) then
@@ -388,6 +390,7 @@ local function handleCosmetic(player, kind, payload)
                 if player.Character then
                     applyTitle(player, player.Character, data)
                 end
+                notifyRemote:FireClient(player, "CollectionData", {titles=data.OwnedTitles,emotes=data.OwnedEmotes,skins=data.OwnedSkins,flashes=data.OwnedFlashes,equippedTitle=data.EquippedTitle,equippedEmote=data.EquippedEmote,equippedSkin=data.EquippedSkin,equippedFlash=data.EquippedFlash})
             end
             break
         end
