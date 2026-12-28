@@ -98,7 +98,7 @@ end
 local compactTouch = touch and (
 not workspace.CurrentCamera or workspace.CurrentCamera.ViewportSize.X < 380
 )
-local compactTopWidth = compactTouch and 340 or 370
+local compactTopWidth = compactTouch and 286 or 306
 local topWidth = touch and compactTopWidth or 480
 local topOffset = topWidth / -2
 local top=panel(gui,"TopPill",UDim2.new(0,topWidth,0,42),UDim2.new(.5,topOffset,0,6),
@@ -107,7 +107,7 @@ local nav={}
 local defs={{"Characters","♙ PERSONAGENS"},{"Shop","▣ LOJA"},{"Coins","◈ 0"},{"Config","⚙ CONFIG"},{"Ranking",
 "≡ RANKING"}}
 for i,item in ipairs(defs) do
-    local w = i == 3 and (compactTouch and 68 or 78) or (touch and (compactTouch and 58 or 67) or 92)
+    local w = i == 3 and (compactTouch and 58 or 62) or (touch and (compactTouch and 50 or 54) or 92)
     local x=5
     for j=1,i-1 do
         x+=nav[j].Size.X.Offset+3
@@ -122,8 +122,8 @@ local function updateNavigation(viewportWidth)
     local compact = touch and viewportWidth < 380
     local x = 5
     for index = 1, #nav do
-        local width = index == 3 and (compact and 68 or 78)
-        or (touch and (compact and 58 or 67) or 92)
+        local width = index == 3 and (compact and 58 or 62)
+        or (touch and (compact and 50 or 54) or 92)
         nav[index].Size = UDim2.fromOffset(width, 32)
         nav[index].Position = UDim2.fromOffset(x, 5)
         nav[index].TextSize = compact and 8 or (touch and 9 or 11)
@@ -177,20 +177,24 @@ local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,22),UDim2.new(1,-20,
 local hpText=label(hpBack,"HPText","100% HP",UDim2.fromScale(1,1),UDim2.fromScale(0,0),12)
 local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,52),UDim2.new(1,-20,0,8),Color3.fromRGB(65,
 190,195))
-local dock=panel(gui,"SkillDock",UDim2.new(0,touch and 316 or 390,0,58),UDim2.new(.5,touch and -158 or -195,1,-64),
+local dock=panel(gui,"SkillDock",UDim2.fromOffset(touch and 106 or 390,touch and 106 or 58),touch and UDim2.new(1,-114,1,-394) or UDim2.new(.5,-195,1,-64),
 Color3.fromRGB(16,25,34))
 local skillButtons,skillBars,skillEnds={},{},{}
 local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
 local kit=Config.Characters[characterId] or Config.Characters.Kaito
-local selected=false
+local selected=true
 for slot=1,4 do
-    local w=touch and 72 or 88
-    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,48),UDim2.fromOffset(4+(slot-1)*(w+4),5),Color3.fromRGB(37,57,
+    local w=touch and 48 or 88
+    local skillColumn=touch and ((slot-1)%2) or (slot-1)
+    local skillRow=touch and math.floor((slot-1)/2) or 0
+    local skillPosition=touch and UDim2.fromOffset(3+skillColumn*52,3+skillRow*52) or UDim2.fromOffset(4+(slot-1)*(w+4),5)
+    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,48),skillPosition,Color3.fromRGB(37,57,
     72),function() action:FireServer("Skill",{slot=slot})
     end
     )
     b.Visible=false
-    b.TextSize=touch and 9 or 11
+    b.TextSize=touch and 8 or 11
+    if touch then local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(1,0);corner.Parent=b end
     local fill=panel(b,"CooldownFill",UDim2.new(1,0,0,4),UDim2.new(0,0,1,-4),Color3.fromRGB(55,175,225))
     fill.Visible=false
     skillButtons[slot],skillBars[slot]=b,fill
@@ -198,7 +202,7 @@ end
 
 -- Touch action buttons and draggable layout state.
 local names={"M1","Dash","Block","Special","Awaken","Ultimate"}
-local glyph={M1="✊",Dash="➤",Block="⬟",Special="✦",Awaken="☼",Ultimate="✧"}
+local glyph={M1="M1",Dash="Q",Block="DEF",Special="R",Awaken="G",Ultimate="T"}
 local colors={M1=Color3.fromRGB(42,92,132),Dash=Color3.fromRGB(42,115,126),Block=Color3.fromRGB(75,87,116),
 Special=Color3.fromRGB(125,93,145),Awaken=Color3.fromRGB(155,125,62),Ultimate=Color3.fromRGB(100,75,145)}
 local ends,actionButtons={},{}
@@ -207,12 +211,10 @@ local layout={}
 local dragging,dragStart,startPos
 
 local function resetLayout() for i,n in ipairs(names) do
-        local col=i%2==1 and 0 or 1
+        local col=(i-1)%2
         local row=math.floor((i-1)/2)
-        layout[n]=UDim2.new(1,-((col+1)*62),.43+row*.105,0)
-        if actionButtons[n] then
-            actionButtons[n].Position=layout[n]
-        end
+        layout[n]=UDim2.new(1,-(62+col*54),1,-(60+row*54))
+        if actionButtons[n] then actionButtons[n].Position=layout[n] end
     end
 end
 local actions={
@@ -235,8 +237,11 @@ end
 end
 }
 for _,n in ipairs(names) do
-    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(52,52),UDim2.new(1,-120,.5,0),colors[n],actions[n],true)
-    b.TextSize=19
+    local index=table.find(names,n)
+    local col=(index-1)%2
+    local row=math.floor((index-1)/2)
+    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(48,48),UDim2.new(1,-(62+col*54),1,-(60+row*54)),colors[n],actions[n],true)
+    b.TextSize=n=="Block" and 9 or 13
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input) if locked or not touch or (input.UserInputType~=Enum.UserInputType.Touch and
@@ -254,8 +259,9 @@ for _,n in ipairs(names) do
             local camera = workspace.CurrentCamera
             local viewportHeight = camera and camera.ViewportSize.Y or 720
             local safeX = math.clamp(startPos.X.Offset + delta.X, -180, -58)
-            local safeY = math.clamp(startPos.Y.Scale + delta.Y / viewportHeight, 0.30, 0.68)
-            b.Position = UDim2.new(1, safeX, safeY, 0)
+            local currentY=(startPos.Y.Scale*viewportHeight+startPos.Y.Offset+delta.Y)/viewportHeight
+            local safeY=math.clamp(currentY,.24,.92)
+            b.Position = UDim2.new(1, safeX, safeY, -24)
             layout[n] = b.Position
         end
     end
@@ -363,6 +369,8 @@ local function rebuild() kit=Config.Characters[characterId] or Config.Characters
     end
 end
 
+rebuild()
+
 local function viewport() local cam=workspace.CurrentCamera
     if not cam then
         return
@@ -374,7 +382,7 @@ local function viewport() local cam=workspace.CurrentCamera
     top.Position = UDim2.new(.5, -navigationWidth / 2, 0, 6)
     updateNavigation(v.X)
     status.Position=UDim2.new(.5,touch and -155 or -195,1,-142)
-    dock.Position=UDim2.new(.5,touch and -158 or -195,1,-64)
+    dock.Position=touch and UDim2.new(1,-114,1,-394) or UDim2.new(.5,-195,1,-64)
 end
 local viewportConnection
 if workspace.CurrentCamera then
