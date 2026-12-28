@@ -367,6 +367,61 @@ for x=150,820,70 do
 streetLamp(x,-23)
 streetLamp(x,23)
 end
+-- Continuous boulevard sidewalks, raised curbs and white road-edge markings.
+for _,side in ipairs({-1,1}) do
+ local z=side*24
+ fragile(arena,"LongPaleSidewalk",Vector3.new(730,.65,10),Vector3.new(475,.325,z),Color3.fromRGB(205,207,207),Enum.Material.Concrete,150)
+ part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
+ part(arena,"RoadEdgeLine",Vector3.new(730,.12,.28),Vector3.new(475,.08,side*15.5),C.white)
+end
+for _,side in ipairs({-1,1}) do
+ fragile(arena,"CrossStreetSidewalk",Vector3.new(10,.65,690),Vector3.new(420+side*24,.325,0),Color3.fromRGB(205,207,207),Enum.Material.Concrete,150)
+ part(arena,"CrossStreetCurb",Vector3.new(.8,.8,690),Vector3.new(420+side*17.5,.4,0),Color3.fromRGB(238,237,231),Enum.Material.Concrete)
+ part(arena,"CrossStreetEdgeLine",Vector3.new(.28,.12,690),Vector3.new(420+side*15.5,.08,0),C.white)
+end
+for _,cx in ipairs({300,540}) do
+ for stripe=-4,4 do part(arena,"JunctionCrosswalk",Vector3.new(2.6,.14,28),Vector3.new(cx+stripe*4,.12,0),C.white) end
+end
+-- Colorful street-level shopfronts and original rooftop billboards.
+for i=0,5 do
+ local x=610+(i%3)*82;local z=i<3 and -115 or 115
+ local tint=({C.yellow,Color3.fromRGB(151,95,218),C.green,C.blue,C.white,C.pink})[i+1]
+ sign(arena,"DistrictBillboard",({"LUA MARKET","CAFÉ DAS ESTRELAS","JARDIM MENTA","OFICINA AZUL","CASA DO ECLIPSE","PRAÇA DO SOL"})[i+1],Vector3.new(x,27,z+(z<0 and -21 or 21)),Vector3.new(24,4,.6),tint)
+ for bay=1,3 do
+  local frontZ=z+(z<0 and -21 or 21)
+  local frame=part(arena,"RecessedShopFrame",Vector3.new(11,7,.6),Vector3.new(x+(bay-2)*13,4,frontZ),C.dark,Enum.Material.Metal);frame.CanCollide=false
+  local glass=fragile(arena,"PastelShopWindow",Vector3.new(9.4,5.5,.22),frame.Position+Vector3.new(0,0,z<0 and -.38 or .38),tint,Enum.Material.Glass,18);glass.Transparency=.28
+ end
+end
+-- Red vending machine; its ProximityPrompt is wired to a server-side paid heal.
+local soda=part(arena,"EclipseSodaMachine",Vector3.new(3.2,5.5,2.2),Vector3.new(575,2.75,-25),Color3.fromRGB(194,45,52),Enum.Material.Metal)
+local sodaFace=part(arena,"SodaMachineDisplay",Vector3.new(2.2,2.8,.12),soda.Position+Vector3.new(0,.55,-1.17),Color3.fromRGB(80,185,205),Enum.Material.Glass);sodaFace.CanCollide=false
+local prompt=Instance.new("ProximityPrompt");prompt.Name="EclipseVendingPrompt";prompt.ActionText="Comprar refrigerante • 35 moedas";prompt.ObjectText="Máquina Eclipse";prompt.HoldDuration=.35;prompt.MaxActivationDistance=10;prompt.RequiresLineOfSight=false;prompt.Parent=soda
+-- Central clock, pale snow patches, sturdy bins and breakable benches.
+local clock=part(arena,"CentralBuildingClock",Vector3.new(13,13,1),Vector3.new(420,31,-118),C.white,Enum.Material.SmoothPlastic);clock.Shape=Enum.PartType.Cylinder;clock.CFrame=CFrame.new(clock.Position)*CFrame.Angles(0,0,math.rad(90))
+local clockGui=Instance.new("SurfaceGui");clockGui.Face=Enum.NormalId.Front;clockGui.Parent=clock
+local clockText=Instance.new("TextLabel");clockText.Size=UDim2.fromScale(1,1);clockText.BackgroundTransparency=1;clockText.Text="ECLIPSE\n12:00";clockText.TextColor3=C.dark;clockText.Font=Enum.Font.GothamBlack;clockText.TextScaled=true;clockText.Parent=clockGui
+for i=1,9 do local x=355+(i%3)*64;local z=-55+math.floor(i/3)*55;local patch=part(arena,"SoftSnowPatch",Vector3.new(12,.08,8),Vector3.new(x,.08,z),Color3.fromRGB(244,247,249),Enum.Material.Snow);patch.CanCollide=false end
+for i=1,5 do local x=345+i*38;local bin=fragile(arena,"BreakablePlazaBin",Vector3.new(2,2.8,2),Vector3.new(x,1.4,52),Color3.fromRGB(72,91,100),Enum.Material.Metal,22);local lid=part(arena,"BinLid",Vector3.new(2.2,.2,2.2),bin.Position+Vector3.new(0,1.5,0),C.dark,Enum.Material.Metal);lid.CanCollide=false;fragile(arena,"BreakablePlazaBench",Vector3.new(9,.65,2),Vector3.new(x,1.2,-65),Color3.fromRGB(130,95,74),Enum.Material.WoodPlanks,28) end
+-- Striped black posts and short strings of colorful plaza lights.
+local points={}
+for i=0,5 do local x=320+i*40;local pole=fragile(arena,"StripedFestivalPost",Vector3.new(.7,10,.7),Vector3.new(x,5,-72),C.dark,Enum.Material.Metal,32);for band=1,4 do local stripe=part(arena,"PostStripe",Vector3.new(.76,.55,.76),pole.Position+Vector3.new(0,-3.8+band*1.8,0),C.white);stripe.CanCollide=false end;points[#points+1]=pole.Position+Vector3.new(0,9.5,0) end
+for i=1,#points-1 do local a=points[i];local b=points[i+1];local mid=(a+b)/2;local cable=part(arena,"FestivalLightCable",Vector3.new(.12,.12,(b-a).Magnitude),mid,C.dark,Enum.Material.Metal);cable.CFrame=CFrame.lookAt(mid,b);cable.CanCollide=false;for bulb=1,4 do local t=bulb/5;local pos=a:Lerp(b,t)+Vector3.new(0,-1.3*math.sin(t*math.pi),0);local light=part(arena,"FestivalBulb",Vector3.new(.65,.65,.65),pos,({C.pink,C.yellow,C.cyan,C.blue})[((i+bulb-2)%4)+1],Enum.Material.Neon);light.Shape=Enum.PartType.Ball;light.CanCollide=false end end
+-- White slat fence, brick piers, dry trees and an accessible short checker-plate underpass.
+local function fenceRun(x,z,count,step,alongX)
+ for n=0,count-1 do
+  local px=x+(alongX and n*step or 0);local pz=z+(alongX and 0 or n*step)
+  if n%4==0 then fragile(arena,"BrickFencePier",Vector3.new(2.2,5,2.2),Vector3.new(px,2.5,pz),Color3.fromRGB(150,91,75),Enum.Material.Brick,36) end
+  fragile(arena,"BreakableWhiteFenceSlat",Vector3.new(.55,3.8,.55),Vector3.new(px,2,pz),C.white,Enum.Material.Wood,16)
+  if n<count-1 then fragile(arena,"BreakableFenceRail",Vector3.new(alongX and step or .35,.45,alongX and .35 or step),Vector3.new(px+(alongX and step/2 or 0),2.5,pz+(alongX and 0 or step/2)),C.white,Enum.Material.Wood,20) end
+ end
+end
+fenceRun(300,-465,14,8,true);fenceRun(300,-465,14,8,false)
+for i=0,5 do local x=560+i*42;local z=255+(i%2)*45;local trunk=part(arena,"DryTreeTrunk",Vector3.new(1.2,9,1.2),Vector3.new(x,4.5,z),Color3.fromRGB(104,72,48),Enum.Material.Wood);for branch=1,4 do local limb=part(arena,"DryTreeBranch",Vector3.new(.55,5,.55),trunk.Position+Vector3.new((branch-2.5)*1.2,2.5,(branch%2==0 and 1 or -1)*.7),Color3.fromRGB(112,79,52),Enum.Material.Wood);limb.CFrame=CFrame.new(limb.Position)*CFrame.Angles(0,0,math.rad((branch-2.5)*22)) end end
+local tc=Vector3.new(555,-8,0)
+part(arena,"UnderpassFloor",Vector3.new(18,1,66),tc,Color3.fromRGB(85,91,98),Enum.Material.Metal)
+part(arena,"UnderpassCeiling",Vector3.new(18,1,66),tc+Vector3.new(0,9,0),C.dark,Enum.Material.Metal)
+for side=-1,1,2 do local wall=part(arena,"CheckerMetalTunnelWall",Vector3.new(1,9,66),tc+Vector3.new(side*8.5,4.5,0),Color3.fromRGB(118,128,137),Enum.Material.DiamondPlate);wall.Reflectance=.08;local ramp=part(arena,"UnderpassAccessRamp",Vector3.new(18,1,18),Vector3.new(555,-3.5,side*41),Color3.fromRGB(155,160,165),Enum.Material.Concrete);ramp.CFrame=CFrame.new(ramp.Position)*CFrame.Angles(math.rad(side*18),0,0);for step=1,5 do part(arena,"UnderpassStair",Vector3.new(18,.7,2.4),Vector3.new(555,-step*1.2,side*(28+step*2)),C.white,Enum.Material.Concrete) end end
 -- Low-rise storefront glazing and signal posts add destructible street-level detail.
 for _,x in ipairs({585,670,755,840}) do
 for _,z in ipairs({-42,42}) do
