@@ -6,6 +6,7 @@ local Marketplace=game:GetService("MarketplaceService")
 local SoundService=game:GetService("SoundService")
 local RunService=game:GetService("RunService")
 local UIS=game:GetService("UserInputService")
+local TweenService=game:GetService("TweenService")
 local p=Players.LocalPlayer
 local cfg=require(RS.Shared.GameConfig)
 local rem=RS:WaitForChild("EclipseRemotes")
@@ -42,6 +43,7 @@ local function pageTabs(items,selected,fn)
 end
 local function show(name) activePage=name;panel.Visible=true;title.Text=name:upper();clear();for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end end
 local function syncSettings()
+ for _,groupName in ipairs({"EclipseEffects","EclipseMusic","EclipseCombat"}) do local g=SoundService:FindFirstChild(groupName);if not g then g=Instance.new("SoundGroup");g.Name=groupName;g.Parent=SoundService end;g.Volume=groupName=="EclipseEffects" and settings.sfx or groupName=="EclipseMusic" and settings.music or settings.combat end
  p:SetAttribute("EclipseSetting_damage",settings.damage);p:SetAttribute("EclipseSetting_shake",settings.shake)
  scale.Scale=settings.scale
  Lighting.GlobalShadows=settings.shadows
@@ -53,10 +55,7 @@ local function syncSettings()
  for _,d in ipairs(workspace:GetDescendants()) do
   if d:IsA("ParticleEmitter") and (string.find(string.lower(d.Name),"smoke") or string.find(string.lower(d.Name),"debris")) then d.Enabled=settings.smoke end
  end
- for _,groupName in ipairs({"EclipseEffects","EclipseMusic","EclipseCombat"}) do
-  local g=SoundService:FindFirstChild(groupName);if not g then g=Instance.new("SoundGroup");g.Name=groupName;g.Parent=SoundService end
-  g.Volume=groupName=="EclipseEffects" and settings.sfx or groupName=="EclipseMusic" and settings.music or settings.combat
- end
+ for _,screen in ipairs(pg:GetChildren()) do if screen:IsA("ScreenGui") and screen~=gui then local u=screen:FindFirstChildOfClass("UIScale") or Instance.new("UIScale");u.Parent=screen;u.Scale=settings.scale end end
 end
 local rainPart
 local function updateRain()
@@ -87,6 +86,7 @@ renderSettings=function(tab)
  table.insert(rows,{"Escala da interface • "..string.format("%.2f",settings.scale),function() settings.scale=settings.scale>=1.3 and .75 or math.min(1.35,settings.scale+.1);saveSettings();renderSettings(tab) end})
  for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
 end
+local renderVoice
 local function renderCollection(tab)
  show("COLEÇÃO");pageTabs({"Emotes","Skins","Títulos","Vitórias"},tab,function(n) renderCollection(n) end)
  local rows={}
@@ -111,6 +111,7 @@ local function renderCollection(tab)
    local owned=table.find(inventory.flashes,v[2])~=nil;table.insert(rows,{v[1].." • "..(owned and (inventory.equippedFlash==v[2] and "Equipado" or "Equipar") or v[3].." moedas"),function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=v[2]}) end})
   end
  end
+ if tab=="Emotes" then table.insert(rows,{"Frases dos lutadores • abrir",function() if renderVoice then renderVoice() end end}) end
  for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
 end
 local function renderShop(tab)
@@ -165,7 +166,7 @@ local function renderCharacters(query)
 end
 local rankingRows={}
 local function renderRanking() show("RANKING GLOBAL");if #rankingRows==0 then text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34)) else for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.Value or v.value or 0).." KOs",function() end) end end end
-local function renderVoice()
+renderVoice=function()
  show("FRASES DO ECLIPSE");local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!","Meu brilho encerra esta batalha!","A arena reconhece meu poder!"}
  for i,v in ipairs(lines) do row((i-1)*43,v,function() act:FireServer("VoiceLine",{index=i}) end) end
 end
@@ -174,6 +175,7 @@ local function renderRules()
  for i,v in ipairs(rules) do text(body,v,UDim2.fromOffset(5,(i-1)*48),UDim2.new(1,-10,0,42)) end
 end
 local saveSettingsLocal
+task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15);if old then local nav=old:FindFirstChild("TopPill");if nav then nav.Visible=false end end end)
 local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
 for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
  if n=="Personagens" or n=="Buscar lutador" then renderCharacters("")
@@ -181,7 +183,7 @@ for i,n in ipairs(names) do button(top,n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,
  elseif n=="Configurações" then renderSettings("Geral")
  elseif n=="Emotes" then renderCollection("Emotes")
  elseif n=="Ranking" then renderRanking()
- elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock");if lock then lock:Activate() else title.Text="Layout sem botão de trava disponível." end
+ elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock",true);if lock then local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true);if cfgPanel then cfgPanel.Visible=true end;lock:Activate() else title.Text="Layout sem botão de trava disponível." end
  elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
  end
 end) end
@@ -206,8 +208,8 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
   if ch then local tilt=b=="Dance" and .42 or b=="Taunt" and -.55 or b=="Power" and .7 or -.3
    for _,m in ipairs(ch:GetDescendants()) do if m:IsA("Motor6D") and (m.Name=="LeftShoulder" or m.Name=="RightShoulder" or m.Name=="Waist" or m.Name=="Root") then
     local sign=m.Name=="LeftShoulder" and -1 or 1;local original=m.Transform
-    local tw=game:GetService("TweenService"):Create(m,TweenInfo.new(.25,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(tilt*sign,0,tilt)});tw:Play()
-    task.delay(1.1,function() if m.Parent then game:GetService("TweenService"):Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
+    local tw=TweenService:Create(m,TweenInfo.new(.25,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Transform=CFrame.Angles(tilt*sign,0,tilt)});tw:Play()
+    task.delay(1.1,function() if m.Parent then TweenService:Create(m,TweenInfo.new(.3),{Transform=original}):Play() end end)
    end end
   end
  elseif k=="VictoryFlash" then
