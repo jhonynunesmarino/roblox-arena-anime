@@ -8,6 +8,12 @@ Config.MaxCombo = 4
 Config.ComboReset = 1.05
 Config.M1Cooldown = 0.29
 Config.DashCooldown = 2.4
+Config.EvasionMax = 100
+Config.EvasionRegenPerHit = 12
+Config.EvasionRegenPerSecond = 7
+Config.EvasionCancelCost = 35
+Config.FrontDashDamage = 10
+Config.FrontDashCooldown = 5
 Config.BlockDamageMultiplier = 0.18
 Config.ParryWindow = 0.28
 Config.BlockMaxDuration = 3
@@ -16,6 +22,13 @@ Config.CharacterSwitchCooldown = 10
 Config.CharacterCombatLockout = 5
 Config.SpawnSafeRadius = 14
 Config.AwakeningThreshold = 100
+Config.UltimateCooldown = 90
+Config.UltimateDuration = 6
+Config.SpecialCooldown = 18
+Config.HealthRegenDelay = 7
+Config.HealthRegenPerSecond = 3
+Config.SprintSpeed = 24
+Config.WalkSpeed = 16
 Config.RemoteRate = 16
 Config.RemoteWindow = 2
 Config.RoundDuration = 180
@@ -36,8 +49,10 @@ Config.Characters = {
     Kael = {
         DisplayName = "Kael Vórtice",
         Role = "Mobilidade • pressão",
-        Accent = Color3.fromRGB(80, 205, 255),
+        Accent = Color3.fromRGB(65, 220, 225),
         M1Damage = 5,
+        Special = { Name = "Ruptura do Vendaval", Damage = 24, Radius = 17 },
+        Ultimate = { Name = "Olho do Eclipse", Damage = 38, Radius = 32, Color = Color3.fromRGB(65, 220, 225) },
         Skills = {
             { Name = "Corte de Brisa", Damage = 15, Range = 13, Cooldown = 6, Shape = "Box", Size = Vector3.new(9, 6, 12), Knockback = 42 },
             { Name = "Passo Ciclone", Damage = 12, Range = 15, Cooldown = 9, Shape = "Radius", Radius = 11, Knockback = 54 },
@@ -49,8 +64,10 @@ Config.Characters = {
     Mira = {
         DisplayName = "Mira Solaris",
         Role = "Equilíbrio • suporte",
-        Accent = Color3.fromRGB(255, 190, 75),
+        Accent = Color3.fromRGB(255, 195, 75),
         M1Damage = 4,
+        Special = { Name = "Nova Radiante", Damage = 22, Radius = 19 },
+        Ultimate = { Name = "Coroa do Eclipse", Damage = 34, Radius = 30, Color = Color3.fromRGB(255, 195, 75) },
         Skills = {
             { Name = "Raio Âmbar", Damage = 18, Range = 62, Cooldown = 7, Shape = "Projectile", Knockback = 28 },
             { Name = "Halo Solar", Damage = 13, Range = 13, Cooldown = 10, Shape = "Radius", Radius = 12, Knockback = 34 },
@@ -62,8 +79,10 @@ Config.Characters = {
     Rook = {
         DisplayName = "Rook Gravital",
         Role = "Força • controle",
-        Accent = Color3.fromRGB(185, 125, 255),
+        Accent = Color3.fromRGB(185, 115, 255),
         M1Damage = 7,
+        Special = { Name = "Impacto Gravitacional", Damage = 30, Radius = 15 },
+        Ultimate = { Name = "Singularidade Final", Damage = 42, Radius = 27, Color = Color3.fromRGB(185, 115, 255) },
         Skills = {
             { Name = "Punho de Basalto", Damage = 21, Range = 12, Cooldown = 7, Shape = "Box", Size = Vector3.new(10, 7, 11), Knockback = 55 },
             { Name = "Poço de Massa", Damage = 16, Range = 18, Cooldown = 11, Shape = "Radius", Radius = 13, Knockback = 28 },
