@@ -1,7 +1,7 @@
 -- Shared gameplay, roster, cosmetic, and monetization configuration.
 local Config = {}
 Config.DataStoreName = "EclipseArena_PlayerData_v1"
-Config.DataVersion = 2
+Config.DataVersion = 3
 Config.StartCoins = 250
 Config.MaxCoins = 2000000
 Config.MaxCombo = 4
