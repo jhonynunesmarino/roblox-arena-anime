@@ -33,7 +33,7 @@ local tabs=Instance.new("Frame");tabs.Position=UDim2.fromOffset(10,42);tabs.Size
 local body=Instance.new("ScrollingFrame");body.Position=UDim2.fromOffset(10,82);body.Size=UDim2.new(1,-20,1,-92);body.BackgroundTransparency=1;body.BorderSizePixel=0;body.ScrollBarThickness=5;body.AutomaticCanvasSize=Enum.AutomaticSize.Y;body.CanvasSize=UDim2.new();body.Parent=panel
 local inventory={titles={"Rookie"},emotes={},skins={},flashes={},equippedTitle="Rookie",equippedEmote="",equippedSkin="",equippedFlash=""}
 local settings={damage=true,shake=true,auto=false,scale=1,sfx=.7,music=.7,combat=.8,shadows=true,smoke=true,stats=false,invert=false,gravity=false,sunset=false,dark=false,rain=false}
-local activePage="";local selectedGiftTarget=nil;local selectedGiftName="";local giftCategory="Coins";local sprint=false;local autoSprintActive=false
+local activePage="";local activeCollectionTab="Emotes";local selectedGiftTarget=nil;local selectedGiftName="";local giftCategory="Coins";local sprint=false;local autoSprintActive=false
 local function clear() for _,v in ipairs(body:GetChildren()) do v:Destroy() end end
 local function row(y,caption,fn) return button(body,caption,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn) end
 local function pageTabs(items,selected,fn)
@@ -90,6 +90,7 @@ renderSettings=function(tab)
 end
 local renderVoice
 local function renderCollection(tab)
+ activeCollectionTab=tab
  show("COLEÇÃO");pageTabs({"Emotes","Skins","Títulos","Vitórias"},tab,function(n) renderCollection(n) end)
  local rows={}
  if tab=="Emotes" then
@@ -205,7 +206,7 @@ task.spawn(function() local stats=p:WaitForChild("leaderstats",20);local coins=s
 button(panel,"REGRAS DO JOGO",UDim2.new(0,10,1,-36),UDim2.new(.5,-15,0,28),renderRules)
 notify.OnClientEvent:Connect(function(k,a,b,c,d)
  if k=="ClientSettings" and typeof(a)=="table" then for key,value in pairs(a) do settings[key]=value end;saveSettingsLocal()
- elseif k=="CollectionData" and typeof(a)=="table" then inventory=a
+ elseif k=="CollectionData" and typeof(a)=="table" then inventory=a;if activePage=="COLEÇÃO" then renderCollection(activeCollectionTab) end
  elseif k=="Message" then title.Text=tostring(a)
  elseif k=="GiftOffer" then
   show("CONFIRMAR PRESENTE");text(body,"De: "..tostring(b).." • "..tostring(c).." ("..tostring(d)..")",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,42))
