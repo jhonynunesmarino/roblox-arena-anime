@@ -108,15 +108,16 @@ local healthInfo = makeLabel(statusPanel, "HP 100%  •  ECLIPSE 0%",
 
 local scorePanel = makePanel("ScorePanel", UDim2.fromOffset(178, 164),
     UDim2.new(1, -188, 0, 8))
-makeLabel(scorePanel, "PLACAR FFA", UDim2.new(1, -12, 0, 20),
+makeLabel(scorePanel, "PLACAR", UDim2.new(1, -12, 0, 20),
     UDim2.fromOffset(6, 3), Color3.fromRGB(255, 210, 125), 13)
 local scoreText = makeLabel(scorePanel, "KOs 0  •  Streak 0",
     UDim2.new(1, -12, 0, 20), UDim2.fromOffset(6, 25), nil, 12)
 local roundText = makeLabel(scorePanel, "Aguardando rodada",
     UDim2.new(1, -12, 0, 28), UDim2.fromOffset(6, 47), Color3.fromRGB(255, 225, 165), 12)
-local globalText = makeLabel(scorePanel, "TOP GLOBAL
-Carregando...",
-    UDim2.new(1, -12, 0, 43), UDim2.fromOffset(6, 77), Color3.fromRGB(145, 220, 235), 10)
+local modeText = makeLabel(scorePanel, "FFA • KOs 0",
+    UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 75), Color3.fromRGB(150, 230, 220), 11)
+local globalText = makeLabel(scorePanel, "TOP GLOBAL\nCarregando...",
+    UDim2.new(1, -12, 0, 48), UDim2.fromOffset(6, 98), Color3.fromRGB(145, 220, 235), 10)
 globalText.TextYAlignment = Enum.TextYAlignment.Top
 
 local missionText = makeLabel(gui, "MISSÃO 0/10 KOs",
