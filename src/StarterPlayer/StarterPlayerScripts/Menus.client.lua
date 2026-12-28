@@ -130,14 +130,25 @@ local function renderShop(tab)
   local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text="Coins"
   local idBox=input(body,"ID do item (se for presente de item)",UDim2.fromOffset(4,132),UDim2.new(1,-8,0,34))
   local selected=text(body,"Destinatário: nenhum",UDim2.fromOffset(4,172),UDim2.new(1,-8,0,28))
-  local y=205
+  local categories={"Coins","Emote","Skin","Title","Flash"}
+  for i,cat in ipairs(categories) do button(body,cat,UDim2.new((i-1)/5,2,0,205),UDim2.new(.2,-4,0,30),function() categoryBox.Text=cat end) end
+  local y=242
+  text(body,"Destinatário",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
   for _,target in ipairs(Players:GetPlayers()) do if target~=p then
    row(y,"Selecionar "..target.DisplayName.."  (@"..target.Name..")",function() selectedGiftTarget=target.UserId;selected.Text="Destinatário: "..target.DisplayName end);y+=42
   end end
+  text(body,"Itens que você possui • toque para selecionar",UDim2.fromOffset(4,y),UDim2.new(1,-8,0,22));y+=24
+  local choices={}
+  if categoryBox.Text=="Emote" then for _,id in ipairs(inventory.emotes) do table.insert(choices,id) end
+  elseif categoryBox.Text=="Skin" then for _,id in ipairs(inventory.skins) do table.insert(choices,id) end
+  elseif categoryBox.Text=="Title" then for _,id in ipairs(inventory.titles) do table.insert(choices,id) end
+  elseif categoryBox.Text=="Flash" then for _,id in ipairs(inventory.flashes) do table.insert(choices,id) end end
+  for _,id in ipairs(choices) do row(y,"Selecionar item • "..id,function() idBox.Text=id end);y+=40 end
   row(y,"CONFIRMAR E ENVIAR PRESENTE",function()
    if not selectedGiftTarget then title.Text="Escolha um destinatário primeiro.";return end
    local cat=categoryBox.Text;local amount=tonumber(amountBox.Text) or 0
    if cat~="Coins" and cat~="Emote" and cat~="Skin" and cat~="Title" and cat~="Flash" then title.Text="Tipo de presente inválido.";return end
+   if cat~="Coins" and idBox.Text=="" then title.Text="Selecione um item da sua coleção.";return end
    act:FireServer("GiftOffer",{target=selectedGiftTarget,category=cat,amount=amount,id=idBox.Text})
   end)
  end
