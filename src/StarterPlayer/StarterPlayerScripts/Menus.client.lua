@@ -49,6 +49,7 @@ local function syncSettings()
  grade.Saturation=settings.invert and -0.9 or 0;grade.Contrast=settings.dark and .32 or 0
  grade.TintColor=settings.sunset and Color3.fromRGB(255,190,145) or Color3.new(1,1,1)
  local fov=workspace.CurrentCamera;if fov then fov.FieldOfView=settings.gravity and 73 or 70 end
+ for _,obj in ipairs(game:GetDescendants()) do if obj:IsA("Sound") then local n=string.lower(obj.Name);local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and "EclipseCombat" or "EclipseEffects";local g=SoundService:FindFirstChild(group);if g then obj.SoundGroup=g end end end
  for _,d in ipairs(workspace:GetDescendants()) do
   if d:IsA("ParticleEmitter") and (string.find(string.lower(d.Name),"smoke") or string.find(string.lower(d.Name),"debris")) then d.Enabled=settings.smoke end
  end
@@ -123,6 +124,7 @@ local function renderShop(tab)
   local rows={};for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do local pass=cfg.Gamepasses[key];table.insert(rows,{pass.DisplayName.." • "..pass.Price.." Robux",function() Marketplace:PromptGamePassPurchase(p,pass.Id) end}) end
   for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
  elseif tab=="Presentear" then
+  selectedGiftTarget=nil
   text(body,"1. Escolha o destinatário abaixo. 2. Selecione moedas ou item. 3. Confirme o envio; o outro jogador precisará aceitar.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,48))
   local amountBox=input(body,"Quantidade de moedas (1 a 1000)",UDim2.fromOffset(4,52),UDim2.new(1,-8,0,34))
   local categoryBox=input(body,"Tipo: Coins / Emote / Skin / Title / Flash",UDim2.fromOffset(4,92),UDim2.new(1,-8,0,34));categoryBox.Text="Coins"
@@ -203,6 +205,7 @@ notify.OnClientEvent:Connect(function(k,a,b,c,d)
  end
 end)
 local statsLabel=text(gui,"",UDim2.new(1,-150,0,50),UDim2.fromOffset(140,40));statsLabel.Position=UDim2.new(1,-145,0,52);statsLabel.Visible=false
+workspace.DescendantAdded:Connect(function(obj) if obj:IsA("ParticleEmitter") and not settings.smoke and (string.find(string.lower(obj.Name),"smoke") or string.find(string.lower(obj.Name),"debris")) then obj.Enabled=false end end)
 local last=0;local frames=0
 RunService.RenderStepped:Connect(function(dt)
  frames+=1;if os.clock()-last>=1 then
