@@ -107,7 +107,7 @@ function S.Handle(p,k,v,r)
   if pendingBySender[p] and pendingBySender[p].expires>now then tell(r,p,"Você já tem um presente aguardando resposta.");return end
   if target and pendingGifts[target] and pendingGifts[target].expires<=now then pendingGifts[target]=nil end
   if not target or not Data.Get(target) or target==p or pendingGifts[target] or (now-(giftCooldown[p] or 0)<12) then tell(r,p,"Destinatário indisponível.");return end
-  if category=="Coins" then if amount<1 or amount>1000 or d.Coins<amount then tell(r,p,"Quantidade inválida ou saldo insuficiente.");return end
+  if category=="Coins" then local td=Data.Get(target);if amount<1 or amount>1000 or d.Coins<amount or not td or td.Coins+amount>Config.MaxCoins then tell(r,p,"Quantidade inválida, saldo insuficiente ou destinatário no limite de moedas.");return end
   else
    local _,field=catalog(category);if not field or typeof(id)~="string" or #id>32 or not owns(d,field,id) then tell(r,p,"Item não disponível para presente.");return end
    local td=Data.Get(target);if not td or owns(td,field,id) then tell(r,p,"O destinatário já possui este item.");return end
@@ -121,7 +121,7 @@ function S.Handle(p,k,v,r)
   local from=offer.from;local fd=from and from.Parent and Data.Get(from)
   if os.clock()>offer.expires or not fd then tell(r,p,"Pedido expirado.");return end
   if offer.category=="Coins" then
-   if fd.Coins<offer.amount then tell(r,p,"Saldo do remetente mudou; presente cancelado.");return end
+   if fd.Coins<offer.amount or d.Coins+offer.amount>Config.MaxCoins then tell(r,p,"Saldo mudou ou destinatário atingiu o limite; presente cancelado.");return end
    fd.Coins-=offer.amount;d.Coins=math.min(Config.MaxCoins,d.Coins+offer.amount);syncCoins(from,fd);syncCoins(p,d)
   else
    local _,field=catalog(offer.category);if not field or not owns(fd,field,offer.id) or owns(d,field,offer.id) then tell(r,p,"Item não pode mais ser transferido.");return end
