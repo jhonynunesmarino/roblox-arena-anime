@@ -436,8 +436,8 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
     elseif kind == "CollectionBuy" or kind == "CollectionEquip" then
         if typeof(payload.category) ~= "string" or #payload.category > 12 or typeof(payload.id) ~= "string" or #payload.id > 24 then return end
     elseif kind == "PlayEmote" then if typeof(payload.id) ~= "string" or #payload.id > 24 then return end
-    elseif kind == "GiftOffer" then if typeof(payload.target) ~= "number" or typeof(payload.amount) ~= "number" then return end
-    elseif kind == "VoiceLine" then if typeof(payload.index) ~= "number" then return end
+    elseif kind == "GiftOffer" then if typeof(payload.target) ~= "number" or payload.target ~= payload.target or math.abs(payload.target) == math.huge or typeof(payload.amount) ~= "number" or payload.amount ~= payload.amount or math.abs(payload.amount) == math.huge then return end
+    elseif kind == "VoiceLine" then if typeof(payload.index) ~= "number" or payload.index ~= payload.index or math.abs(payload.index) == math.huge then return end
     elseif kind == "SaveSettings" then if typeof(payload.settings) ~= "table" then return end
     elseif kind == "Block" or kind == "Sprint" then
         if typeof(payload.enabled) ~= "boolean" then return end
