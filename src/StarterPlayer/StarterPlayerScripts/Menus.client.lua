@@ -81,7 +81,7 @@ renderSettings=function(tab)
  if tab=="Geral" then addToggle(rows,"Contador de dano","damage");addToggle(rows,"Tremor de tela","shake");addToggle(rows,"Correr automático","auto")
  elseif tab=="Controles" then table.insert(rows,{"Correr automático • "..(settings.auto and "ON" or "OFF"),function() settings.auto=not settings.auto;saveSettings();renderSettings("Controles") end});table.insert(rows,{"Bloqueio de layout: use o botão superior para travar/destravar",function() end})
  elseif tab=="Áudio" then
-  for _,v in ipairs({{"Efeitos","sfx"},{"Música","music"},{"Combate","combat"}}) do table.insert(rows,{v[1].." • "..math.floor(settings[v[2]]*100).."%",function() settings[v[2]]=settings[v[2]]<=0 and 1 or math.max(0,settings[v[2]]-.1);saveSettings();renderSettings("Áudio") end}) end
+  for _,v in ipairs({{"Efeitos","sfx"},{"Música","music"},{"Combate","combat"}}) do local settingName,settingKey=v[1],v[2];table.insert(rows,{settingName.." • "..math.floor(settings[settingKey]*100).."%",function() settings[settingKey]=settings[settingKey]<=0 and 1 or math.max(0,settings[settingKey]-.1);saveSettings();renderSettings("Áudio") end}) end
  elseif tab=="Desempenho" then addToggle(rows,"Sombras","shadows");addToggle(rows,"Fumaça de destruição","smoke");addToggle(rows,"Contador FPS / ping","stats")
  elseif tab=="Diversão" then addToggle(rows,"Inverter cores","invert");addToggle(rows,"Gravidade visual (câmera)","gravity");addToggle(rows,"Pôr do sol","sunset");addToggle(rows,"Escuridão","dark");addToggle(rows,"Chuva local","rain")
  end
@@ -182,16 +182,20 @@ local saveSettingsLocal
 task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15);if old then local nav=old:FindFirstChild("TopPill");if nav then nav.Visible=false end end end)
 local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
 local shopButton
-for i,n in ipairs(names) do local navButton=button(top,n=="Loja" and "Loja ◈" or n,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
- if n=="Personagens" or n=="Buscar lutador" then renderCharacters("")
- elseif n=="Loja" then renderShop("Loja")
- elseif n=="Configurações" then renderSettings("Geral")
- elseif n=="Emotes" then renderCollection("Emotes")
- elseif n=="Ranking" then renderRanking()
- elseif n=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock",true);if lock then local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true);if cfgPanel then cfgPanel.Visible=true end;lock:Activate() else title.Text="Layout sem botão de trava disponível." end
- elseif n=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
- end
-end);if menuName=="Loja" then shopButton=navButton end end
+for i,name in ipairs(names) do
+ local menuName=name
+ local navButton=button(top,menuName=="Loja" and "Loja ◈" or menuName,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
+  if menuName=="Personagens" or menuName=="Buscar lutador" then renderCharacters("")
+  elseif menuName=="Loja" then renderShop("Loja")
+  elseif menuName=="Configurações" then renderSettings("Geral")
+  elseif menuName=="Emotes" then renderCollection("Emotes")
+  elseif menuName=="Ranking" then renderRanking()
+  elseif menuName=="Bloquear layout" then local h=pg:FindFirstChild("EclipseHUD");local lock=h and h:FindFirstChild("LayoutLock",true);if lock then local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true);if cfgPanel then cfgPanel.Visible=true end;lock:Activate() else title.Text="Layout sem botão de trava disponível." end
+  elseif menuName=="Correr" then sprint=not sprint;act:FireServer("Sprint",{enabled=sprint})
+  end
+ end)
+ if menuName=="Loja" then shopButton=navButton end
+end
 local function refreshShopBalance()
  local stats=p:FindFirstChild("leaderstats");local coins=stats and stats:FindFirstChild("Coins")
  if shopButton and coins then shopButton.Text="Loja ◈ "..tostring(coins.Value) end
