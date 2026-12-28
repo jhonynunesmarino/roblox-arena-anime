@@ -117,6 +117,7 @@ local missionLabel = createLabel(gui, "MISSÃO: 0/10 KOs", UDim2.fromOffset(190,
     UDim2.fromOffset(14, 112), Color3.fromRGB(255, 220, 135))
 
 local cooldowns = {}
+local touchSkillButtons = {}
 local dashReadyAt = 0
 local dashLabel = createLabel(gui, "Q DASH • pronto", UDim2.fromOffset(160, 26),
     UDim2.new(0, 14, 1, -42), Color3.fromRGB(155, 220, 255))
@@ -168,7 +169,8 @@ if UserInputService.TouchEnabled then
 
     for slot = 1, 4 do
         local selectedSlot = slot
-        createTouchButton(tostring(slot), UDim2.new(1, -96, 1, -(52 + (4 - slot) * 48)),
+        touchSkillButtons[selectedSlot] = createTouchButton(tostring(slot),
+            UDim2.new(1, -96, 1, -(52 + (4 - slot) * 48)),
             UDim2.fromOffset(82, 42), function()
                 actionRemote:FireServer("Skill", { slot = selectedSlot })
             end)
@@ -178,7 +180,7 @@ if UserInputService.TouchEnabled then
         actionRemote:FireServer("Awaken", {})
     end)
 
-    createTouchButton("LOJA", UDim2.fromOffset(14, 118), UDim2.fromOffset(76, 38), function()
+    createTouchButton("LOJA", UDim2.new(0, 14, 1, -82), UDim2.fromOffset(76, 38), function()
         local shop = player.PlayerGui:FindFirstChild("EclipseShop")
         if shop then
             shop.Enabled = not shop.Enabled
@@ -246,9 +248,13 @@ task.spawn(function()
 
         for slot = 1, 4 do
             local remaining = (cooldowns[slot] or 0) - os.clock()
-            skillLabels[slot].Text = remaining > 0
+            local skillText = remaining > 0
                 and string.format("%d • %.1fs", slot, remaining)
                 or (slot .. " • pronta")
+            skillLabels[slot].Text = skillText
+            if touchSkillButtons[slot] then
+                touchSkillButtons[slot].Text = skillText
+            end
         end
 
         task.wait(0.15)
