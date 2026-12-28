@@ -7,10 +7,22 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UserInputService=game:GetService("UserInputService")
 local player=Players.LocalPlayer
-local Config=require(ReplicatedStorage.Shared.GameConfig)
-local remotes=ReplicatedStorage:WaitForChild("EclipseRemotes")
-local action=remotes:WaitForChild("Action")
-local notify=remotes:WaitForChild("Notify")
+local configOk, Config = pcall(require, ReplicatedStorage.Shared.GameConfig)
+if not configOk or typeof(Config) ~= "table" then
+    warn("[EclipseHUD] GameConfig indisponível; carregando HUD em modo de segurança: " .. tostring(Config))
+    Config = {
+        Characters = {Kaito = {DisplayName = "Eclipse", Skills = {
+            {Name = "Habilidade 1", Cooldown = 1}, {Name = "Habilidade 2", Cooldown = 1},
+            {Name = "Habilidade 3", Cooldown = 1}, {Name = "Habilidade 4", Cooldown = 1},
+        }}},
+        Cosmetics = {Titles = {}},
+    }
+end
+local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes", 10)
+local actionRemote = remotes and remotes:WaitForChild("Action", 5)
+local notifyRemote = remotes and remotes:WaitForChild("Notify", 5)
+local action = actionRemote or {FireServer = function() warn("[EclipseHUD] Remote Action indisponível.") end}
+local notify = notifyRemote or Instance.new("BindableEvent")
 local touch=UserInputService.TouchEnabled
 local gui=Instance.new("ScreenGui")
 gui.Name="EclipseHUD"
@@ -426,7 +438,8 @@ end
 )
 
 -- Render notifications sent by the authoritative server.
-local conn=notify.OnClientEvent:Connect(function(kind,a,b,c)
+local notifySignal = notifyRemote and notifyRemote.OnClientEvent or notify.Event
+local conn=notifySignal:Connect(function(kind,a,b,c)
     if kind=="Timer" then
         roundText.Text=(b=="KING" and "REI DO ECLIPSE" or "FFA").." • "..tostring(a).."s"
     elseif
@@ -491,8 +504,7 @@ local conn=notify.OnClientEvent:Connect(function(kind,a,b,c)
     kind=="Tutorial" then
         local o=panel(gui,"Tutorial",UDim2.fromOffset(330,190),UDim2.new(.5,-165,.5,-95),Color3.fromRGB(20,31,42))
         label(o,"Body",
-        "BEM-VINDO À ECLIPSE ARENA\n\nM1 • Q Dash • F Bloqueio\n1–4 Skills • R Especial • G Eclipse\nUltimate durante o
-        despertar.",
+        "BEM-VINDO À ECLIPSE ARENA\n\nM1 • Q Dash • F Bloqueio\n1–4 Skills • R Especial • G Eclipse\nUltimate durante o despertar.",
         UDim2.new(1,-20,1,-55),UDim2.fromOffset(10,8),15)
         button(o,"Close","ENTENDI",UDim2.fromOffset(120,32),UDim2.new(.5,-60,1,-40),Color3.fromRGB(42,115,150),
         function() o:Destroy()
