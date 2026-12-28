@@ -92,3 +92,17 @@ Antes da abertura pública, teste DataStore/OrderedDataStore com API Services ha
 
 - **Renzo, a Voz do Eclipse:** comandos vocais de empurrão e paralisia com custo de garganta; Eclipse Total Cântico do Eclipse Silente.
 - **Elenco total:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora, Kenta, Hina e Ryuji.
+
+
+## Elenco completo — 24 lutadores originais (Lote 9)
+- **Yuki Gelo Eterno:** geada, paredes de gelo e congelamento breve de área. Eclipse Total: Glaciar do Eclipse Imóvel.
+- **Flora Eclipse Verde:** raízes de contenção e flores que drenam energia e recuperam parte da vida. Eclipse Total: Jardim Verde do Eclipse.
+- **Raiden Relâmpago:** deslocamento elétrico em zigue-zague e queda de raio. Eclipse Total: Céu Partido do Eclipse.
+- **Kenji Quadros:** golpes ritmados com interrupções muito curtas a cada segundo acerto. Eclipse Total: Animação do Eclipse Infinito.
+- **Nara Ponto Fraco:** marca um adversário; o golpe seguinte amplifica dano e quebra bloqueio. Eclipse Total: Anatomia do Eclipse.
+- **Momo Marionete:** constrói uma marionete mecânica temporária que persegue e ataca o alvo. Eclipse Total: Parada Mecânica do Eclipse.
+- **Saki Olho de Águia:** tiros de longo alcance; disparo carregado atravessa uma linha de alvos. Eclipse Total: Linha Longa do Eclipse.
+- **Kaito Maré:** ondas de repulsão e redemoinho de contenção temporária. Eclipse Total: Oceano Noturno do Eclipse.
+- A seleção agora contém 24 cards em grade rolável e campo de busca por nome, título, função ou descrição.
+- Os novos lutadores têm quatro skills, especial, despertar, Eclipse Total, cores e acessórios visuais gerados por código. Mecânicas novas são processadas no servidor.
+- Balanceamento inicial usa cooldowns de 7–18s, controles breves e dano por pulso reduzido. Ajuste final depende de teste PvP, ping e hitboxes.

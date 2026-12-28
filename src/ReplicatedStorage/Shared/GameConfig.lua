@@ -105,6 +105,47 @@ Config.Characters = {
  {Name="Fissura de Lava",Damage=19,Range=16,Cooldown=10,Shape="LavaPool",Radius=13,Duration=3,TickDamage=4,Knockback=38},
  {Name="Erupção",Damage=22,Range=16,Cooldown=13,Shape="DelayedRadius",Radius=16,Delay=.8,Knockback=54},
  {Name="Chuva de Magma",Damage=26,Range=18,Cooldown=18,Shape="LavaPool",Radius=16,Duration=3.5,TickDamage=5,Knockback=48}},Awakening={Name="Manto do Vulcão",Duration=18,DamageMultiplier=1.3}},
+
+ Yuki={DisplayName="Yuki Gelo Eterno",Title="Guardião da Geada",Description="Controla gelo, congela áreas e ergue paredes defensivas de curta duração.",Role="Controle • gelo",Costume="Geada",Accent=Color3.fromRGB(125,220,255),M1Damage=5,Special={Name="Coroa de Neve",Damage=20,Radius=18},Ultimate={Name="Glaciar do Eclipse Imóvel",Damage=36,Radius=28,Color=Color3.fromRGB(125,220,255)},Skills={
+ {Name="Lança de Geada",Damage=17,Range=48,Cooldown=7,Shape="Projectile",Knockback=32},
+ {Name="Parede Boreal",Damage=8,Range=12,Cooldown=13,Shape="IceWall",Duration=4.5,Radius=12,Knockback=18},
+ {Name="Congelamento de Área",Damage=15,Range=16,Cooldown=14,Shape="FreezeField",Radius=14,Duration=1.15,Knockback=0},
+ {Name="Estilhaço Glacial",Damage=24,Range=16,Cooldown=18,Shape="DelayedRadius",Radius=15,Delay=.8,Knockback=46}},Awakening={Name="Inverno Sem Fim",Duration=18,DamageMultiplier=1.28}},
+ Flora={DisplayName="Flora Eclipse Verde",Title="Jardineira do Vazio",Description="Raízes prendem adversários e flores drenam energia em pulsos controlados.",Role="Armadilha • drenagem",Costume="Botânica",Accent=Color3.fromRGB(95,210,125),M1Damage=5,Special={Name="Flor do Crepúsculo",Damage=22,Radius=17},Ultimate={Name="Jardim Verde do Eclipse",Damage=38,Radius=28,Color=Color3.fromRGB(95,210,125)},Skills={
+ {Name="Raízes Rasteiras",Damage=16,Range=17,Cooldown=9,Shape="RootSnare",Radius=15,Duration=1.25,Knockback=0},
+ {Name="Espinho Veloz",Damage=18,Range=48,Cooldown=7,Shape="Projectile",Knockback=34},
+ {Name="Flor Drenante",Damage=14,Range=16,Cooldown=13,Shape="DrainBloom",Radius=14,Duration=3,Heal=7,Knockback=0},
+ {Name="Cipó Ascendente",Damage=24,Range=16,Cooldown=18,Shape="Radius",Radius=15,Knockback=50}},Awakening={Name="Floração Sombria",Duration=18,DamageMultiplier=1.27}},
+ Raiden={DisplayName="Raiden Relâmpago",Title="Condutor da Tempestade",Description="Dashes elétricos em zigue-zague e descargas que atingem uma área marcada.",Role="Velocidade • elétrico",Costume="Condutor",Accent=Color3.fromRGB(255,225,85),M1Damage=5,Special={Name="Pulso de Trovão",Damage=22,Radius=17},Ultimate={Name="Céu Partido do Eclipse",Damage=39,Radius=29,Color=Color3.fromRGB(255,225,85)},Skills={
+ {Name="Zigue-Zague Voltaico",Damage=17,Range=19,Cooldown=8,Shape="ElectricDash",Knockback=42},
+ {Name="Arco Condutor",Damage=18,Range=45,Cooldown=9,Shape="Projectile",Knockback=35},
+ {Name="Queda do Raio",Damage=23,Range=17,Cooldown=13,Shape="LightningStrike",Radius=13,Delay=.65,Knockback=52},
+ {Name="Passo de Centelha",Damage=21,Range=15,Cooldown=17,Shape="ElectricDash",Knockback=55}},Awakening={Name="Circuito Celeste",Duration=18,DamageMultiplier=1.29}},
+ Kenji={DisplayName="Kenji Quadros",Title="Ritmo em Quadros",Description="Ataques ritmados encadeiam instantes de congelamento sem travar o combate indefinidamente.",Role="Ritmo • interrupção",Costume="Quadros",Accent=Color3.fromRGB(185,160,255),M1Damage=5,Special={Name="Sequência de 24 Quadros",Damage=22,Radius=16},Ultimate={Name="Animação do Eclipse Infinito",Damage=37,Radius=27,Color=Color3.fromRGB(185,160,255)},Skills={
+ {Name="Corte em Quatro Quadros",Damage=17,Range=13,Cooldown=7,Shape="FrameStrike",Frames=4,Knockback=34},
+ {Name="Ritmo Suspenso",Damage=18,Range=15,Cooldown=10,Shape="FrameStrike",Frames=3,Knockback=38},
+ {Name="Passo Intercalado",Damage=15,Range=16,Cooldown=12,Shape="ElectricDash",Knockback=36},
+ {Name="Fecho de Sequência",Damage=25,Range=15,Cooldown=18,Shape="FrameStrike",Frames=5,Knockback=48}},Awakening={Name="Cadência Perfeita",Duration=18,DamageMultiplier=1.28}},
+ Nara={DisplayName="Nara Ponto Fraco",Title="Leitora de Fissuras",Description="Marca a abertura de um alvo; o próximo golpe quebra a defesa e causa dano extra.",Role="Precisão • quebra-defesa",Costume="Fissura",Accent=Color3.fromRGB(255,135,105),M1Damage=5,Special={Name="Ruptura Cirúrgica",Damage=24,Radius=15},Ultimate={Name="Anatomia do Eclipse",Damage=38,Radius=27,Color=Color3.fromRGB(255,135,105)},Skills={
+ {Name="Leitura de Abertura",Damage=5,Range=42,Cooldown=9,Shape="WeakPointMark",Duration=6,Knockback=0},
+ {Name="Estocada na Fissura",Damage=23,Range=15,Cooldown=9,Shape="WeakPointStrike",Knockback=45},
+ {Name="Quebra de Guarda",Damage=18,Range=13,Cooldown=12,Shape="GuardBreak",Knockback=40},
+ {Name="Ponto de Ruptura",Damage=27,Range=16,Cooldown=18,Shape="WeakPointStrike",Knockback=52}},Awakening={Name="Visão da Falha",Duration=18,DamageMultiplier=1.28}},
+ Momo={DisplayName="Momo Marionete",Title="Mecânica de Combate",Description="Comanda uma marionete-robô que acompanha a piloto e pressiona o alvo por tempo limitado.",Role="Dupla • pressão",Costume="Engenheira",Accent=Color3.fromRGB(245,145,205),M1Damage=5,Special={Name="Sincronia de Aço",Damage=22,Radius=17},Ultimate={Name="Parada Mecânica do Eclipse",Damage=38,Radius=28,Color=Color3.fromRGB(245,145,205)},Skills={
+ {Name="Marionete: Investida",Damage=18,Range=18,Cooldown=12,Shape="Puppet",Duration=8,Knockback=36},
+ {Name="Comando: Rajada",Damage=17,Range=42,Cooldown=9,Shape="PuppetShot",Knockback=32},
+ {Name="Braço Articulado",Damage=19,Range=14,Cooldown=10,Shape="Box",Size=Vector3.new(10,7,14),Knockback=44},
+ {Name="Protocolo de Dupla",Damage=24,Range=18,Cooldown=18,Shape="Puppet",Duration=9,Knockback=48}},Awakening={Name="Sincronia Autônoma",Duration=18,DamageMultiplier=1.27}},
+ Saki={DisplayName="Saki Olho de Águia",Title="Atiradora do Horizonte",Description="Dispara energia a longa distância; o tiro carregado atravessa alvos alinhados.",Role="Atiradora • alcance",Costume="Águia",Accent=Color3.fromRGB(120,205,235),M1Damage=4,Special={Name="Rajada do Horizonte",Damage=23,Radius=17},Ultimate={Name="Linha Longa do Eclipse",Damage=40,Radius=30,Color=Color3.fromRGB(120,205,235)},Skills={
+ {Name="Disparo de Precisão",Damage=17,Range=95,Cooldown=7,Shape="PiercingShot",Knockback=28},
+ {Name="Marca de Mira",Damage=8,Range=90,Cooldown=10,Shape="WeakPointMark",Duration=5,Knockback=0},
+ {Name="Tiro Carregado",Damage=25,Range=110,Cooldown=15,Shape="PiercingShot",Charged=true,Knockback=42},
+ {Name="Chuva de Vetores",Damage=22,Range=85,Cooldown=18,Shape="Projectile",Knockback=45}},Awakening={Name="Foco do Horizonte",Duration=18,DamageMultiplier=1.28}},
+ KaitoMare={DisplayName="Kaito Maré",Title="Condutor das Marés",Description="Ondas de água empurram adversários e redemoinhos os mantêm presos por instantes.",Role="Água • controle",Costume="Maré",Accent=Color3.fromRGB(65,175,225),M1Damage=5,Special={Name="Maré de Retorno",Damage=22,Radius=18},Ultimate={Name="Oceano Noturno do Eclipse",Damage=39,Radius=29,Color=Color3.fromRGB(65,175,225)},Skills={
+ {Name="Onda de Recuo",Damage=17,Range=18,Cooldown=8,Shape="WaterWave",Radius=16,Knockback=62},
+ {Name="Jato de Maré",Damage=18,Range=55,Cooldown=9,Shape="Projectile",Knockback=34},
+ {Name="Redemoinho Cativo",Damage=14,Range=18,Cooldown=14,Shape="Whirlpool",Radius=15,Duration=2.5,Knockback=0},
+ {Name="Ruptura Oceânica",Damage=25,Range=17,Cooldown=18,Shape="WaterWave",Radius=17,Knockback=58}},Awakening={Name="Maré Absoluta",Duration=18,DamageMultiplier=1.28}},
 }
 
 Config.Cosmetics = {

@@ -35,6 +35,14 @@ local function stateFor(player)
             ruleZoneRadius = 0,
             rulePenaltyAt = 0,
             daichiHealAt = 0,
+            weakTargetId = nil,
+            weakUntil = 0,
+            frameCount = 0,
+            frameTargetAt = {},
+            puppetUntil = 0,
+            puppetModel = nil,
+            puppetLastStrike = 0,
+
             rateAt = os.clock(),
             rateCount = 0,
             stunnedUntil = 0,
@@ -281,6 +289,15 @@ local function damage(attacker, targetModel, amount, knockback, ragdollDuration,
             remote:FireClient(attacker, "Message", "Regra violada: a zona cobra seu preço!")
             break
         end
+    end
+    if attackerState.weakTargetId ~= nil and attackerState.weakTargetId == (targetPlayer and targetPlayer.UserId or targetModel:GetAttribute("CombatTargetId"))
+        and attackerState.weakUntil > os.clock() then
+        finalDamage *= 1.55
+        if targetState then targetState.block = false end
+        targetModel:SetAttribute("BlockBroken", true)
+        attackerState.weakTargetId = nil
+        attackerState.weakUntil = 0
+        burst(remote,targetRoot.Position,Color3.fromRGB(255,150,105),10)
     end
     if os.clock() < attackerState.awakeningUntil then
         local kit = Config.Characters[attacker:GetAttribute("SelectedCharacter") or "Kaito"]
@@ -665,7 +682,129 @@ function Combat.Handle(player, action, payload, remote)
                 task.wait(1)
             end end)
             burst(remote,center,skillColor,skill.Radius)
-        elseif skill.Shape == "Barrier" then
+        elseif skill.Shape == "IceWall" then
+            local center=root.Position+root.CFrame.LookVector*(skill.Radius*.55)
+            local wall=Instance.new("Part");wall.Name="YukiIceWall";wall.Size=Vector3.new(skill.Radius*1.7,10,1.4)
+            wall.CFrame=CFrame.lookAt(center+Vector3.new(0,4,0),center+root.CFrame.LookVector);wall.Anchored=true;wall.CanCollide=true
+            wall.Material=Enum.Material.Ice;wall.Color=skillColor;wall.Transparency=.22;wall.Parent=workspace
+            game:GetService("Debris"):AddItem(wall,skill.Duration or 4)
+            burst(remote,center,skillColor,10)
+            for _,target in ipairs(targetsInRadius(player,center,5)) do damage(player,target,skillDamage,skill.Knockback,.3,remote) end
+        elseif skill.Shape == "FreezeField" or skill.Shape == "RootSnare" then
+            local center=root.Position+root.CFrame.LookVector*5
+            effect(remote,"Wave",center,skillColor,skill.Radius*2,.35)
+            for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do
+                damage(player,target,skillDamage,skill.Knockback,.3,remote)
+                local tp=Players:GetPlayerFromCharacter(target)
+                if tp then local ts=stateFor(tp);ts.stunnedUntil=math.max(ts.stunnedUntil,now+(skill.Duration or 1)) end
+            end
+        elseif skill.Shape == "DrainBloom" then
+            local center=root.Position+root.CFrame.LookVector*5
+            local flower=Instance.new("Part");flower.Name="FloraDrainBloom";flower.Shape=Enum.PartType.Ball;flower.Size=Vector3.new(3,3,3)
+            flower.CFrame=CFrame.new(center);flower.Anchored=true;flower.CanCollide=false;flower.Material=Enum.Material.Neon;flower.Color=skillColor;flower.Parent=workspace
+            game:GetService("Debris"):AddItem(flower,skill.Duration or 3)
+            task.spawn(function() local finish=os.clock()+(skill.Duration or 3);while flower.Parent and os.clock()<finish do
+                local drained=0
+                for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do if damage(player,target,skillDamage/3,0,.1,remote) then drained+=1 end end
+                humanoid.Health=math.min(humanoid.MaxHealth,humanoid.Health+(skill.Heal or 5)*math.min(drained,2))
+                task.wait(1)
+            end end)
+        elseif skill.Shape == "ElectricDash" then
+            local start=root.Position
+            local right=root.CFrame.RightVector
+            for step=1,3 do
+                local side=(step%2==0 and -1 or 1)*5
+                local destination=root.Position+root.CFrame.LookVector*(skill.Range/3)+right*side
+                if validArenaPosition(character,destination) then root.CFrame=CFrame.lookAt(destination,destination+root.CFrame.LookVector) end
+                for _,target in ipairs(targetsInRadius(player,root.Position,5)) do damage(player,target,skillDamage/3,skill.Knockback*powerMultiplier/2,.25,remote) end
+            end
+            effect(remote,"Beam",start,skillColor,(root.Position-start).Magnitude,.25)
+            burst(remote,root.Position,skillColor,8)
+        elseif skill.Shape == "LightningStrike" then
+            local center=root.Position+root.CFrame.LookVector*7
+            effect(remote,"Beam",center+Vector3.new(0,28,0),skillColor,28,skill.Delay or .6)
+            task.delay(skill.Delay or .6,function() if character.Parent then burst(remote,center,skillColor,skill.Radius)
+                for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,1,remote) end
+            end end)
+        elseif skill.Shape == "FrameStrike" then
+            state.frameCount=(state.frameCount or 0)+1
+            local frame=root.CFrame*CFrame.new(0,0,-skill.Range/2)
+            local targets=targetsInBox(player,frame,Vector3.new(11,8,skill.Range))
+            for _,target in ipairs(targets) do
+                damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.35,remote)
+                local tp=Players:GetPlayerFromCharacter(target)
+                if tp and (state.frameCount%2==0) then local ts=stateFor(tp);ts.stunnedUntil=math.max(ts.stunnedUntil,now+.22) end
+            end
+            effect(remote,"Slash",frame.Position,skillColor,skill.Range,.18)
+        elseif skill.Shape == "WeakPointMark" then
+            local nearest,nearestDistance
+            for _,target in ipairs(targetsInRadius(player,root.Position,skill.Range)) do local tr=target:FindFirstChild("HumanoidRootPart");local d=tr and (tr.Position-root.Position).Magnitude or math.huge
+                if d<(nearestDistance or math.huge) then nearest,nearestDistance=target,d end end
+            if nearest then
+                local tp=Players:GetPlayerFromCharacter(nearest)
+                state.weakTargetId=tp and tp.UserId or nearest:GetAttribute("CombatTargetId")
+                state.weakUntil=now+(skill.Duration or 5)
+                local tr=nearest:FindFirstChild("HumanoidRootPart")
+                if tr then local mark=Instance.new("Part");mark.Name="EclipseWeakPoint";mark.Shape=Enum.PartType.Ball;mark.Size=Vector3.new(1.1,1.1,1.1);mark.CFrame=tr.CFrame*CFrame.new(0,1.5,0);mark.Anchored=true;mark.CanCollide=false;mark.Material=Enum.Material.Neon;mark.Color=skillColor;mark.Parent=workspace;game:GetService("Debris"):AddItem(mark,skill.Duration or 5) end
+            end
+            remote:FireClient(player,"Message",nearest and "Ponto fraco marcado!" or "Nenhum alvo no alcance.")
+        elseif skill.Shape == "WeakPointStrike" or skill.Shape == "GuardBreak" then
+            local frame=root.CFrame*CFrame.new(0,0,-skill.Range/2)
+            for _,target in ipairs(targetsInBox(player,frame,Vector3.new(11,8,skill.Range))) do
+                local tp=Players:GetPlayerFromCharacter(target)
+                if skill.Shape=="GuardBreak" then local ts=tp and stateFor(tp);if ts then ts.block=false end;target:SetAttribute("BlockBroken",true) end
+                damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.75,remote)
+            end
+        elseif skill.Shape == "Puppet" or skill.Shape == "PuppetShot" then
+            if skill.Shape=="Puppet" then
+                if state.puppetModel and state.puppetModel.Parent then state.puppetModel:Destroy() end
+                local model=Instance.new("Model");model.Name="MomoCombatPuppet";model.Parent=workspace
+                local rootPart=Instance.new("Part");rootPart.Name="HumanoidRootPart";rootPart.Size=Vector3.new(2,2,2);rootPart.CFrame=root.CFrame*CFrame.new(3,0,-3);rootPart.CanCollide=false;rootPart.Parent=model
+                local shell=Instance.new("Part");shell.Name="PuppetShell";shell.Size=Vector3.new(3.2,3.5,2);shell.CFrame=rootPart.CFrame;shell.Material=Enum.Material.Metal;shell.Color=skillColor;shell.CanCollide=false;shell.Parent=model
+                local weld=Instance.new("WeldConstraint");weld.Part0=rootPart;weld.Part1=shell;weld.Parent=rootPart
+                local eye=Instance.new("Part");eye.Name="PuppetEye";eye.Size=Vector3.new(1.2,.3,.2);eye.CFrame=rootPart.CFrame*CFrame.new(0,.55,-1.05);eye.Material=Enum.Material.Neon;eye.Color=Color3.new(1,1,1);eye.CanCollide=false;eye.Parent=model
+                local ew=Instance.new("WeldConstraint");ew.Part0=rootPart;ew.Part1=eye;ew.Parent=rootPart
+                local ph=Instance.new("Humanoid");ph.MaxHealth=100;ph.Health=100;ph.WalkSpeed=20;ph.Parent=model;model.PrimaryPart=rootPart
+                state.puppetModel=model;state.puppetUntil=now+(skill.Duration or 8);game:GetService("Debris"):AddItem(model,skill.Duration or 8)
+                task.spawn(function() while model.Parent and os.clock()<state.puppetUntil do
+                    local nearest,dist
+                    for _,candidate in ipairs(Players:GetPlayers()) do if candidate~=player and candidate.Character then local tr=candidate.Character:FindFirstChild("HumanoidRootPart");local th=candidate.Character:FindFirstChildOfClass("Humanoid");local d=tr and (tr.Position-rootPart.Position).Magnitude or math.huge;if th and th.Health>0 and d<42 and d<(dist or math.huge) then nearest,dist=candidate,d end end end
+                    if nearest and nearest.Character then local tr=nearest.Character:FindFirstChild("HumanoidRootPart");if tr then ph:MoveTo(tr.Position);local v=tr.Position-rootPart.Position;if v.Magnitude>1 then rootPart.AssemblyLinearVelocity=Vector3.new(v.Unit.X*18,rootPart.AssemblyLinearVelocity.Y,v.Unit.Z*18) end
+                        if dist and dist<5 and os.clock()-state.puppetLastStrike>2.2 then state.puppetLastStrike=os.clock();damage(player,nearest.Character,6,20,.2,remote) end end end
+                    task.wait(.2)
+                end end)
+            else
+                local center=root.Position+root.CFrame.LookVector*skill.Range
+                effect(remote,"Beam",root.Position,skillColor,skill.Range,.3)
+                for _,target in ipairs(targetsInRadius(player,center,7)) do damage(player,target,skillDamage,skill.Knockback,.5,remote) end
+            end
+        elseif skill.Shape == "PiercingShot" then
+            local origin=root.Position+root.CFrame.LookVector*3
+            local direction=root.CFrame.LookVector*skill.Range
+            local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={character}
+            local ray=workspace:Raycast(origin,direction,params)
+            local endPoint=ray and ray.Position or origin+direction
+            effect(remote,"Beam",origin,skillColor,skill.Range,.3)
+            local frame=CFrame.lookAt(origin+direction/2,endPoint)
+            local size=Vector3.new(skill.Charged and 5 or 3,skill.Charged and 5 or 3,skill.Range)
+            for _,target in ipairs(targetsInBox(player,frame,size)) do damage(player,target,skillDamage,skill.Knockback*powerMultiplier,.7,remote) end
+            burst(remote,endPoint,skillColor,skill.Charged and 12 or 6)
+        elseif skill.Shape == "WaterWave" then
+            local center=root.Position+root.CFrame.LookVector*6
+            effect(remote,"Wave",center,skillColor,skill.Radius*2,.35)
+            for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do
+                local tr=target:FindFirstChild("HumanoidRootPart");if tr then tr.AssemblyLinearVelocity=root.CFrame.LookVector*skill.Knockback+Vector3.new(0,12,0) end
+                damage(player,target,skillDamage,0,.4,remote)
+            end
+        elseif skill.Shape == "Whirlpool" then
+            local center=root.Position+root.CFrame.LookVector*7
+            local pool=Instance.new("Part");pool.Name="KaitoTideWhirlpool";pool.Shape=Enum.PartType.Cylinder;pool.Size=Vector3.new(.35,skill.Radius*2,skill.Radius*2);pool.CFrame=CFrame.new(center+Vector3.new(0,-2,0))*CFrame.Angles(0,0,math.rad(90));pool.Anchored=true;pool.CanCollide=false;pool.Material=Enum.Material.Neon;pool.Color=skillColor;pool.Transparency=.35;pool.Parent=workspace
+            game:GetService("Debris"):AddItem(pool,skill.Duration or 2.5)
+            task.spawn(function() local finish=os.clock()+(skill.Duration or 2.5);while pool.Parent and os.clock()<finish do
+                for _,target in ipairs(targetsInRadius(player,center,skill.Radius)) do local tr=target:FindFirstChild("HumanoidRootPart");if tr then local pull=center-tr.Position;if pull.Magnitude>1 then tr.AssemblyLinearVelocity=pull.Unit*25+Vector3.new(0,5,0) end end;damage(player,target,skillDamage/3,0,.1,remote) end
+                task.wait(.7)
+            end end)
+                elseif skill.Shape == "Barrier" then
             state.barrierUntil=now+(skill.Duration or 2.5)
             local shield=Instance.new("Part");shield.Name="RenjiroShortBarrier";shield.Shape=Enum.PartType.Ball;shield.Size=Vector3.new(15,15,15)
             shield.CFrame=root.CFrame;shield.Anchored=true;shield.CanCollide=false;shield.Material=Enum.Material.ForceField

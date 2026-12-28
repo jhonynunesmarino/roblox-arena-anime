@@ -225,7 +225,15 @@ local function applyFighterAppearance(player, character)
         elseif costume=="Comediante" then costumePiece("JesterBadge",Vector3.new(.55,.55,.2),CFrame.new(0,.12,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
         elseif costume=="Apostador" then costumePiece("GoldenToken",Vector3.new(.7,.7,.18),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Neon)
         elseif costume=="Árbitra" then costumePiece("RuleEmblem",Vector3.new(.55,.75,.18),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Vulcão" then costumePiece("MagmaCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon) end
+        elseif costume=="Vulcão" then costumePiece("MagmaCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
+        elseif costume=="Geada" then costumePiece("FrostCore",Vector3.new(.75,.75,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Ice)
+        elseif costume=="Botânica" then costumePiece("VerdantSigil",Vector3.new(.8,.55,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Condutor" then costumePiece("StormCoil",Vector3.new(.65,.85,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Neon)
+        elseif costume=="Quadros" then costumePiece("FrameBadge",Vector3.new(.75,.75,.2),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Block,Enum.Material.Neon)
+        elseif costume=="Fissura" then costumePiece("WeakpointLens",Vector3.new(.65,.65,.2),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Neon)
+        elseif costume=="Engenheira" then costumePiece("GearHarness",Vector3.new(1.7,.32,.8),CFrame.new(0,.45,.42),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Metal)
+        elseif costume=="Águia" then costumePiece("EagleScope",Vector3.new(.8,.4,.25),CFrame.new(0,.15,-.58),kit.Accent,Enum.PartType.Cylinder,Enum.Material.Metal)
+        elseif costume=="Maré" then costumePiece("TideCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),kit.Accent,Enum.PartType.Ball,Enum.Material.Glass) end
     end
 end
 
