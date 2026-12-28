@@ -1,7 +1,9 @@
 # Eclipse Arena — Roblox (Rojo)
 
-Arena PvP original do universo Eclipse, com 24 lutadores, habilidades próprias e cidade urbana original.
-  Personagens, técnicas, nomes, mapa e efeitos não copiam franquias existentes.
+Arena PvP original do universo Eclipse, com 24 lutadores, 96 habilidades, 24 especiais, 24 despertares e 24 Eclipse Totais.
+Personagens, técnicas, nomes, mapa e efeitos não copiam franquias existentes.
+
+Estado do projeto: Lotes 1–14 concluídos; o Lote 15 trata exclusivamente de nomenclatura, legibilidade da configuração e verificações estáticas.
 
 ## Importar e publicar
 
@@ -82,8 +84,8 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   comportamento das invocações em latência.
 
 
-## Elenco completo — 16 lutadores originais (Lote 8)
-- **Renjiro, a Voz do Eclipse:** comandos sonoros de empurrão e silêncio; uso repetido cobra dano de garganta.
+## Expansão intermediária do elenco — Lote 8 (16 lutadores naquele marco)
+- **Renzo, a Voz do Eclipse:** comandos sonoros de empurrão e silêncio; uso repetido cobra dano de garganta.
   Eclipse Total: Cântico do Eclipse Silente.
 - **Goro, o Golem Gentil:** tanque de pedra macia, punhos pesados e núcleo furioso. Eclipse Total: Coração de
   Pedra Estelar.
@@ -97,7 +99,7 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   Eclipse Dourado.
 - **Hina Regras:** zona de conduta que penaliza quem ataca dentro dela; domínio de tribunal original. Eclipse
   Total: Tribunal da Última Regra.
-- **Ryuji Vulcão:** projéteis ígneos, poças de lava com dano periódico e erupções. Eclipse Total: Meteoro do
+- **Magoro Vulcão:** projéteis ígneos, poças de lava com dano periódico e erupções. Eclipse Total: Meteoro do
   Eclipse Ígneo.
 - A tela de seleção agora exibe os 16 cards em grade rolável, com nome, título, função, descrição, cor e Eclipse
   Total.
@@ -110,11 +112,10 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 
 - **Renzo, a Voz do Eclipse:** comandos vocais de empurrão e paralisia com custo de garganta; Eclipse Total
   Cântico do Eclipse Silente.
-- **Elenco total:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora,
-  Kenta, Hina e Ryuji.
+- **Elenco no marco do Lote 8:** Renjiro, Kurogane, Takeshi, Shikuro, Aiko, Kaito, Mira, Rook, Renzo, Goro, Yuna, Daichi, Sora, Kenta, Hina e Magoro.
 
 
-## Elenco completo — 24 lutadores originais (Lote 9)
+## Elenco atual — 24 lutadores originais (Lote 9)
 - **Yuki Gelo Eterno:** geada, paredes de gelo e congelamento breve de área. Eclipse Total: Glaciar do Eclipse
   Imóvel.
 - **Flora Eclipse Verde:** raízes de contenção e flores que drenam energia e recuperam parte da vida. Eclipse
@@ -129,7 +130,7 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
   Parada Mecânica do Eclipse.
 - **Saki Olho de Águia:** tiros de longo alcance; disparo carregado atravessa uma linha de alvos. Eclipse Total:
   Linha Longa do Eclipse.
-- **Kaito Maré:** ondas de repulsão e redemoinho de contenção temporária. Eclipse Total: Oceano Noturno do Eclipse.
+- **Umito, Condutor das Marés:** ondas de repulsão e redemoinho de contenção temporária. Eclipse Total: Oceano Noturno do Eclipse.
 - A seleção agora contém 24 cards em grade rolável e campo de busca por nome, título, função ou descrição.
 - Os novos lutadores têm quatro skills, especial, despertar, Eclipse Total, cores e acessórios visuais gerados por
   código. Mecânicas novas são processadas no servidor.
@@ -234,3 +235,25 @@ Teste no Roblox Studio com multiplayer, latência, rigs R6/R15, celular e gamepa
 - Combate: mantidos M1 em combo de quatro golpes, finalizador com knockback/ragdoll, dash frontal ofensivo e lateral, skills 1–4, especial R, despertar G, domínio T, sprint Shift e duplo toque mobile; no celular, o botão DEF segura a guarda enquanto o dedo permanece pressionado e solta ao levantar. Adicionados i-frames server-side de 0,22 s ao dash, stamina de bloqueio com drenagem/recarga e barra textual, além de contador de combo visível. O domínio agora pode ser ativado durante a janela de despertar: antes, o servidor zerava a barra ao despertar e também exigia que ela continuasse cheia para o domínio, tornando a sequência impossível.
 - Todas as decisões de dano, janela de evasão, stamina, cooldown e ativação do domínio permanecem no servidor.
 - Pendente: validar o mapa e os controles num cliente Roblox real (Android/iOS/PC), checar Output, colisões, streaming desativado e custo de memória/FPS. A experiência não foi executada no Roblox Studio nesta alteração; o código e a configuração foram publicados no repositório, mas a publicação/sincronização do place no Creator Dashboard não foi feita por esta integração.
+
+
+## Lote 15 — nomenclatura e auditoria estática
+
+- Nomes de exibição atualizados: Umito, Condutor das Marés (ID interno KaitoMare) e Magoro Vulcão (ID interno Ryuji).
+- GameConfig.lua reorganizado com campos em linhas separadas e comentários de arquétipo; valores de gameplay, IDs e ordem do elenco preservados.
+- tools/static-check.py verifica elenco, habilidades, ordem de seleção, chamadas legadas, nomes proibidos, IDs de gamepass e README. Execute com python tools/static-check.py.
+
+Saída registrada da verificação estática:
+
+```text
+PASS roster: 24 personagens
+PASS skills: 96 (4 por personagem)
+PASS Special: 24
+PASS Ultimate: 24
+PASS Awakening: 24
+PASS CharacterSelect: ordem idêntica a Config.Characters
+PASS Luau legado: nenhum wait()/spawn()/delay() em src/
+PASS nomes proibidos: nenhum em src/
+PASS gamepasses: 2134604792, 2134255878, 2134273675
+PASS README: sem sequência literal \\n
+```
