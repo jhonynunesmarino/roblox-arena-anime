@@ -648,7 +648,7 @@ task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15)
         end
     end
 end)
-local names={{"×","Fechar"},{"♟","Personagens"},{"$5","Loja"},{"⚙","Configurações"},{"▣","Coleção"},{"🏆","Ranking"},{"⌕","Buscar lutador"},{"🔒","Bloquear layout"},{"🏃","Correr"}}
+local names={{"X","Fechar"},{"P  Personagens","Personagens"},{"$5","Loja"},{"G","Configurações"},{"B","Coleção"},{"T","Ranking"},{"Q","Buscar lutador"},{"L","Bloquear layout"},{"R","Correr"}}
 local shopButton
 for i,entry in ipairs(names) do
     local glyph,menuName=entry[1],entry[2]
@@ -679,14 +679,15 @@ for i,entry in ipairs(names) do
     navButton.BackgroundColor3=Color3.fromRGB(7,10,16)
     navButton.BackgroundTransparency=1
     navButton.TextColor3=Color3.fromRGB(245,248,252)
-    navButton.TextSize=15
-    navButton.Font=Enum.Font.GothamMedium
+    navButton.TextSize=menuName=="Personagens" and 12 or 17
+    navButton.Font=Enum.Font.GothamBold
+    navButton.TextColor3=Color3.fromRGB(255,255,255)
     if menuName=="Loja" then shopButton=navButton end
 end
 
 local lockIcon=top:FindFirstChild("Nav_Bloquearlayout")
 local function refreshLockIcon()
-    if lockIcon then lockIcon.Text=p:GetAttribute("EclipseLayoutLocked") and "🔒" or "🔓" end
+    if lockIcon then lockIcon.Text=p:GetAttribute("EclipseLayoutLocked") and "L" or "U" end
 end
 p:GetAttributeChangedSignal("EclipseLayoutLocked"):Connect(refreshLockIcon)
 refreshLockIcon()
@@ -879,20 +880,28 @@ saveSettingsLocal=function() syncSettings()
 end
 syncSettings()
 updateRain()
+local quickNav=Instance.new("TextButton")
+quickNav.Name="QuickEllipsis"; quickNav.Text="..."; quickNav.Size=UDim2.fromOffset(46,46); quickNav.Position=UDim2.new(1,-56,0,2)
+quickNav.BackgroundColor3=Color3.fromRGB(7,10,16); quickNav.BackgroundTransparency=.05; quickNav.TextColor3=Color3.new(1,1,1)
+quickNav.Font=Enum.Font.GothamBold; quickNav.TextSize=22; quickNav.Parent=gui; corner(quickNav,23)
+quickNav.Activated:Connect(function()
+    local hud=pg:FindFirstChild("EclipseHUD"); local q=hud and hud:FindFirstChild("QuickEmotes")
+    if q then q:Activate() end
+end)
 local function fitNavigation()
     local camera=workspace.CurrentCamera
     local viewportWidth=camera and camera.ViewportSize.X or 900
-    local width=math.clamp(viewportWidth*.62,340,1180)
-    local cell=(width-10)/9
-    top.Size=UDim2.fromOffset(width,34)
-    top.Position=UDim2.new(.5,-width/2,0,5)
+    local width=math.clamp(viewportWidth*.70,360,1080)
+    local cell=(width-12)/9
+    top.Size=UDim2.fromOffset(width,44); top.Position=UDim2.new(.5,-width/2,0,0)
     local index=0
     for _,entry in ipairs(names) do
         local child=top:FindFirstChild("Nav_"..string.gsub(entry[2],"%s+",""))
         if child then
-            child.Size=UDim2.fromOffset(cell-3,28)
-            child.Position=UDim2.fromOffset(5+index*cell,3)
-            index+=1
+            local person=entry[2]=="Personagens"
+            child.Size=UDim2.fromOffset(person and cell*1.65 or cell-2,38)
+            child.Position=UDim2.fromOffset(6+index*cell,3)
+            index+=person and 1.65 or 1
         end
     end
 end
