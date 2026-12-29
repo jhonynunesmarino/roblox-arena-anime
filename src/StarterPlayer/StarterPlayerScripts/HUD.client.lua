@@ -1,5 +1,5 @@
 -- Eclipse Arena HUD: Battlegrounds visual base integrated with server combat.
--- IMPORTANTE: desative o LocalScript da HUD antiga, senao as duas ficam sobrepostas.
+-- Este script substitui a HUD antiga e cria uma unica ScreenGui EclipseHUD.
 --
 -- ESTRUTURA
 --   1. Servicos e configuracao
@@ -27,7 +27,11 @@ local CIANO = Color3.fromRGB(70, 215, 255)
 
 local shared=ReplicatedStorage:FindFirstChild("Shared")
 local configModule=shared and shared:FindFirstChild("GameConfig")
-local config=configModule and require(configModule)
+local configOk,config=pcall(function()
+    if not configModule then return nil end
+    return require(configModule)
+end)
+if not configOk then warn("[EclipseHUD] GameConfig indisponivel: "..tostring(config)); config=nil end
 local function skillNames()
  local id=jogador:GetAttribute("SelectedCharacter") or "Kaito"
  local kit=config and config.Characters and (config.Characters[id] or config.Characters.Kaito)
