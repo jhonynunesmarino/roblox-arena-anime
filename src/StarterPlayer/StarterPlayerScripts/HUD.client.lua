@@ -174,6 +174,7 @@ nav[1]=navButton("CloseHUD","close",function()
     if score then score.Visible=false end
 end)
 local closeRing=Instance.new("UIStroke"); closeRing.Color=Color3.new(1,1,1); closeRing.Thickness=1.4; closeRing.Parent=nav[1]
+local closeCorner=nav[1]:FindFirstChildOfClass("UICorner"); if closeCorner then closeCorner.CornerRadius=UDim.new(1,0) end
 nav[1].Size=UDim2.fromOffset(42,38)
 nav[2]=navButton("Characters","person",function() toggleScreen(selectGui) end,150,"Personagens")
 nav[3]=navButton("Shop","store",function() toggleScreen(shopGui) end,82,"$5")
@@ -583,10 +584,8 @@ task.spawn(function() while gui.Parent do
             skillButtons[s].TextColor3=rem>0 and Color3.fromRGB(125,130,138) or Color3.fromRGB(255,255,255)
             skillBars[s].AnchorPoint=Vector2.new(0,1)
             skillBars[s].Position=UDim2.new(0,0,1,0)
-            skillBars[s].Visible=true
-            skillBars[s].Size=UDim2.new(1,0,1-f,0)
-            skillBars[s].BackgroundColor3=rem>0 and Color3.fromRGB(95,120,135) or Color3.fromRGB(55,175,225)
-            skillBars[s].BackgroundTransparency=rem>0 and 0.82 or 0.62
+            -- Skills are text-only like the reference; cooldown is communicated by grey text and seconds.
+            skillBars[s].Visible=false
         end
         for n,b in pairs(actionButtons) do
             local rem=math.max(0,(ends[n] or 0)-os.clock())
