@@ -102,6 +102,7 @@ panel.BackgroundTransparency=.14
 panel.Visible=false
 panel.Parent=gui
 corner(panel,14)
+local setMenuOpen
 local title=text(panel,"ECLIPSE ARENA",UDim2.fromOffset(14,7),UDim2.new(1,-60,0,30))
 title.Font=Enum.Font.Fantasy
 title.TextColor3=Color3.fromRGB(32,43,58)
@@ -684,7 +685,7 @@ end
 local saveSettingsLocal
 local names={{"X","Fechar"},{"P  Personagens","Personagens"},{"$5","Loja"},{"G","Configurações"},{"B","Coleção"},{"T","Ranking"},{"Q","Buscar lutador"},{"L","Bloquear layout"},{"R","Correr"}}
 local menuToggleButton=nil
-local function setMenuOpen(open)
+setMenuOpen=function(open)
     panel.Visible=open
     if menuToggleButton then menuToggleButton.Text=open and "X" or "..." end
     if open then renderQuickHub() end
