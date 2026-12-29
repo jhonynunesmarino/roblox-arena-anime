@@ -93,6 +93,7 @@ local function makeBar(parent,name,pos,size,color)
 end
 
 -- Compact black navigation pill; horizontal scrolling preserves every reference item on phones.
+local score
 local pg=player:WaitForChild("PlayerGui")
 local top=panel(gui,"TopPill",UDim2.new(1,-20,0,36),UDim2.new(0,10,0,6),Color3.fromRGB(8,10,14))
 top.BackgroundTransparency=.02
@@ -155,13 +156,14 @@ nav[8]=navButton("RunToggle","CORRER: OFF",78,function()
 end)
 -- Mission and round scoreboard.
 local mission=panel(gui,"MissionPill",UDim2.fromOffset(190,30),UDim2.new(0,10,0,55),Color3.fromRGB(25,39,50))
+mission.Visible=false
 local missionText=label(mission,"Mission","MISSÃO 0 / 10 KOs",UDim2.new(1,-10,1,0),UDim2.fromOffset(5,0),11,
 Color3.fromRGB(255,220,150))
 local scoreToggle=button(gui,"ScoreToggle","PLACAR ▾",UDim2.fromOffset(92,28),UDim2.new(1,-104,0,55),Color3.fromRGB(25,
 39,50),function()
 end
 )
-local score=panel(gui,"ScorePanel",UDim2.fromOffset(180,132),UDim2.new(1,-192,0,48),Color3.fromRGB(20,30,40))
+score=panel(gui,"ScorePanel",UDim2.fromOffset(180,132),UDim2.new(1,-192,0,48),Color3.fromRGB(20,30,40))
 score.Visible=false
 local scoreText=label(score,"Score","KOs 0 • Streak 0",UDim2.new(1,-12,0,22),UDim2.fromOffset(6,4),11)
 local roundText=label(score,"Round","AGUARDANDO",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,28),11,Color3.fromRGB(255,220,
@@ -171,13 +173,14 @@ local modeText=label(score,"Mode","LÍDER: —",UDim2.new(1,-12,0,20),UDim2.from
 local pointsText=label(score,"Points","SEUS PONTOS: 0",UDim2.new(1,-12,0,18),UDim2.fromOffset(6,74),10,
 Color3.fromRGB(200,190,255))
 local topText=label(score,"GlobalTop","TOP GLOBAL • carregando",UDim2.new(1,-12,0,32),UDim2.fromOffset(6,95),9)
+scoreToggle.Visible=false
 scoreToggle.Activated:Connect(function() score.Visible=not score.Visible
     scoreToggle.Text=score.Visible and "PLACAR ▴" or "PLACAR ▾"
 end
 )
 
 -- Health, Eclipse meter, and skill dock.
-local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 270 or 330,0,54),UDim2.new(.5,touch and -135 or -165,1,-62),Color3.fromRGB(8,12,18))
+local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 250 or 330,0,54),UDim2.new(.5,touch and -125 or -165,1,-62),Color3.fromRGB(8,12,18))
 local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,12),UDim2.fromOffset(9,0),9,
 Color3.fromRGB(220,235,242))
 local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,15),UDim2.new(1,-20,0,18),Color3.fromRGB(70,160,220))
@@ -219,12 +222,12 @@ local dragging,dragStart,startPos
 
 local function resetLayout()
     local positions={
-        M1=UDim2.new(1,-66,.56,-28),
-        Block=UDim2.new(1,-58,.69,-24),
-        Dash=UDim2.new(1,-112,.70,-24),
-        Special=UDim2.new(1,-58,.80,-24),
-        Awaken=UDim2.new(1,-112,.80,-24),
-        Ultimate=UDim2.new(1,-58,.90,-24),
+        M1=UDim2.new(1,-66,.54,-28),
+        Block=UDim2.new(1,-170,.66,-21),
+        Dash=UDim2.new(1,-118,.66,-21),
+        Special=UDim2.new(1,-170,.76,-21),
+        Awaken=UDim2.new(1,-118,.76,-21),
+        Ultimate=UDim2.new(1,-66,.76,-21),
     }
     for _,n in ipairs(names) do
         layout[n]=positions[n]
@@ -284,49 +287,6 @@ for _,n in ipairs(names) do
     end)
 end
 resetLayout()
-
--- CONFIG opens a dedicated panel below the navigation pill.
-local configPanel = panel(gui,"LayoutConfigPanel",UDim2.fromOffset(222,62),UDim2.new(0,10,0,48),Color3.fromRGB(20,31,42))
-configPanel.Visible = false
-local lockButton
-lockButton = button(
-configPanel,
-"LayoutLock",
-"BLOQUEAR LAYOUT",
-UDim2.fromOffset(132, 42),
-UDim2.fromOffset(6, 10),
-Color3.fromRGB(32, 48, 59),
-function()
-    locked = not locked
-    lockButton.Text = locked and "DESBLOQUEAR LAYOUT" or "BLOQUEAR LAYOUT"
-end
-)
-local resetButton = button(
-configPanel,
-"LayoutReset",
-"REDEFINIR",
-UDim2.fromOffset(76, 42),
-UDim2.fromOffset(140, 10),
-Color3.fromRGB(65, 83, 98),
-resetLayout
-)
--- Layout controls are also reachable from the settings drawer.
-local function openSettings()
-    if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end
-end
-
--- District, evasion and guard are intentionally not persistent HUD text.
-local districtCompass=label(gui,"DistrictCompass","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
-districtCompass.Visible=false
-local evasion=label(gui,"Evasion","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
-evasion.Visible=false
-local guardStamina=label(gui,"GuardStamina","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
-guardStamina.Visible=false
-local comboLabel=label(gui,"ComboCounter","",UDim2.fromOffset(190,34),UDim2.new(.5,-95,.43,0),22,Color3.fromRGB(255,225,145))
-comboLabel.TextStrokeColor3=Color3.fromRGB(20,25,35)
-comboLabel.TextStrokeTransparency=.15
-comboLabel.Visible=false
-local comboToken=0
 
 -- Reference-style collection and settings drawers, kept within safe screen bounds.
 collectionPanel=panel(gui,"CollectionPanel",UDim2.new(0,300,0,270),UDim2.new(.5,-150,0,50),Color3.fromRGB(12,16,22))
@@ -431,11 +391,10 @@ local function viewport() local cam=workspace.CurrentCamera
     end
     local v=cam.ViewportSize
     scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.72,1)
-    local navigationWidth = touch and (v.X < 380 and 286 or 306) or 480
     top.Size = UDim2.new(1,-20,0,36)
     top.Position = UDim2.new(0,10,0,6)
-    status.Position=UDim2.new(.5,touch and -135 or -165,1,-62)
-    dock.Position=touch and UDim2.new(1,-122,1,-174) or UDim2.new(.5,-180,1,-122)
+    status.Position=UDim2.new(.5,touch and -125 or -165,1,-62)
+    dock.Position=touch and UDim2.new(1,-122,1,-126) or UDim2.new(.5,-180,1,-122)
 end
 local viewportConnection
 if workspace.CurrentCamera then
