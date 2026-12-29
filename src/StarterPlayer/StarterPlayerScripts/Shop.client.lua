@@ -19,7 +19,8 @@ local panel = Instance.new("Frame")
 panel.Size = UDim2.new(0.88, 0, 0.78, 0)
 panel.Position = UDim2.new(0.06, 0, 0.11, 0)
 panel.ClipsDescendants = true
-panel.BackgroundColor3 = Color3.fromRGB(235, 241, 249)\npanel.BackgroundTransparency = 0.08
+panel.BackgroundColor3 = Color3.fromRGB(235, 241, 249)
+panel.BackgroundTransparency = 0.08
 panel.Parent = gui
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
 
