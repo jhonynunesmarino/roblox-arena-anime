@@ -7,7 +7,12 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local UserInputService=game:GetService("UserInputService")
 local player=Players.LocalPlayer
-local configOk, Config = pcall(require, ReplicatedStorage.Shared.GameConfig)
+local sharedFolder=ReplicatedStorage:FindFirstChild("Shared")
+local configModule=sharedFolder and sharedFolder:FindFirstChild("GameConfig")
+local configOk, Config = pcall(function()
+    if not configModule then error("Shared.GameConfig ainda nao replicado") end
+    return require(configModule)
+end)
 if not configOk or typeof(Config) ~= "table" then
     warn("[EclipseHUD] GameConfig indisponível; carregando HUD em modo de segurança: " .. tostring(Config))
     Config = {
@@ -18,19 +23,44 @@ if not configOk or typeof(Config) ~= "table" then
         Cosmetics = {Titles = {}},
     }
 end
-local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes", 10)
-local actionRemote = remotes and remotes:WaitForChild("Action", 5)
-local notifyRemote = remotes and remotes:WaitForChild("Notify", 5)
-local action = actionRemote or {FireServer = function() warn("[EclipseHUD] Remote Action indisponível.") end}
-local notify = notifyRemote or Instance.new("BindableEvent")
+local remotes = ReplicatedStorage:FindFirstChild("EclipseRemotes")
+local actionRemote = remotes and remotes:FindFirstChild("Action")
+local notifyRemote = remotes and remotes:FindFirstChild("Notify")
+local action = {FireServer = function(_, ...)
+    local folder=ReplicatedStorage:FindFirstChild("EclipseRemotes")
+    local remote=folder and folder:FindFirstChild("Action")
+    if remote and remote:IsA("RemoteEvent") then remote:FireServer(...) else warn("[EclipseHUD] Remote Action ainda indisponivel.") end
+end}
+local notify = Instance.new("BindableEvent")
 local touch=UserInputService.TouchEnabled
+local playerGui=player:WaitForChild("PlayerGui")
 local gui=Instance.new("ScreenGui")
 gui.Name="EclipseHUD"
 gui.ResetOnSpawn=false
-gui.IgnoreGuiInset=false
-gui.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets
+gui.IgnoreGuiInset=true
+pcall(function() gui.ScreenInsets=Enum.ScreenInsets.None end)
 gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
-gui.Parent=player:WaitForChild("PlayerGui")
+gui.DisplayOrder=50
+gui.Parent=playerGui
+-- Emergency UI is visible immediately and survives failures in optional HUD sections.
+local fallback=Instance.new("Frame")
+fallback.Name="HUDRecovery"
+fallback.Size=UDim2.new(.72,0,0,38)
+fallback.Position=UDim2.new(.14,0,0,2)
+fallback.BackgroundColor3=Color3.fromRGB(7,9,13)
+fallback.BorderSizePixel=0
+fallback.Parent=gui
+Instance.new("UICorner",fallback).CornerRadius=UDim.new(1,0)
+local fallbackText=Instance.new("TextLabel")
+fallbackText.Size=UDim2.fromScale(1,1); fallbackText.BackgroundTransparency=1
+fallbackText.Text="X     PERSONAGENS       LOJA $5       CONFIG       COLECAO       RANK       BUSCAR       LOCK       CORRER"
+fallbackText.TextColor3=Color3.new(1,1,1); fallbackText.Font=Enum.Font.GothamBold; fallbackText.TextScaled=true; fallbackText.Parent=fallback
+local fallbackBars=Instance.new("Frame")
+fallbackBars.Name="RecoveryBars"; fallbackBars.Size=UDim2.fromOffset(280,24); fallbackBars.Position=UDim2.new(.5,-140,1,-62)
+fallbackBars.BackgroundColor3=Color3.fromRGB(95,105,115); fallbackBars.BorderSizePixel=0; fallbackBars.Parent=gui
+local fallbackHP=Instance.new("Frame"); fallbackHP.Size=UDim2.new(1,0,0,15); fallbackHP.BackgroundColor3=Color3.fromRGB(145,150,158); fallbackHP.BorderSizePixel=0; fallbackHP.Parent=fallbackBars
+local fallbackEclipse=Instance.new("Frame"); fallbackEclipse.Size=UDim2.new(1,0,0,5); fallbackEclipse.Position=UDim2.new(0,0,1,-5); fallbackEclipse.BackgroundColor3=Color3.fromRGB(30,145,220); fallbackEclipse.BorderSizePixel=0; fallbackEclipse.Parent=fallbackBars
+local fallbackActions=Instance.new("TextLabel"); fallbackActions.Name="RecoveryActions"; fallbackActions.Size=UDim2.fromOffset(76,300); fallbackActions.Position=UDim2.new(1,-82,.42,0); fallbackActions.BackgroundTransparency=1; fallbackActions.Text="DEF\n\n✦\n\nR\n\nM1\n\n↑"; fallbackActions.TextColor3=Color3.new(1,1,1); fallbackActions.Font=Enum.Font.GothamBold; fallbackActions.TextScaled=true; fallbackActions.Parent=gui
 local scale=Instance.new("UIScale")
 scale.Parent=gui
 
@@ -124,7 +154,7 @@ end
 
 -- Icon-only navigation pill with quick lock-on and emote controls.
 local score
-local pg=player:WaitForChild("PlayerGui")
+local pg=playerGui
 local top=panel(gui,"TopPill",UDim2.new(0,318,0,34),UDim2.new(.5,-159,0,6),Color3.fromRGB(7,9,13))
 top.BackgroundTransparency=.08
 top:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(1,0)
@@ -146,8 +176,12 @@ navLayout.SortOrder=Enum.SortOrder.LayoutOrder
 navLayout.Padding=UDim.new(0,2)
 navLayout.HorizontalAlignment=Enum.HorizontalAlignment.Center
 navLayout.Parent=navScroll
-local selectGui=pg:WaitForChild("EclipseSelect",12)
-local shopGui=pg:WaitForChild("EclipseShop",12)
+local selectGui=pg:FindFirstChild("EclipseSelect")
+local shopGui=pg:FindFirstChild("EclipseShop")
+pg.ChildAdded:Connect(function(child)
+    if child.Name=="EclipseSelect" then selectGui=child
+    elseif child.Name=="EclipseShop" then shopGui=child end
+end)
 local collectionPanel
 local settingsPanel
 local lockPanel
@@ -171,17 +205,16 @@ nav[1]=navButton("CloseHUD","close",function()
     if quickPhrasePanel then quickPhrasePanel.Visible=false end
     if shopGui then shopGui.Enabled=false end
     if selectGui then selectGui.Enabled=false end
-    if score then score.Visible=false end
 end)
 local closeRing=Instance.new("UIStroke"); closeRing.Color=Color3.new(1,1,1); closeRing.Thickness=1.4; closeRing.Parent=nav[1]
 local closeCorner=nav[1]:FindFirstChildOfClass("UICorner"); if closeCorner then closeCorner.CornerRadius=UDim.new(1,0) end
 nav[1].Size=UDim2.fromOffset(42,38)
-nav[2]=navButton("Characters","person",function() toggleScreen(selectGui) end,150,"Personagens")
-nav[3]=navButton("Shop","store",function() toggleScreen(shopGui) end,82,"$5")
+nav[2]=navButton("Characters","person",function() selectGui=selectGui or pg:FindFirstChild("EclipseSelect"); toggleScreen(selectGui) end,150,"Personagens")
+nav[3]=navButton("Shop","store",function() shopGui=shopGui or pg:FindFirstChild("EclipseShop"); toggleScreen(shopGui) end,82,"$5")
 nav[4]=navButton("Config","gear",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
 nav[5]=navButton("Collection","bag",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
 nav[6]=navButton("Ranking","trophy",function() score.Visible=not score.Visible end)
-nav[7]=navButton("SearchFighter","search",function() toggleScreen(selectGui) end)
+nav[7]=navButton("SearchFighter","search",function() selectGui=selectGui or pg:FindFirstChild("EclipseSelect"); toggleScreen(selectGui) end)
 local locked=false
 player:SetAttribute("EclipseLayoutLocked",false)
 nav[8]=navButton("LockLayout","lock",function()
@@ -318,7 +351,6 @@ for _,n in ipairs(names) do
     outline.Thickness=1.4
     outline.Transparency=.25
     outline.Parent=b
-    end
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input)
@@ -597,8 +629,7 @@ end
 )
 
 -- Render notifications sent by the authoritative server.
-local notifySignal = notifyRemote and notifyRemote.OnClientEvent or notify.Event
-local conn=notifySignal:Connect(function(kind,a,b,c)
+local conn=notify.Event:Connect(function(kind,a,b,c)
     if kind=="Combo" then
         comboToken+=1
         local token=comboToken
@@ -679,6 +710,20 @@ local conn=notifySignal:Connect(function(kind,a,b,c)
     end
 end
 )
+local function bindNotify(remote)
+    if remote and remote:IsA("RemoteEvent") then
+        remote.OnClientEvent:Connect(function(...) notify:Fire(...) end)
+    end
+end
+bindNotify(notifyRemote)
+pg.ChildAdded:Connect(function(child)
+    if child.Name=="EclipseRemotes" then
+        child.ChildAdded:Connect(function(remote) if remote.Name=="Notify" then bindNotify(remote) end end)
+        bindNotify(child:FindFirstChild("Notify"))
+    end
+end)
+-- The full HUD is now built; remove the emergency layer only after successful construction.
+fallback:Destroy()
 script.Destroying:Connect(function() if charAdded.Connected then
         charAdded:Disconnect()
     end
