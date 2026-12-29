@@ -613,15 +613,44 @@ local function renderCharacters(query)
 end
 local rankingRows={}
 
-local function renderRanking() show("RANKING GLOBAL")
-    if #rankingRows==0 then
-        text(body,"Carregando classificação global...",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,34))
-    else for i,v in ipairs(rankingRows) do
-            row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.KOs or v.Value or v.value or 0).." KOs",function()
+local function renderProgressHub(tab)
+    local selected=tab or "Conquistas"
+    show("ECLIPSE • PROGRESSO")
+    pageTabs({"Ranking","Conquistas","Missões","Modos"},selected,function(nextTab) renderProgressHub(nextTab) end)
+    if selected=="Ranking" then
+        if #rankingRows==0 then
+            text(body,"A classificação global será exibida quando os dados chegarem do servidor.",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,42))
+        else
+            for i,v in ipairs(rankingRows) do row((i-1)*40,"#"..i.."  "..tostring(v.Name or v.name or "Lutador").." • "..tostring(v.KOs or v.Value or v.value or 0).." KOs",function() end) end
+        end
+    elseif selected=="Conquistas" then
+        local ls=p:FindFirstChild("leaderstats")
+        local kos=ls and ls:FindFirstChild("KOs")
+        local total=kos and kos.Value or 0
+        local milestones={{"Primeiro impacto",1,"Conquiste seu primeiro KO."},{"Caçador urbano",10,"Alcance 10 KOs."},{"Lenda da arena",50,"Alcance 50 KOs."},{"Mestre Eclipse",100,"Alcance 100 KOs."}}
+        for i,item in ipairs(milestones) do
+            local unlocked=total>=item[2]
+            row((i-1)*48,(unlocked and "✓  " or "◇  ")..item[1].." • "..tostring(math.min(total,item[2])).."/"..item[2].." KOs",function()
+                title.Text=item[3]
             end)
+        end
+    elseif selected=="Missões" then
+        local ls=p:FindFirstChild("leaderstats")
+        local kos=ls and ls:FindFirstChild("KOs")
+        local total=kos and kos.Value or 0
+        local tasks={{"Entre na arena",1,"Jogue uma rodada para iniciar sua jornada."},{"Vença um confronto",1,"Consiga 1 KO."},{"Domine o combate",5,"Consiga 5 KOs."},{"Rumo à lenda",15,"Consiga 15 KOs."}}
+        for i,item in ipairs(tasks) do
+            local progress=math.min(total,item[2])
+            row((i-1)*48,item[1].." • "..progress.."/"..item[2],function() title.Text=item[3] end)
+        end
+    else
+        local modes={{"Arena Livre","Combate livre no mapa principal."},{"Treino","Pratique movimentos e habilidades sem pressão."},{"Duelo Eclipse","Confronto direto entre lutadores."},{"Sobrevivência","Enfrente ondas e tente permanecer na arena."}}
+        for i,item in ipairs(modes) do
+            row((i-1)*52,item[1].." • "..item[2],function() title.Text="Modo: "..item[1].." • selecao de modo ainda nao conectada ao servidor." end)
         end
     end
 end
+local function renderRanking() renderProgressHub("Ranking") end
 renderVoice=function()
     show("FRASES DO ECLIPSE")
     local lines={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!",
