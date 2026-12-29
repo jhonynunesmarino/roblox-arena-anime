@@ -19,7 +19,7 @@ local panel = Instance.new("Frame")
 panel.Size = UDim2.new(0.88, 0, 0.78, 0)
 panel.Position = UDim2.new(0.06, 0, 0.11, 0)
 panel.ClipsDescendants = true
-panel.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
+panel.BackgroundColor3 = Color3.fromRGB(235, 241, 249)\npanel.BackgroundTransparency = 0.08
 panel.Parent = gui
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
 
@@ -28,7 +28,7 @@ title.Size = UDim2.new(1, -48, 0, 42)
 title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.Text = "LOJA E RECOMPENSAS"
-title.TextColor3 = Color3.fromRGB(225, 235, 255)
+title.TextColor3 = Color3.fromRGB(35, 45, 60)
 title.Font = Enum.Font.Fantasy
 title.TextSize = 18
 title.Parent = panel

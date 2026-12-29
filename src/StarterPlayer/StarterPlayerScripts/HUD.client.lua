@@ -131,8 +131,13 @@ local function navButton(name,glyph,callback)
     return b
 end
 nav[1]=navButton("CloseHUD","×",function()
-    top.Visible=false
-    task.delay(3,function() if gui.Parent then top.Visible=true end end)
+    if collectionPanel then collectionPanel.Visible=false end
+    if settingsPanel then settingsPanel.Visible=false end
+    if lockPanel then lockPanel.Visible=false end
+    if emoteWheel then emoteWheel.Visible=false end
+    if shopGui then shopGui.Enabled=false end
+    if selectGui then selectGui.Enabled=false end
+    if score then score.Visible=false end
 end)
 nav[2]=navButton("Characters","♟",function() toggleScreen(selectGui) end)
 nav[3]=navButton("Shop","$5",function() toggleScreen(shopGui) end)
