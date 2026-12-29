@@ -60,7 +60,7 @@ fallbackBars.Name="RecoveryBars"; fallbackBars.Size=UDim2.fromOffset(280,24); fa
 fallbackBars.BackgroundColor3=Color3.fromRGB(95,105,115); fallbackBars.BorderSizePixel=0; fallbackBars.Parent=gui
 local fallbackHP=Instance.new("Frame"); fallbackHP.Size=UDim2.new(1,0,0,15); fallbackHP.BackgroundColor3=Color3.fromRGB(145,150,158); fallbackHP.BorderSizePixel=0; fallbackHP.Parent=fallbackBars
 local fallbackEclipse=Instance.new("Frame"); fallbackEclipse.Size=UDim2.new(1,0,0,5); fallbackEclipse.Position=UDim2.new(0,0,1,-5); fallbackEclipse.BackgroundColor3=Color3.fromRGB(30,145,220); fallbackEclipse.BorderSizePixel=0; fallbackEclipse.Parent=fallbackBars
-local fallbackActions=Instance.new("TextLabel"); fallbackActions.Name="RecoveryActions"; fallbackActions.Size=UDim2.fromOffset(76,300); fallbackActions.Position=UDim2.new(1,-82,.42,0); fallbackActions.BackgroundTransparency=1; fallbackActions.Text="DEF\n\n✦\n\nR\n\nM1\n\n↑"; fallbackActions.TextColor3=Color3.new(1,1,1); fallbackActions.Font=Enum.Font.GothamBold; fallbackActions.TextScaled=true; fallbackActions.Parent=gui
+local fallbackActions=Instance.new("TextLabel"); fallbackActions.Name="RecoveryActions"; fallbackActions.Size=UDim2.fromOffset(76,300); fallbackActions.Position=UDim2.new(1,-82,.42,0); fallbackActions.BackgroundTransparency=1; fallbackActions.Text="DEF\n\n*\n\nR\n\nM1\n\nUP"; fallbackActions.TextColor3=Color3.new(1,1,1); fallbackActions.Font=Enum.Font.GothamBold; fallbackActions.TextScaled=true; fallbackActions.Parent=gui
 local scale=Instance.new("UIScale")
 scale.Parent=gui
 
@@ -716,10 +716,18 @@ local function bindNotify(remote)
     end
 end
 bindNotify(notifyRemote)
+local function watchRemotes(folder)
+    if not folder then return end
+    bindNotify(folder:FindFirstChild("Notify"))
+    folder.ChildAdded:Connect(function(remote)
+        if remote.Name=="Notify" then bindNotify(remote) end
+    end)
+end
+watchRemotes(remotes)
 pg.ChildAdded:Connect(function(child)
     if child.Name=="EclipseRemotes" then
-        child.ChildAdded:Connect(function(remote) if remote.Name=="Notify" then bindNotify(remote) end end)
-        bindNotify(child:FindFirstChild("Notify"))
+        remotes=child
+        watchRemotes(child)
     end
 end)
 -- The full HUD is now built; remove the emergency layer only after successful construction.
