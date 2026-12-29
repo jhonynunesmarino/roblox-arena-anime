@@ -3,7 +3,7 @@
 Arena PvP original do universo Eclipse, com 24 lutadores, 96 habilidades, 24 especiais, 24 despertares e 24 Eclipse Totais.
 Personagens, técnicas, nomes, mapa e efeitos não copiam franquias existentes.
 
-Estado do projeto: Lotes 1–14 concluídos; o Lote 15 trata exclusivamente de nomenclatura, legibilidade da configuração e verificações estáticas.
+Estado do projeto: Lotes 1–16 publicados na main; o Lote 15 corrigiu a falha de sintaxe Luau e o Lote 16 densificou a cidade.
 
 ## Importar e publicar
 
@@ -257,3 +257,21 @@ PASS nomes proibidos: nenhum em src/
 PASS gamepasses: 2134604792, 2134255878, 2134273675
 PASS README: sem escapes de newline literais
 ```
+
+
+## Lote 15 — correção de visibilidade e sintaxe Luau
+- StreamingEnabled desativado no projeto Rojo para evitar que a cidade procedural desapareça por carregamento espacial.
+- Atmosphere Density e Clouds Cover/Density zerados para remover névoa e nuvens que encobriam a cidade.
+- Chaves acentuadas da tabela floorColor convertidas para strings entre colchetes, evitando erro de parser Luau.
+- Spawn server-side usa cinco posições fixas nas ruas e orienta o personagem para -Z.
+- WorldCamera posiciona a câmera atrás do personagem ao associar o Humanoid e reafirma o enquadramento após 1,6 s no religamento.
+
+## Lote 16 — densidade visual urbana
+- Calçadas ajustadas para cinza-claro neutro e exposição, brilho e bloom reduzidos.
+- Novos blocos pastel mais altos e próximos das avenidas, com janelas nas duas fachadas.
+- Vitrines no nível do jogador com displays e produtos coloridos; letreiros de lojas voltados para a rua.
+- Postes com PointLight quente, árvores distribuídas nas calçadas e ruas transversais.
+- Praça central mantém a árvore decorada e recebe presentes menores agrupados ao redor da base.
+- Faixas de pedestres existentes foram preservadas e permanecem contrastantes com o asfalto escuro.
+
+Validação do repositório: verificações estruturais dos arquivos alterados passaram. O GitHub não reportou workflows/status checks para o commit do Lote 16; teste visual e de runtime ainda requer Roblox Studio.
