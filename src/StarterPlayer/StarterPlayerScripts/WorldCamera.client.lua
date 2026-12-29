@@ -18,7 +18,15 @@ local function bindCamera(character)
     camera.CameraType=Enum.CameraType.Custom
     camera.CameraSubject=humanoid
     camera.FieldOfView=70
+    camera.CFrame=CFrame.lookAt(root.Position+Vector3.new(0,5,14),root.Position+Vector3.new(0,3,0))
     humanoid.AutoRotate=true
+    task.delay(1.6,function()
+        if character.Parent and camera==workspace.CurrentCamera and humanoid.Parent then
+            camera.CameraType=Enum.CameraType.Custom
+            camera.CameraSubject=humanoid
+            camera.CFrame=CFrame.lookAt(root.Position+Vector3.new(0,5,14),root.Position+Vector3.new(0,3,0))
+        end
+    end)
     task.defer(function()
         if character.Parent and camera==workspace.CurrentCamera then
             camera.CameraType=Enum.CameraType.Custom
