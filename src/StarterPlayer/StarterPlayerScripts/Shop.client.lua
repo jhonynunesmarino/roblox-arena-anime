@@ -23,7 +23,7 @@ end
 
 local actionRemote = waitForRemote("Action")
 local fallbackNotify = Instance.new("BindableEvent")
-local notifyRemote = waitForRemote("Notify") or fallbackNotify
+local notifyRemote = waitForRemote("Notify") or { OnClientEvent = fallbackNotify.Event }
 actionRemote = actionRemote or {
     FireServer = function()
         warn("[EclipseShop] Ação ignorada: canal do servidor indisponível.")
