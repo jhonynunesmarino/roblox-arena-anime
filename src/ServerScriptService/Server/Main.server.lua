@@ -115,53 +115,16 @@ local function createLeaderstats(player, data)
 end
 
 -- Picks a real collision surface from the city spawn network, preferring empty streets.
-local function findStreetSpawn(player)
-    local city=workspace:FindFirstChild("EclipseArena")
-    local folder=city and city:FindFirstChild("CitySpawnPoints")
-    local markers=folder and folder:GetChildren() or {}
-    local candidates={}
-    local ray=RaycastParams.new()
-    ray.FilterType=Enum.RaycastFilterType.Exclude
-    local excluded={}
-    for _,other in ipairs(Players:GetPlayers()) do
-        if other.Character then table.insert(excluded,other.Character) end
-    end
-    ray.FilterDescendantsInstances=excluded
-    local start= #markers>0 and math.random(1,#markers) or 1
-    for offset=0,#markers-1 do
-        local marker=markers[((start+offset-1)%#markers)+1]
-        if marker:IsA("BasePart") then
-            local origin=marker.Position+Vector3.new(0,35,0)
-            local hit=workspace:Raycast(origin,Vector3.new(0,-100,0),ray)
-            if hit and hit.Normal.Y>.65 and city and hit.Instance:IsDescendantOf(city) then
-                local point=hit.Position+Vector3.new(0,3.2,0)
-                local nearest=math.huge
-                for _,other in ipairs(Players:GetPlayers()) do
-                    if other~=player then
-                        local otherRoot=other.Character and other.Character:FindFirstChild("HumanoidRootPart")
-                        if otherRoot then nearest=math.min(nearest,(otherRoot.Position-point).Magnitude) end
-                    end
-                end
-                table.insert(candidates,{position=point,clearance=nearest})
-            end
-        end
-    end
-    if #candidates>0 then
-        local safe={}
-        for _,candidate in ipairs(candidates) do
-            if candidate.clearance>=24 then table.insert(safe,candidate) end
-        end
-        local choice
-        if #safe>0 then
-            choice=safe[math.random(1,#safe)]
-        else
-            table.sort(candidates,function(a,b) return a.clearance>b.clearance end)
-            choice=candidates[1]
-        end
-        return CFrame.lookAt(choice.position,choice.position+Vector3.new(0,0,-1))
-    end
-    -- Last-resort road point still lies above the guaranteed world baseplate.
-    return CFrame.new(420,-1,0)
+local function findStreetSpawn(_player)
+    local points = {
+        Vector3.new(0, 5, 20),
+        Vector3.new(420, 5, 72),
+        Vector3.new(420, 5, -72),
+        Vector3.new(155, 5, 0),
+        Vector3.new(675, 5, 0),
+    }
+    local point = points[math.random(1, #points)]
+    return CFrame.lookAt(point, point + Vector3.new(0, 0, -1))
 end
 
 -- Adds the server-verified VIP visual and equipped title to the character.
