@@ -144,20 +144,20 @@ nav[1]=navButton("CloseHUD","×",function()
     if selectGui then selectGui.Enabled=false end
     if score then score.Visible=false end
 end)
-nav[2]=navButton("Characters","♟",function() toggleScreen(selectGui) end)
+nav[2]=navButton("Characters","P",function() toggleScreen(selectGui) end)
 nav[3]=navButton("Shop","$5",function() toggleScreen(shopGui) end)
-nav[4]=navButton("Config","⚙",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
-nav[5]=navButton("Collection","▣",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
-nav[6]=navButton("Ranking","🏆",function() score.Visible=not score.Visible end)
-nav[7]=navButton("SearchFighter","⌕",function() toggleScreen(selectGui) end)
+nav[4]=navButton("Config","G",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
+nav[5]=navButton("Collection","B",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
+nav[6]=navButton("Ranking","T",function() score.Visible=not score.Visible end)
+nav[7]=navButton("SearchFighter","Q",function() toggleScreen(selectGui) end)
 local locked=false
 player:SetAttribute("EclipseLayoutLocked",false)
-nav[8]=navButton("LockLayout","🔒",function()
+nav[8]=navButton("LockLayout","L",function()
     locked=not locked
     if lockPanel then lockPanel.Visible=true end
 end)
 local running=false
-nav[9]=navButton("RunToggle","🏃",function()
+nav[9]=navButton("RunToggle","R",function()
     running=not running
     action:FireServer("Sprint",{enabled=running})
 end)
@@ -337,7 +337,7 @@ for i=1,6 do
 end
 button(collectionPanel,"CollectionClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() collectionPanel.Visible=false end)
 settingsPanel=menuPanel("SettingsPanel",330); settingsPanel.Visible=false
-local st=label(settingsPanel,"SettingsTitle","⚙ CONFIGURACOES",UDim2.new(1,-48,0,32),UDim2.fromOffset(12,5),18,Color3.fromRGB(30,40,55)); st.Font=Enum.Font.Fantasy
+local st=label(settingsPanel,"SettingsTitle","CONFIGURACOES",UDim2.new(1,-48,0,32),UDim2.fromOffset(12,5),18,Color3.fromRGB(30,40,55)); st.Font=Enum.Font.Fantasy
 local settingsContent=label(settingsPanel,"SettingsContent","Preferencias locais",UDim2.new(1,-20,0,24),UDim2.fromOffset(10,82),11,Color3.fromRGB(45,55,70))
 local settingsTabs={"GERAL","CONTROLES","AUDIO","DESEMPENHO","DIVERSAO"}
 local settingsPages={}
@@ -374,7 +374,7 @@ end
 button(settingsPanel,"SettingsClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() settingsPanel.Visible=false end)
 lockPanel=panel(gui,"LayoutLockPanel",UDim2.fromOffset(176,82),UDim2.new(1,-190,0,46),Color3.fromRGB(8,10,15)); lockPanel.Visible=false; lockPanel.ZIndex=30; lockPanel.BackgroundTransparency=.06
 label(lockPanel,"LayoutTitle","LAYOUT",UDim2.new(1,-20,0,20),UDim2.fromOffset(10,2),12,Color3.fromRGB(240,244,250))
-button(lockPanel,"LockToggle","Bloquear Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,24),Color3.fromRGB(25,29,38),function() locked=not locked; player:SetAttribute("EclipseLayoutLocked",locked); nav[8].Text=locked and "🔒" or "🔓" end)
+button(lockPanel,"LockToggle","Bloquear Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,24),Color3.fromRGB(25,29,38),function() locked=not locked; player:SetAttribute("EclipseLayoutLocked",locked); nav[8].Text=locked and "L" or "U" end)
 button(lockPanel,"ResetLayout","Redefinir Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,51),Color3.fromRGB(25,29,38),resetLayout)
 button(lockPanel,"CloseLayout","×",UDim2.fromOffset(20,20),UDim2.new(1,-24,0,2),Color3.fromRGB(25,29,38),function() lockPanel.Visible=false end)
 emoteWheel=menuPanel("EmoteWheel",220); emoteWheel.Size=UDim2.fromOffset(220,220); emoteWheel.Position=UDim2.new(1,-238,.5,-110); emoteWheel.Visible=false; emoteWheel.BackgroundTransparency=1; emoteWheel.ZIndex=30
