@@ -352,6 +352,8 @@ acao.Event:Connect(function(nome, pressionado)
 		actionRemote:FireServer("Sprint", { enabled = pressionado == true })
 	elseif nome == "punho" and pressionado then
 		actionRemote:FireServer("M1", {})
+	elseif nome == "ultimate" and pressionado then
+		actionRemote:FireServer("Ultimate", {})
 	elseif nome == "personagens" then
 		menuAction:Fire("Personagens")
 	elseif nome == "loja" then
@@ -500,6 +502,25 @@ local barra = caixa(centro, "Eclipse", 0, 30, 300, 22, Color3.fromRGB(150, 150, 
 contorno(barra, ESCURO, 1.5)
 local barraCheio = caixa(barra, "Cheio", 0, 0, 0, 0, CIANO)
 barraCheio.Size = UDim2.fromScale(0, 1)
+local ultimateStroke = criar("UIStroke", { Color = Color3.fromRGB(115, 220, 255), Thickness = 1.5, Transparency = 0.15 }, barra)
+local ultimateButton = criar("TextButton", {
+	Name = "EclipseTotalButton",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Text = "",
+	AutoButtonColor = false,
+	ZIndex = 20,
+}, barra)
+local ultimateLabel = texto(barra, "0% • ECLIPSE", 0, 0, 300, 22, 13, Enum.Font.GothamBold)
+ultimateLabel.ZIndex = 21
+ultimateLabel.TextStrokeTransparency = 0.35
+ultimateButton.Activated:Connect(function()
+	local character = jogador.Character
+	local charge = character and tonumber(character:GetAttribute("Awakening")) or 0
+	if charge >= (Config and Config.AwakeningThreshold or 100) then
+		acao:Fire("ultimate", true)
+	end
+end)
 
 local cargas = {}
 for i = 1, 2 do
@@ -651,8 +672,17 @@ end
 local function atualizarAtributos()
 	local kit, id = getKit()
 	local character = jogador.Character
-	local awakening = character and character:GetAttribute("Awakening") or 0
-	preencher(barraCheio, (tonumber(awakening) or 0) / 100)
+	local awakening = character and tonumber(character:GetAttribute("Awakening")) or 0
+	local threshold = Config and Config.AwakeningThreshold or 100
+	local ready = awakening >= threshold
+	preencher(barraCheio, awakening / threshold)
+	barraCheio.BackgroundColor3 = ready and Color3.fromRGB(255, 211, 92) or CIANO
+	ultimateStroke.Color = ready and Color3.fromRGB(255, 224, 125) or Color3.fromRGB(115, 220, 255)
+	ultimateStroke.Thickness = ready and 3 or 1.5
+	ultimateStroke.Transparency = ready and 0 or 0.15
+	ultimateLabel.Text = ready and "ECLIPSE TOTAL • PRONTA" or (tostring(math.floor(awakening)) .. "% • ECLIPSE")
+	ultimateButton.Active = ready
+	ultimateButton.Selectable = ready
 	nomePersonagem.Text = kit and kit.DisplayName or id
 	SKILLS = getSkillNames()
 	for i = 1, 4 do
@@ -708,9 +738,18 @@ local function ligarPersonagem(personagem)
 	atualizar()
 end
 
-jogador.CharacterAdded:Connect(ligarPersonagem)
+local awakeningConnection
+local function bindCharacter(character)
+	if awakeningConnection then awakeningConnection:Disconnect(); awakeningConnection = nil end
+	if character then
+		awakeningConnection = character:GetAttributeChangedSignal("Awakening"):Connect(atualizarAtributos)
+		ligarPersonagem(character)
+	end
+	atualizarAtributos()
+end
+jogador.CharacterAdded:Connect(bindCharacter)
 if jogador.Character then
-	task.spawn(ligarPersonagem, jogador.Character)
+	task.spawn(bindCharacter, jogador.Character)
 end
 
 -- Cooldowns are authoritative: only the server starts the timer.
