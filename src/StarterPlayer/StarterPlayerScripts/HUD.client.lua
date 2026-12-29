@@ -144,6 +144,7 @@ local navLayout=Instance.new("UIListLayout")
 navLayout.FillDirection=Enum.FillDirection.Horizontal
 navLayout.SortOrder=Enum.SortOrder.LayoutOrder
 navLayout.Padding=UDim.new(0,2)
+navLayout.HorizontalAlignment=Enum.HorizontalAlignment.Center
 navLayout.Parent=navScroll
 local selectGui=pg:WaitForChild("EclipseSelect",12)
 local shopGui=pg:WaitForChild("EclipseShop",12)
@@ -172,6 +173,8 @@ nav[1]=navButton("CloseHUD","close",function()
     if selectGui then selectGui.Enabled=false end
     if score then score.Visible=false end
 end)
+local closeRing=Instance.new("UIStroke"); closeRing.Color=Color3.new(1,1,1); closeRing.Thickness=1.4; closeRing.Parent=nav[1]
+nav[1].Size=UDim2.fromOffset(42,38)
 nav[2]=navButton("Characters","person",function() toggleScreen(selectGui) end,150,"Personagens")
 nav[3]=navButton("Shop","store",function() toggleScreen(shopGui) end,82,"$5")
 nav[4]=navButton("Config","gear",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
@@ -217,7 +220,10 @@ lockOn=button(gui,"LockOn","",UDim2.fromOffset(54,54),UDim2.new(0,18,.48,-27),Co
         player:SetAttribute("LockOnEnabled",true)
     end
 end,true)
-lockOn.BackgroundTransparency=.18
+lockOn.BackgroundTransparency=.34
+local lockRing=Instance.new("UIStroke"); lockRing.Color=Color3.fromRGB(235,240,248); lockRing.Thickness=1.5; lockRing.Transparency=.2; lockRing.Parent=lockOn
+local lockIconHost=Instance.new("Frame"); lockIconHost.Size=UDim2.fromOffset(34,34); lockIconHost.AnchorPoint=Vector2.new(.5,.5); lockIconHost.Position=UDim2.fromScale(.5,.5); lockIconHost.BackgroundTransparency=1; lockIconHost.Parent=lockOn
+drawIcon(lockIconHost,"lock")
 local quick=button(gui,"QuickEmotes","...",UDim2.fromOffset(46,46),UDim2.new(1,-58,0,8),Color3.fromRGB(13,17,24),function()
     if quickPhrasePanel then quickPhrasePanel.Visible=not quickPhrasePanel.Visible end
 end,true)
@@ -298,7 +304,7 @@ local actions={
     Jump=function() local char=player.Character; local hum=char and char:FindFirstChildOfClass("Humanoid"); if hum and hum.Health>0 then hum.Jump=true end end,
 }
 for _,n in ipairs(names) do
-    local size=n=="M1" and 76 or 72
+    local size=n=="M1" and 84 or 78
     local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-100,.65,0),Color3.fromRGB(18,22,30),actions[n],true)
     b.BackgroundTransparency=.42
     b.TextSize=1; b.Text=""
@@ -535,7 +541,7 @@ viewport()
 local stats=player:WaitForChild("leaderstats",15)
 local coins=stats and stats:WaitForChild("Coins",10)
 
-local function updateCoins() nav[3].Text="$5"
+local function updateCoins() local cap=nav[3]:FindFirstChild("Caption"); if cap then cap.Text="$"..tostring(coins and coins.Value or 5) end
 end
 local coinsConnection
 if coins then
