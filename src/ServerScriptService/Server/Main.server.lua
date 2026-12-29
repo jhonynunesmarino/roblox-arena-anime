@@ -630,6 +630,14 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         handleCosmetic(player, kind, payload)
     elseif kind == "ClaimDaily" or kind == "RedeemCode" then
         handleProgression(player, kind, payload)
+    elseif kind == "Sprint" then
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid and humanoid.Health > 0 then
+            local enabled = payload.enabled == true
+            humanoid.WalkSpeed = enabled and 22 or 16
+            player:SetAttribute("SprintEnabled", enabled)
+        end
     elseif kind == "CollectionBuy" or kind == "CollectionEquip" or kind == "PlayEmote" or kind == "UseSoda" or kind == "RandomDrop" or kind ==
         "GiftOffer" or kind == "GiftAccept" or kind == "GiftDecline" or kind == "VoiceLine" or kind == "SaveSettings" or kind == "RequestMenuData" then
         Cosmetics.Handle(player, kind, payload, notifyRemote)
