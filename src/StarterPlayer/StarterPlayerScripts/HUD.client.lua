@@ -92,18 +92,17 @@ local function makeBar(parent,name,pos,size,color)
     return back,fill
 end
 
--- Compact black navigation pill; horizontal scrolling preserves every reference item on phones.
+-- Icon-only navigation pill with quick lock-on and emote controls.
 local score
 local pg=player:WaitForChild("PlayerGui")
-local top=panel(gui,"TopPill",UDim2.new(1,-20,0,36),UDim2.new(0,10,0,6),Color3.fromRGB(8,10,14))
-top.BackgroundTransparency=.02
-local topCorner=top:FindFirstChildOfClass("UICorner")
-if topCorner then topCorner.CornerRadius=UDim.new(1,0) end
+local top=panel(gui,"TopPill",UDim2.new(0,318,0,34),UDim2.new(.5,-159,0,6),Color3.fromRGB(7,9,13))
+top.BackgroundTransparency=.08
+top:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(1,0)
 top.ClipsDescendants=true
 local navScroll=Instance.new("ScrollingFrame")
 navScroll.Name="NavigationItems"
-navScroll.Size=UDim2.new(1,-12,1,-6)
-navScroll.Position=UDim2.fromOffset(6,3)
+navScroll.Size=UDim2.new(1,-10,1,-6)
+navScroll.Position=UDim2.fromOffset(5,3)
 navScroll.BackgroundTransparency=1
 navScroll.BorderSizePixel=0
 navScroll.ScrollBarThickness=0
@@ -114,45 +113,53 @@ navScroll.Parent=top
 local navLayout=Instance.new("UIListLayout")
 navLayout.FillDirection=Enum.FillDirection.Horizontal
 navLayout.SortOrder=Enum.SortOrder.LayoutOrder
-navLayout.Padding=UDim.new(0,4)
+navLayout.Padding=UDim.new(0,2)
 navLayout.Parent=navScroll
-local function navButton(name,text,width,callback)
-    local b=button(navScroll,name,text,UDim2.fromOffset(width,28),UDim2.fromOffset(0,0),Color3.fromRGB(31,35,42),callback)
-    b.TextSize=10
-    b.LayoutOrder=#navScroll:GetChildren()
-    return b
-end
 local selectGui=pg:WaitForChild("EclipseSelect",12)
 local shopGui=pg:WaitForChild("EclipseShop",12)
 local collectionPanel
 local settingsPanel
-local function toggleScreen(screen)
-    if screen then screen.Enabled=not screen.Enabled end
-end
+local lockPanel
+local emoteWheel
+local function toggleScreen(screen) if screen then screen.Enabled=not screen.Enabled end end
 local nav={}
-nav[1]=navButton("Characters","PERSONAGENS",91,function() toggleScreen(selectGui) end)
-nav[2]=navButton("Shop","LOJA $",65,function() toggleScreen(shopGui) end)
-nav[3]=navButton("Config","CONFIGURACOES",94,function()
-    if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end
+local function navButton(name,glyph,callback)
+    local b=button(navScroll,name,glyph,UDim2.fromOffset(32,28),UDim2.fromOffset(0,0),Color3.fromRGB(7,9,13),callback)
+    b.BackgroundTransparency=1
+    b.TextSize=18
+    b.LayoutOrder=#navScroll:GetChildren()
+    return b
+end
+nav[1]=navButton("CloseHUD","×",function()
+    top.Visible=false
+    task.delay(3,function() if gui.Parent then top.Visible=true end end)
 end)
-nav[4]=navButton("Emotes","EMOTES",64,function()
-    if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end
-end)
-nav[5]=navButton("Ranking","RANKING",70,function()
-    score.Visible=not score.Visible
-end)
-nav[6]=navButton("SearchFighter","BUSCAR LUTADOR",104,function() toggleScreen(selectGui) end)
+nav[2]=navButton("Characters","♟",function() toggleScreen(selectGui) end)
+nav[3]=navButton("Shop","$5",function() toggleScreen(shopGui) end)
+nav[4]=navButton("Config","⚙",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
+nav[5]=navButton("Collection","▣",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
+nav[6]=navButton("Ranking","🏆",function() score.Visible=not score.Visible end)
+nav[7]=navButton("SearchFighter","⌕",function() toggleScreen(selectGui) end)
 local locked=false
-nav[7]=navButton("LockLayout","BLOQUEAR LAYOUT",105,function()
+nav[8]=navButton("LockLayout","🔒",function()
     locked=not locked
-    nav[7].Text=locked and "LAYOUT BLOQUEADO" or "BLOQUEAR LAYOUT"
+    if lockPanel then lockPanel.Visible=true end
 end)
 local running=false
-nav[8]=navButton("RunToggle","CORRER: OFF",78,function()
+nav[9]=navButton("RunToggle","🏃",function()
     running=not running
-    nav[8].Text=running and "CORRER: ON" or "CORRER: OFF"
     action:FireServer("Sprint",{enabled=running})
 end)
+local lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Color3.fromRGB(13,17,24),function()
+    local enabled=not (player:GetAttribute("LockOnEnabled")==true)
+    player:SetAttribute("LockOnEnabled",enabled)
+    lockOn.Text=enabled and "◉" or "◎"
+end,true)
+lockOn.BackgroundTransparency=.18
+local quick=button(gui,"QuickEmotes","···",UDim2.fromOffset(38,38),UDim2.new(1,-48,0,46),Color3.fromRGB(13,17,24),function()
+    if emoteWheel then emoteWheel.Visible=not emoteWheel.Visible end
+end,true)
+quick.BackgroundTransparency=.16
 -- Mission and round scoreboard.
 local mission=panel(gui,"MissionPill",UDim2.fromOffset(190,30),UDim2.new(0,10,0,55),Color3.fromRGB(25,39,50))
 mission.Visible=false
@@ -179,12 +186,12 @@ end
 )
 
 -- Health, Eclipse meter, and skill dock.
-local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 250 or 330,0,54),UDim2.new(.5,touch and -125 or -165,1,-62),Color3.fromRGB(8,12,18))
+local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 250 or 330,0,42),UDim2.new(.5,touch and -125 or -165,1,-94),Color3.fromRGB(8,12,18))
 local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,12),UDim2.fromOffset(9,0),9,
 Color3.fromRGB(220,235,242))
-local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,15),UDim2.new(1,-20,0,18),Color3.fromRGB(70,160,220))
+local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,14),UDim2.new(1,-20,0,10),Color3.fromRGB(70,160,220))
 local hpText=label(hpBack,"HPText","100% HP",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
-local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,37),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
+local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,29),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
 190,195))
 local dock=panel(gui,"SkillDock",UDim2.fromOffset(touch and 112 or 360,touch and 104 or 52),touch and UDim2.new(1,-122,.56,0) or UDim2.new(.5,-180,1,-122),
 Color3.fromRGB(16,25,34))
@@ -193,10 +200,10 @@ local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
 local kit=Config.Characters[characterId] or Config.Characters.Kaito
 local selected=true
 for slot=1,4 do
-    local w=touch and 52 or 84
+    local w=touch and 58 or 64
     local skillColumn=touch and ((slot-1)%2) or (slot-1)
     local skillRow=touch and math.floor((slot-1)/2) or 0
-    local skillPosition=touch and UDim2.fromOffset(3+skillColumn*54,3+skillRow*50) or UDim2.fromOffset(4+(slot-1)*(w+4),2)
+    local skillPosition=UDim2.fromOffset(4+(slot-1)*(w+4),2)
     local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,touch and 46 or 44),skillPosition,Color3.fromRGB(37,57,
     72),function() action:FireServer("Skill",{slot=slot})
     end
@@ -209,77 +216,45 @@ for slot=1,4 do
     skillButtons[slot],skillBars[slot]=b,fill
 end
 
--- Touch action buttons and draggable layout state.
-local names={"M1","Block","Dash","Special","Awaken","Ultimate"}
-local glyph={M1="M1",Dash="Q",Block="DEF",Special="R",Awaken="G",Ultimate="T"}
-local colors={M1=Color3.fromRGB(42,92,132),Dash=Color3.fromRGB(42,115,126),Block=Color3.fromRGB(75,87,116),
-Special=Color3.fromRGB(125,93,145),Awaken=Color3.fromRGB(155,125,62),Ultimate=Color3.fromRGB(100,75,145)}
+-- Five compact circular touch actions.
+local names={"Dash","Block","Sprint","M1","Jump"}
+local glyph={Dash="✦",Block="⬟",Sprint="🏃",M1="✊",Jump="↑"}
 local ends,actionButtons={},{}
-local locked=false
 local layout={}
 local dragging,dragStart,startPos
-
 local function resetLayout()
-    local positions={
-        M1=UDim2.new(1,-184,.54,-30),
-        Block=UDim2.new(1,-170,.66,-21),
-        Dash=UDim2.new(1,-118,.76,-21),
-        Special=UDim2.new(1,-170,.78,-21),
-        Awaken=UDim2.new(1,-118,.78,-21),
-        Ultimate=UDim2.new(1,-66,.78,-21),
-    }
-    for _,n in ipairs(names) do
-        layout[n]=positions[n]
-        if actionButtons[n] then actionButtons[n].Position=positions[n] end
-    end
+    local positions={Dash=UDim2.new(1,-62,.43,-20),Block=UDim2.new(1,-62,.55,-20),Sprint=UDim2.new(1,-62,.67,-20),M1=UDim2.new(1,-62,.79,-20),Jump=UDim2.new(1,-116,.79,-20)}
+    for _,n in ipairs(names) do layout[n]=positions[n]; if actionButtons[n] then actionButtons[n].Position=positions[n] end end
 end
 local actions={
-M1=function() action:FireServer("M1",{})
-end
-,Dash=function() action:FireServer("Dash",{})
-end
-,
-Block=function() end
-,
-Special=function() action:FireServer("Special",{})
-end
-,Awaken=function() action:FireServer("Awaken",{})
-end
-,Ultimate=function() action:FireServer("Ultimate",{})
-end
+    Dash=function() action:FireServer("Special",{}) end,
+    Block=function() action:FireServer("Block",{enabled=true}) end,
+    Sprint=function() running=not running; action:FireServer("Sprint",{enabled=running}) end,
+    M1=function() action:FireServer("M1",{}) end,
+    Jump=function() local char=player.Character; local hum=char and char:FindFirstChildOfClass("Humanoid"); if hum and hum.Health>0 then hum.Jump=true end end,
 }
 for _,n in ipairs(names) do
-    local index=table.find(names,n)
-    local col=(index-1)%2
-    local row=math.floor((index-1)/2)
-    local buttonSize=n=="M1" and 60 or 42
-    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(buttonSize,buttonSize),layout[n] or UDim2.new(1,-62,.7,0),colors[n],actions[n],true)
-    b.TextSize=n=="M1" and 14 or 10
+    local size=n=="M1" and 54 or 44
+    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-62,.7,0),Color3.fromRGB(18,22,30),actions[n],true)
+    b.BackgroundTransparency=.28
+    b.TextSize=20
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input)
-        if not touch or locked or (input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1) then
-            return
-        end
+        if not touch or locked or (input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1) then return end
         if n=="Block" then action:FireServer("Block",{enabled=true}) end
-        if locked then return end
-        dragging=n
-        dragStart=input.Position
-        startPos=b.Position
+        dragging=n; dragStart=input.Position; startPos=b.Position
     end)
-    b.InputChanged:Connect(function(input) if dragging==n and (input.UserInputType==Enum.UserInputType.Touch or
-        input.UserInputType==Enum.UserInputType.MouseMovement) then
-            local delta = input.Position - dragStart
-            local camera = workspace.CurrentCamera
-            local viewportHeight = camera and camera.ViewportSize.Y or 720
-            local safeX = math.clamp(startPos.X.Offset + delta.X, -180, -58)
-            local currentY=(startPos.Y.Scale*viewportHeight+startPos.Y.Offset+delta.Y)/viewportHeight
-            local safeY=math.clamp(currentY,.24,.92)
-            b.Position = UDim2.new(1, safeX, safeY, -24)
-            layout[n] = b.Position
+    b.InputChanged:Connect(function(input)
+        if dragging==n and (input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseMovement) then
+            local delta=input.Position-dragStart
+            local camera=workspace.CurrentCamera
+            local vh=camera and camera.ViewportSize.Y or 720
+            local safeX=math.clamp(startPos.X.Offset+delta.X,-180,-48)
+            local cy=(startPos.Y.Scale*vh+startPos.Y.Offset+delta.Y)/vh
+            b.Position=UDim2.new(1,safeX,math.clamp(cy,.24,.92),-22); layout[n]=b.Position
         end
-    end
-    )
+    end)
     b.InputEnded:Connect(function()
         if n=="Block" then action:FireServer("Block",{enabled=false}) end
         if dragging==n then dragging=nil end
@@ -287,41 +262,85 @@ for _,n in ipairs(names) do
 end
 resetLayout()
 
--- Reference-style collection and settings drawers, kept within safe screen bounds.
-collectionPanel=panel(gui,"CollectionPanel",UDim2.new(0,300,0,270),UDim2.new(.5,-150,0,50),Color3.fromRGB(12,16,22))
-collectionPanel.Visible=false
-label(collectionPanel,"CollectionTitle","COLECAO",UDim2.new(1,-48,0,30),UDim2.fromOffset(12,5),15)
+-- Light manga-style translucent menus and radial quick emotes.
+local function makeTab(parent,name,x,width,callback)
+    local b=button(parent,name,name,UDim2.new(0,width,0,30),UDim2.fromOffset(x,42),Color3.fromRGB(235,241,249),callback)
+    b.BackgroundTransparency=1; b.TextColor3=Color3.fromRGB(40,49,64); b.TextSize=9
+    local line=Instance.new("Frame"); line.Name="ActiveUnderline"; line.Size=UDim2.new(1,-12,0,3); line.Position=UDim2.new(0,6,1,-3); line.BackgroundColor3=Color3.fromRGB(45,132,235); line.BorderSizePixel=0; line.Visible=false; line.Parent=b
+    return b,line
+end
+local function menuPanel(name,height)
+    local p=panel(gui,name,UDim2.new(.88,0,0,height),UDim2.new(.06,0,.16,0),Color3.fromRGB(235,241,249))
+    p.BackgroundTransparency=.08; p.ZIndex=20; return p
+end
+collectionPanel=menuPanel("CollectionPanel",300); collectionPanel.Visible=false
+local ct=label(collectionPanel,"CollectionTitle","✧ COLECAO",UDim2.new(1,-48,0,32),UDim2.fromOffset(12,5),18,Color3.fromRGB(30,40,55)); ct.Font=Enum.Font.Fantasy
 local collectionTabs={"EMOTES","SKINS","TITULOS","VITORIAS"}
-local collectionContent=label(collectionPanel,"CollectionContent","SELECIONE UMA ABA",UDim2.new(1,-20,1,-88),UDim2.fromOffset(10,76),11,Color3.fromRGB(205,215,225))
-for i,tabName in ipairs(collectionTabs) do
-    local b=button(collectionPanel,"Collection"..tabName,tabName,UDim2.fromOffset(68,30),UDim2.fromOffset(8+(i-1)*72,40),Color3.fromRGB(37,49,60),function()
-        collectionContent.Text=tabName=="EMOTES" and "EMOTES DISPONIVEIS NA COLECAO" or tabName=="SKINS" and "SKINS DESBLOQUEADAS E EQUIPADAS" or tabName=="TITULOS" and "TITULOS DESBLOQUEADOS" or "VITORIAS REGISTRADAS"
+local collectionContent=label(collectionPanel,"CollectionContent","Selecione um item",UDim2.new(1,-20,0,110),UDim2.fromOffset(10,126),12,Color3.fromRGB(45,55,70))
+local search=Instance.new("TextBox"); search.Name="CollectionSearch"; search.Size=UDim2.new(1,-20,0,30); search.Position=UDim2.fromOffset(10,82); search.PlaceholderText="Buscar na colecao..."; search.Text=""; search.Font=Enum.Font.Gotham; search.TextSize=12; search.Parent=collectionPanel
+local collectionLines={}
+for i,name in ipairs(collectionTabs) do
+    local _,line=makeTab(collectionPanel,name,8+(i-1)*72,68,function()
+        for _,entry in ipairs(collectionLines) do entry.Visible=entry.Name=="Active"..name end
+        collectionContent.Text=name=="EMOTES" and "Emotes desbloqueados e equipados" or name=="SKINS" and "Skins desbloqueadas e equipadas" or name=="TITULOS" and "Titulos e conquistas" or "Historico de vitorias"
     end)
-    b.TextSize=8
+    line.Name="Active"..name; line.Visible=i==1; table.insert(collectionLines,line)
 end
-button(collectionPanel,"CollectionClose","FECHAR",UDim2.fromOffset(72,26),UDim2.new(1,-82,1,-34),Color3.fromRGB(90,48,55),function()
-    collectionPanel.Visible=false
-end)
-settingsPanel=panel(gui,"SettingsPanel",UDim2.new(0,300,0,290),UDim2.new(.5,-150,0,50),Color3.fromRGB(12,16,22))
-settingsPanel.Visible=false
-label(settingsPanel,"SettingsTitle","CONFIGURACOES",UDim2.new(1,-20,0,30),UDim2.fromOffset(10,5),15)
-local settingsContent=label(settingsPanel,"SettingsContent","GERAL • Ajustes de interface e acessibilidade",UDim2.new(1,-20,0,60),UDim2.fromOffset(10,74),11)
-local settingsTabs={"GERAL","CONTROLES","AUDIO","DESEMPENHO"}
-for i,tabName in ipairs(settingsTabs) do
-    local b=button(settingsPanel,"Settings"..tabName,tabName,UDim2.fromOffset(68,30),UDim2.fromOffset(8+(i-1)*72,38),Color3.fromRGB(37,49,60),function()
-        settingsContent.Text=tabName.." • CONFIGURACOES LOCAIS"
+for i=1,6 do
+    local slot=button(collectionPanel,"CollectionSlot"..i,"＋",UDim2.fromOffset(42,42),UDim2.fromOffset(12+(i-1)*48,174),Color3.fromRGB(216,226,239),function() collectionContent.Text="Slot "..i.." • vazio" end,true)
+    slot.TextColor3=Color3.fromRGB(80,105,130)
+end
+button(collectionPanel,"CollectionClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() collectionPanel.Visible=false end)
+settingsPanel=menuPanel("SettingsPanel",330); settingsPanel.Visible=false
+local st=label(settingsPanel,"SettingsTitle","⚙ CONFIGURACOES",UDim2.new(1,-48,0,32),UDim2.fromOffset(12,5),18,Color3.fromRGB(30,40,55)); st.Font=Enum.Font.Fantasy
+local settingsContent=label(settingsPanel,"SettingsContent","Preferencias locais",UDim2.new(1,-20,0,24),UDim2.fromOffset(10,82),11,Color3.fromRGB(45,55,70))
+local settingsTabs={"GERAL","CONTROLES","AUDIO","DESEMPENHO","DIVERSAO"}
+local settingsPages={}
+local function toggle(parent,name,y,default)
+    local value=default
+    local b
+    b=button(parent,name,value and "ON" or "OFF",UDim2.fromOffset(58,25),UDim2.new(1,-68,0,y),value and Color3.fromRGB(55,160,100) or Color3.fromRGB(190,70,75),function()
+        value=not value; b.BackgroundColor3=value and Color3.fromRGB(55,160,100) or Color3.fromRGB(190,70,75); b.Text=value and "ON" or "OFF"
     end)
-    b.TextSize=8
 end
-local layoutLock=button(settingsPanel,"SettingsLock","BLOQUEAR LAYOUT",UDim2.fromOffset(132,34),UDim2.fromOffset(10,150),Color3.fromRGB(42,60,75),function()
-    locked=not locked
-    nav[7].Text=locked and "LAYOUT BLOQUEADO" or "BLOQUEAR LAYOUT"
-    layoutLock.Text=locked and "DESBLOQUEAR LAYOUT" or "BLOQUEAR LAYOUT"
-end)
-button(settingsPanel,"SettingsReset","REDEFINIR BOTOES",UDim2.fromOffset(132,34),UDim2.fromOffset(150,150),Color3.fromRGB(65,75,88),resetLayout)
-button(settingsPanel,"SettingsClose","FECHAR",UDim2.fromOffset(72,26),UDim2.new(1,-82,1,-34),Color3.fromRGB(90,48,55),function()
-    settingsPanel.Visible=false
-end)
+local function slider(parent,name,y)
+    label(parent,name,name,UDim2.new(.48,0,0,24),UDim2.fromOffset(2,y),10,Color3.fromRGB(45,55,70))
+    local track=Instance.new("Frame"); track.Size=UDim2.new(.4,0,0,5); track.Position=UDim2.new(.55,0,0,y+10); track.BackgroundColor3=Color3.fromRGB(190,202,218); track.BorderSizePixel=0; track.Parent=parent
+    local fill=Instance.new("Frame"); fill.Size=UDim2.new(.7,0,1,0); fill.BackgroundColor3=Color3.fromRGB(50,135,225); fill.BorderSizePixel=0; fill.Parent=track
+end
+for i,name in ipairs(settingsTabs) do
+    local _,line=makeTab(settingsPanel,name,4+(i-1)*57,58,function()
+        for key,page in pairs(settingsPages) do page.Visible=key==name end
+        settingsContent.Text=name.." • preferencias"
+    end)
+    line.Visible=i==1
+    local page=Instance.new("Frame"); page.Name="Page"..name; page.Size=UDim2.new(1,-20,0,190); page.Position=UDim2.fromOffset(10,112); page.BackgroundTransparency=1; page.Visible=i==1; page.Parent=settingsPanel; settingsPages[name]=page
+    if name=="GERAL" then
+        label(page,"CameraLabel","Camera suave",UDim2.new(.6,0,0,24),UDim2.fromOffset(2,4),10,Color3.fromRGB(45,55,70)); toggle(page,"CameraSuave",2,true)
+        label(page,"FxLabel","Efeitos visuais",UDim2.new(.6,0,0,24),UDim2.fromOffset(2,38),10,Color3.fromRGB(45,55,70)); toggle(page,"Efeitos",36,true); slider(page,"Brilho",78); slider(page,"Interface",112)
+    elseif name=="CONTROLES" then
+        label(page,"ControlsHint","Arraste os botoes para mover e use Bloquear para fixar.",UDim2.new(1,0,0,42),UDim2.fromOffset(2,8),10,Color3.fromRGB(45,55,70))
+        button(page,"SettingsLock","BLOQUEAR / DESBLOQUEAR",UDim2.fromOffset(170,30),UDim2.fromOffset(2,58),Color3.fromRGB(60,95,130),function() locked=not locked; lockPanel.Visible=true end)
+        button(page,"SettingsReset","REDEFINIR LAYOUT",UDim2.fromOffset(140,30),UDim2.fromOffset(2,100),Color3.fromRGB(80,105,130),resetLayout)
+    elseif name=="AUDIO" then slider(page,"Musica",8); slider(page,"Efeitos sonoros",48); toggle(page,"Silenciar",92,false)
+    elseif name=="DESEMPENHO" then toggle(page,"Baixo desempenho",8,false); toggle(page,"Particulas",44,true); slider(page,"Distancia",88)
+    else toggle(page,"Emotes rapidos",8,true); toggle(page,"Frases rapidas",44,true); toggle(page,"Efeitos de tela",88,true) end
+end
+button(settingsPanel,"SettingsClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() settingsPanel.Visible=false end)
+lockPanel=menuPanel("LayoutLockPanel",126); lockPanel.Visible=false
+label(lockPanel,"LayoutTitle","LAYOUT",UDim2.new(1,-20,0,28),UDim2.fromOffset(12,8),17,Color3.fromRGB(30,40,55))
+button(lockPanel,"LockToggle","BLOQUEAR / DESBLOQUEAR",UDim2.new(.55,0,0,34),UDim2.fromOffset(10,48),Color3.fromRGB(60,95,130),function() locked=not locked; nav[8].Text=locked and "🔒" or "🔓" end)
+button(lockPanel,"ResetLayout","REDEFINIR",UDim2.new(.35,0,0,34),UDim2.new(.62,0,0,48),Color3.fromRGB(80,105,130),resetLayout)
+button(lockPanel,"CloseLayout","×",UDim2.fromOffset(28,26),UDim2.new(1,-34,0,4),Color3.fromRGB(185,75,80),function() lockPanel.Visible=false end)
+emoteWheel=menuPanel("EmoteWheel",220); emoteWheel.Size=UDim2.fromOffset(220,220); emoteWheel.Position=UDim2.new(1,-238,.5,-110); emoteWheel.Visible=false
+label(emoteWheel,"EmoteTitle","EMOTES",UDim2.new(1,0,0,24),UDim2.fromOffset(0,8),14,Color3.fromRGB(30,40,55))
+local emotes={{"OLA",1},{"BOA LUTA",2},{"VALEU",3},{"DESAFIO",4},{"DANCA",5},{"TCHAU",6}}
+for i,item in ipairs(emotes) do
+    local angle=(i-1)*math.pi/3-math.pi/2
+    button(emoteWheel,"Emote"..i,item[1],UDim2.fromOffset(62,34),UDim2.fromOffset(88+math.cos(angle)*65-31,105+math.sin(angle)*65-17),Color3.fromRGB(215,228,243),function()
+        action:FireServer("VoiceLine",{index=item[2]}); emoteWheel.Visible=false
+    end,true).TextColor3=Color3.fromRGB(35,55,75)
+end
 -- Suppressed legacy status labels remain hidden so existing notifications stay safe.
 local districtCompass=label(gui,"DistrictCompass","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
 districtCompass.Visible=false
@@ -363,6 +382,18 @@ if player.Character then
     task.spawn(bindCharacter,player.Character)
 end
 local charAdded=player.CharacterAdded:Connect(bindCharacter)
+local deathPanel=panel(gui,"RespawnPanel",UDim2.fromOffset(270,142),UDim2.new(.5,-135,.5,-71),Color3.fromRGB(12,16,24))
+deathPanel.Visible=false
+label(deathPanel,"RespawnTitle","VOCE CAIU",UDim2.new(1,-20,0,40),UDim2.fromOffset(10,12),22,Color3.fromRGB(235,242,250))
+label(deathPanel,"RespawnHint","Aguarde o renascimento automatico",UDim2.new(1,-20,0,26),UDim2.fromOffset(10,58),11,Color3.fromRGB(185,200,220))
+local function watchDeath(char)
+    local hum=char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid",10)
+    if hum then hum.Died:Connect(function() deathPanel.Visible=true end) end
+    deathPanel.Visible=false
+end
+if player.Character then task.spawn(watchDeath,player.Character) end
+player.CharacterAdded:Connect(watchDeath)
+
 
 local function rebuild() kit=Config.Characters[characterId] or Config.Characters.Kaito
     local titleId=player:GetAttribute("EquippedTitle") or "Rookie"
@@ -375,7 +406,7 @@ local function rebuild() kit=Config.Characters[characterId] or Config.Characters
     end
     fighterName.Text=(player:GetAttribute("IsVIP") and "VIP • " or "")..titleName.."  —  "..kit.DisplayName
     for s,sk in ipairs(kit.Skills) do
-        skillButtons[s].Text=s.."  "..string.sub(sk.Name,1,12)
+        skillButtons[s].Text=tostring(s).."\n"..string.sub(sk.Name,1,9)
         skillButtons[s].Visible=selected
     end
     for _,n in ipairs(names) do
@@ -411,7 +442,7 @@ viewport()
 local stats=player:WaitForChild("leaderstats",15)
 local coins=stats and stats:WaitForChild("Coins",10)
 
-local function updateCoins() nav[3].Text="M "..tostring(coins and coins.Value or 0)
+local function updateCoins() nav[3].Text="$5"
 end
 local coinsConnection
 if coins then

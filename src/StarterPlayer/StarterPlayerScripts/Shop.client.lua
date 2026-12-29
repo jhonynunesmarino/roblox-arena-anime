@@ -50,7 +50,7 @@ tabBar.Size=UDim2.new(1,-20,0,34)
 tabBar.Position=UDim2.fromOffset(10,44)
 tabBar.BackgroundTransparency=1
 tabBar.Parent=panel
-local tabNames={"LOJA","PASSES","PRESENTEAR"}
+local tabNames={"LOJA","PASSE DE JOGO","PRODUTOS","PRESENTEAR"}
 local pages={}
 local activeSection="LOJA"
 for _,name in ipairs(tabNames) do
@@ -63,7 +63,7 @@ for _,name in ipairs(tabNames) do
     page.ScrollBarThickness=4
     page.AutomaticCanvasSize=Enum.AutomaticSize.Y
     page.CanvasSize=UDim2.new(0,0,0,0)
-    page.Visible=name=="LOJA"
+    page.Visible=name=="LOJA" or name=="PRODUTOS"
     page.Parent=panel
     pages[name]=page
 end
@@ -71,21 +71,21 @@ local tabButtons={}
 for i,name in ipairs(tabNames) do
     local b=Instance.new("TextButton")
     b.Name=name.."Tab"
-    b.Size=UDim2.new(1/3,-5,1,0)
-    b.Position=UDim2.new((i-1)/3,0,0,0)
-    b.BackgroundColor3=Color3.fromRGB(38,48,65)
+    b.Size=UDim2.new(1/4,-5,1,0)
+    b.Position=UDim2.new((i-1)/4,0,0,0)
+    b.BackgroundColor3=Color3.fromRGB(235,241,249)
     b.Text=name
-    b.TextColor3=Color3.new(1,1,1)
+    b.TextColor3=Color3.fromRGB(40,49,64)
     b.Font=Enum.Font.GothamBold
-    b.TextSize=11
+    b.TextSize=9
     b.Parent=tabBar
-    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)\n    b.BackgroundTransparency=1\n    local underline=Instance.new("Frame")\n    underline.Name="ActiveUnderline"\n    underline.Size=UDim2.new(1,-14,0,3)\n    underline.Position=UDim2.new(0,7,1,-3)\n    underline.BackgroundColor3=Color3.fromRGB(45,132,235)\n    underline.BorderSizePixel=0\n    underline.Visible=name=="LOJA"\n    underline.Parent=b
     tabButtons[name]=b
     b.Activated:Connect(function()
         activeSection=name
         for pageName,page in pairs(pages) do
             page.Visible=pageName==name
-            tabButtons[pageName].BackgroundColor3=pageName==name and Color3.fromRGB(65,95,125) or Color3.fromRGB(38,48,65)
+            tabButtons[pageName]:FindFirstChild("ActiveUnderline").Visible=pageName==name
         end
     end)
 end
@@ -173,13 +173,13 @@ local function promptGamepass(passKey)
     MarketplaceService:PromptGamePassPurchase(player, pass.Id)
 end
 
-activeSection="PASSES"
+activeSection="PASSE DE JOGO"
 for index, pass in ipairs(passRows) do
     local details = Config.Gamepasses[pass.Key]
     local priceLabel = details.Price and (tostring(details.Price) .. " ROBUX") or "VER PREÇO"
     local stateLabel = details.Id > 0 and priceLabel or "EM BREVE"
     createShopButton(details.DisplayName .. " • " .. stateLabel,
-        244 + (index - 1) * 46, Color3.fromRGB(255, 215, 115), function()
+        18 + (index - 1) * 50, Color3.fromRGB(255, 215, 115), function()
             promptGamepass(pass.Key)
         end)
 end
