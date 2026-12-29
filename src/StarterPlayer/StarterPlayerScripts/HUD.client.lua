@@ -534,6 +534,7 @@ task.spawn(function() while gui.Parent do
             local rem=math.max(0,(skillEnds[s] or 0)-os.clock())
             local f=math.clamp(rem/math.max(sk.Cooldown,.1),0,1)
             skillButtons[s].Text=rem>0 and string.format("%d\n%s\n%.0fs",s,string.sub(sk.Name,1,10),rem) or string.format("%d\n%s",s,string.sub(sk.Name,1,10))
+            skillButtons[s].TextColor3=rem>0 and Color3.fromRGB(105,115,125) or Color3.fromRGB(245,248,252)
             skillBars[s].AnchorPoint=Vector2.new(0,1)
             skillBars[s].Position=UDim2.new(0,0,1,0)
             skillBars[s].Visible=true
