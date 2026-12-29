@@ -619,7 +619,7 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
             return
         end
     elseif kind ~= "M1" and kind ~= "Dash" and kind ~= "Awaken" and kind ~= "Special"
-    and kind ~= "Ultimate" and kind ~= "ClaimDaily" and kind ~= "CollectionBuy" and kind ~= "CollectionEquip"
+    and kind ~= "Ultimate" and kind ~= "RequestRespawn" and kind ~= "ClaimDaily" and kind ~= "CollectionBuy" and kind ~= "CollectionEquip"
     and kind ~= "PlayEmote" and kind ~= "UseSoda" and kind ~= "RandomDrop" and kind ~= "GiftOffer"
     and kind ~= "GiftAccept" and kind ~= "GiftDecline" and kind ~= "VoiceLine" and kind ~= "SaveSettings" and kind ~= "RequestMenuData" then
         return
@@ -630,6 +630,15 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
         handleCosmetic(player, kind, payload)
     elseif kind == "ClaimDaily" or kind == "RedeemCode" then
         handleProgression(player, kind, payload)
+    elseif kind == "RequestRespawn" then
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if not humanoid or humanoid.Health <= 0 then
+            task.spawn(function()
+                local ok, err = pcall(function() player:LoadCharacter() end)
+                if not ok then warn("[EclipseArena] Respawn failed: " .. tostring(err)) end
+            end)
+        end
     elseif kind == "Sprint" then
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")

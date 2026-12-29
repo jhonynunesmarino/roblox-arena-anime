@@ -79,7 +79,16 @@ for i,name in ipairs(tabNames) do
     b.Font=Enum.Font.GothamBold
     b.TextSize=9
     b.Parent=tabBar
-    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)\n    b.BackgroundTransparency=1\n    local underline=Instance.new("Frame")\n    underline.Name="ActiveUnderline"\n    underline.Size=UDim2.new(1,-14,0,3)\n    underline.Position=UDim2.new(0,7,1,-3)\n    underline.BackgroundColor3=Color3.fromRGB(45,132,235)\n    underline.BorderSizePixel=0\n    underline.Visible=name=="LOJA"\n    underline.Parent=b
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    b.BackgroundTransparency=1
+    local underline=Instance.new("Frame")
+    underline.Name="ActiveUnderline"
+    underline.Size=UDim2.new(1,-14,0,3)
+    underline.Position=UDim2.new(0,7,1,-3)
+    underline.BackgroundColor3=Color3.fromRGB(45,132,235)
+    underline.BorderSizePixel=0
+    underline.Visible=name=="LOJA"
+    underline.Parent=b
     tabButtons[name]=b
     b.Activated:Connect(function()
         activeSection=name

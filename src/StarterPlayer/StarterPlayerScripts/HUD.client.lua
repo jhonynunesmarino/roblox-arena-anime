@@ -150,10 +150,33 @@ nav[9]=navButton("RunToggle","🏃",function()
     running=not running
     action:FireServer("Sprint",{enabled=running})
 end)
-local lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Color3.fromRGB(13,17,24),function()
-    local enabled=not (player:GetAttribute("LockOnEnabled")==true)
-    player:SetAttribute("LockOnEnabled",enabled)
-    lockOn.Text=enabled and "◉" or "◎"
+local lockTargetHighlight
+local lockOn
+lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Color3.fromRGB(13,17,24),function()
+    if lockTargetHighlight then
+        lockTargetHighlight:Destroy(); lockTargetHighlight=nil
+        player:SetAttribute("LockOnEnabled",false); lockOn.Text="◎"; return
+    end
+    local own=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    local nearest,distance=nil,100
+    if own then
+        for _,other in ipairs(Players:GetPlayers()) do
+            if other~=player and other.Character then
+                local root=other.Character:FindFirstChild("HumanoidRootPart")
+                local hum=other.Character:FindFirstChildOfClass("Humanoid")
+                local d=root and (root.Position-own.Position).Magnitude or math.huge
+                if hum and hum.Health>0 and d<distance then nearest=other; distance=d end
+            end
+        end
+    end
+    if nearest and nearest.Character then
+        lockTargetHighlight=Instance.new("Highlight")
+        lockTargetHighlight.Name="LocalLockOnHighlight"
+        lockTargetHighlight.FillTransparency=.78
+        lockTargetHighlight.OutlineColor=Color3.fromRGB(80,175,255)
+        lockTargetHighlight.Parent=nearest.Character
+        player:SetAttribute("LockOnEnabled",true); lockOn.Text="◉"
+    end
 end,true)
 lockOn.BackgroundTransparency=.18
 local quick=button(gui,"QuickEmotes","···",UDim2.fromOffset(38,38),UDim2.new(1,-48,0,46),Color3.fromRGB(13,17,24),function()
@@ -385,7 +408,8 @@ local charAdded=player.CharacterAdded:Connect(bindCharacter)
 local deathPanel=panel(gui,"RespawnPanel",UDim2.fromOffset(270,142),UDim2.new(.5,-135,.5,-71),Color3.fromRGB(12,16,24))
 deathPanel.Visible=false
 label(deathPanel,"RespawnTitle","VOCE CAIU",UDim2.new(1,-20,0,40),UDim2.fromOffset(10,12),22,Color3.fromRGB(235,242,250))
-label(deathPanel,"RespawnHint","Aguarde o renascimento automatico",UDim2.new(1,-20,0,26),UDim2.fromOffset(10,58),11,Color3.fromRGB(185,200,220))
+label(deathPanel,"RespawnHint","Confirme para voltar a arena",UDim2.new(1,-20,0,26),UDim2.fromOffset(10,58),11,Color3.fromRGB(185,200,220))
+button(deathPanel,"RespawnButton","RENASCER",UDim2.fromOffset(130,32),UDim2.new(.5,-65,1,-42),Color3.fromRGB(55,125,205),function() action:FireServer("RequestRespawn",{}) end)
 local function watchDeath(char)
     local hum=char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid",10)
     if hum then hum.Died:Connect(function() deathPanel.Visible=true end) end
