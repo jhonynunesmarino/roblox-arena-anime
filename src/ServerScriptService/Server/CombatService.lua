@@ -207,6 +207,7 @@ local function awardKO(attacker, defeatedCharacter, remote)
     else
         remote:FireClient(attacker, "MissionProgress", missionProgress, Config.MissionKOGoal)
     end
+    Combat.AddAwakening(attacker, 15)
     attacker:SetAttribute("RoundKOs", (attacker:GetAttribute("RoundKOs") or 0) + 1)
     local state = stateFor(attacker)
     state.killstreak += 1
@@ -513,6 +514,7 @@ function Combat.Handle(player, action, payload, remote)
             remote:FireAllClients("Finisher", player.DisplayName, finisherType, root.Position, kit.Accent)
         end
         remote:FireClient(player, "Combo", state.combo)
+        remote:FireAllClients("M1Swing", player.UserId, state.combo, finisherType, kit.Accent)
         if hits > 0 then
             effect(remote, "Hitstop", root.Position, kit.Accent, 1, 0.08)
         end
@@ -1275,7 +1277,7 @@ function Combat.Handle(player, action, payload, remote)
     elseif action == "Ultimate" then
         if state.block or activeDomainSession ~= nil
         or now - (state.ultimateAt or 0) < Config.UltimateCooldown
-        or now >= state.awakeningUntil then
+        or (character:GetAttribute("Awakening") or 0) < Config.AwakeningThreshold then
             return
         end
         state.ultimateAt = now
