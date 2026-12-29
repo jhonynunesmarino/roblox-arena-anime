@@ -224,7 +224,8 @@ status.BackgroundTransparency=1
 local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,12),UDim2.fromOffset(9,0),9,
 Color3.fromRGB(220,235,242))
 local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,14),UDim2.new(1,-20,0,10),Color3.fromRGB(70,160,220))
-local hpText=label(hpBack,"HPText","100% HP",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
+local hpText=label(hpBack,"HPText","",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
+hpText.Visible=false
 local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,29),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
 190,195))
 local dock=panel(gui,"SkillDock",UDim2.fromOffset(276,44),UDim2.new(.5,-138,1,-48),Color3.fromRGB(10,14,20))
@@ -257,7 +258,7 @@ local ends,actionButtons={},{}
 local layout={}
 local dragging,dragStart,startPos
 local function resetLayout()
-    local positions={Dash=UDim2.new(1,-120,.64,-22),Block=UDim2.new(1,-64,.64,-22),M1=UDim2.new(1,-120,.75,-22),Sprint=UDim2.new(1,-64,.75,-22),Jump=UDim2.new(1,-64,.86,-22)}
+    local positions={Dash=UDim2.new(1,-120,.55,-22),Block=UDim2.new(1,-64,.55,-22),M1=UDim2.new(1,-120,.66,-22),Sprint=UDim2.new(1,-64,.66,-22),Jump=UDim2.new(1,-64,.77,-22)}
     for _,n in ipairs(names) do layout[n]=positions[n]; if actionButtons[n] then actionButtons[n].Position=positions[n] end end
 end
 local actions={
