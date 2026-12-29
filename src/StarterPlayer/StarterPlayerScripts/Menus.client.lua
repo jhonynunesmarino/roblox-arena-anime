@@ -672,14 +672,6 @@ local function renderRules()
     end
 end
 local saveSettingsLocal
-task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15)
-    if old then
-        local nav=old:FindFirstChild("TopPill")
-        if nav then
-            nav.Visible=false
-        end
-    end
-end)
 local names={{"X","Fechar"},{"P  Personagens","Personagens"},{"$5","Loja"},{"G","Configurações"},{"B","Coleção"},{"T","Ranking"},{"Q","Buscar lutador"},{"L","Bloquear layout"},{"R","Correr"}}
 local shopButton
 for i,entry in ipairs(names) do
