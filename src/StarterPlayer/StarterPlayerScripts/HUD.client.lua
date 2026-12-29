@@ -33,6 +33,8 @@ if not configOk then
 	warn("[EclipseHUD] GameConfig indisponível: " .. tostring(Config))
 	Config = nil
 end
+local skillEnds = {}
+local cooldownActive = {}
 local remotes = ReplicatedStorage:FindFirstChild("EclipseRemotes")
 local actionRemote = nil
 local notifyRemote = nil
@@ -64,8 +66,6 @@ if not menuAction then
 	menuAction.Name = "EclipseMenuAction"
 	menuAction.Parent = playerGui
 end
-local skillEnds = {}
-local cooldownActive = {}
 local function getKit()
 	local id = jogador:GetAttribute("SelectedCharacter") or "Kaito"
 	return Config and Config.Characters and (Config.Characters[id] or Config.Characters.Kaito), id
