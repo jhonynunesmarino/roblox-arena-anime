@@ -34,8 +34,30 @@ if not configOk then
 	Config = nil
 end
 local remotes = ReplicatedStorage:FindFirstChild("EclipseRemotes")
-local actionRemote = remotes and remotes:FindFirstChild("Action")
-local notifyRemote = remotes and remotes:FindFirstChild("Notify")
+local actionRemote = nil
+local notifyRemote = nil
+local function bindRemoteFolder(folder)
+	if not folder then return end
+	local function bindRemote(remote)
+		if remote.Name == "Action" and remote:IsA("RemoteEvent") then actionRemote = remote end
+		if remote.Name == "Notify" and remote:IsA("RemoteEvent") then
+			notifyRemote = remote
+			remote.OnClientEvent:Connect(function(kind, slot, duration)
+				if kind == "SkillCooldown" and typeof(slot) == "number" and slot >= 1 and slot <= 4 then
+					skillEnds[slot] = os.clock() + (tonumber(duration) or 0)
+					cooldownActive[slot] = true
+				end
+			end)
+		end
+	end
+	bindRemote(folder:FindFirstChild("Action"))
+	bindRemote(folder:FindFirstChild("Notify"))
+	folder.ChildAdded:Connect(bindRemote)
+end
+bindRemoteFolder(remotes)
+ReplicatedStorage.ChildAdded:Connect(function(child)
+	if child.Name == "EclipseRemotes" then remotes = child; bindRemoteFolder(child) end
+end)
 local menuAction = playerGui:FindFirstChild("EclipseMenuAction")
 if not menuAction then
 	menuAction = Instance.new("BindableEvent")
@@ -427,12 +449,17 @@ vidaCheio.Size = UDim2.fromScale(1, 1)
 arredondar(vidaCheio, 0.4)
 
 local aberta = true
+local function atualizarBotaoTopo()
+	for _, child in fechar:GetChildren() do
+		if child.Name == "Icone_fechar" or child.Name == "Icone_mais" then child:Destroy() end
+	end
+	if aberta then drawIcon(fechar, "fechar", 17) else drawIcon(fechar, "mais", 17) end
+end
 fechar.Activated:Connect(function()
 	aberta = not aberta
-	for _, item in itens do
-		item.Visible = aberta
-	end
+	for _, item in itens do item.Visible = aberta end
 	pilula.Size = UDim2.fromOffset(if aberta then 534 else 44, 44)
+	atualizarBotaoTopo()
 end)
 
 ---------------- 4.2 CADEADO (esquerda)
@@ -513,32 +540,36 @@ local POSICOES = {
 	{ "seta", 105, 55 },
 }
 
+local heldButtons = {}
 for _, dados in POSICOES do
 	local nome = dados[1]
 	local b = circulo(direita, nome, 260 - dados[2], 270 - dados[3], 66, nome, 40)
-
-	-- InputBegan/Ended permite SEGURAR (ex.: defesa)
-	b.InputBegan:Connect(function(entrada)
-		local tipo = entrada.UserInputType
-		if tipo ~= Enum.UserInputType.Touch and tipo ~= Enum.UserInputType.MouseButton1 then
-			return
-		end
-		if nome == "seta" then
-			local hum = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
-			if hum then
-				hum.Jump = true
-			end
-		end
-		acao:Fire(nome, true)
-		local ligacao
-		ligacao = entrada.Changed:Connect(function()
-			if entrada.UserInputState == Enum.UserInputState.End then
-				ligacao:Disconnect()
-				acao:Fire(nome, false)
+	if nome == "punho" or nome == "estrela" or nome == "seta" then
+		b.Activated:Connect(function()
+			if nome == "seta" then
+				local hum = jogador.Character and jogador.Character:FindFirstChildOfClass("Humanoid")
+				if hum then hum.Jump = true end
+			else
+				acao:Fire(nome, true)
 			end
 		end)
-	end)
+	else
+		b.InputBegan:Connect(function(input)
+			local kind = input.UserInputType
+			if kind ~= Enum.UserInputType.Touch and kind ~= Enum.UserInputType.MouseButton1 then return end
+			if heldButtons[nome] then return end
+			heldButtons[nome] = true
+			acao:Fire(nome, true)
+		end)
+	end
 end
+UserInputService.InputEnded:Connect(function(input)
+	local kind = input.UserInputType
+	if kind ~= Enum.UserInputType.Touch and kind ~= Enum.UserInputType.MouseButton1 then return end
+	for _, name in {"escudo", "correr"} do
+		if heldButtons[name] then heldButtons[name] = nil; acao:Fire(name, false) end
+	end
+end)
 
 ---------------------------------------------------------------- 5. ESCALA
 -- A referencia tem ~450 de altura; outras telas escalam a partir dai
@@ -581,32 +612,23 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------- 6. ENTRADA
-local remoteSkill = nil
 local emRecarga = {}
-
 local function usarSkill(i)
 	if emRecarga[i] or not actionRemote or not actionRemote:IsA("RemoteEvent") then return end
 	actionRemote:FireServer("Skill", { slot = i })
 end
-
 for i, b in botoesSkill do
-	b.Activated:Connect(function()
-		usarSkill(i)
-	end)
+	b.Activated:Connect(function() usarSkill(i) end)
 end
-
 local TECLAS = {
 	[Enum.KeyCode.One] = 1,
 	[Enum.KeyCode.Two] = 2,
 	[Enum.KeyCode.Three] = 3,
 	[Enum.KeyCode.Four] = 4,
 }
-
-UserInputService.InputBegan:Connect(function(entrada, jaProcessado)
-	local i = TECLAS[entrada.KeyCode]
-	if i and not jaProcessado then
-		usarSkill(i)
-	end
+UserInputService.InputBegan:Connect(function(input, processed)
+	local slot = TECLAS[input.KeyCode]
+	if slot and not processed then usarSkill(slot) end
 end)
 
 ---------------------------------------------------------------- 7. DADOS
@@ -691,29 +713,7 @@ if jogador.Character then
 	task.spawn(ligarPersonagem, jogador.Character)
 end
 
-local function bindNotify(remote)
-	if not remote or not remote:IsA("RemoteEvent") then return end
-	remote.OnClientEvent:Connect(function(kind, slot, duration)
-		if kind == "SkillCooldown" and typeof(slot) == "number" and slot >= 1 and slot <= 4 then
-			skillEnds[slot] = os.clock() + (tonumber(duration) or 0)
-			emRecarga[slot] = true
-		end
-	end)
-end
-bindNotify(notifyRemote)
-ReplicatedStorage.ChildAdded:Connect(function(child)
-	if child.Name == "EclipseRemotes" then
-		remotes = child
-		local action = child:FindFirstChild("Action")
-		local notify = child:FindFirstChild("Notify")
-		if action then actionRemote = action end
-		if notify then bindNotify(notify) end
-		child.ChildAdded:Connect(function(remote)
-			if remote.Name == "Action" then actionRemote = remote
-			elseif remote.Name == "Notify" then notifyRemote = remote; bindNotify(remote) end
-		end)
-	end
-end)
+-- Cooldowns are authoritative: only the server starts the timer.
 task.spawn(function()
 	while combate.Parent do
 		for i = 1, 4 do
