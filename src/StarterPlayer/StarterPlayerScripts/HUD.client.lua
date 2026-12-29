@@ -17,7 +17,8 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
-local playerGui=jogador:FindFirstChildOfClass("PlayerGui") or jogador:WaitForChild("PlayerGui")
+local playerGui=jogador:FindFirstChildOfClass("PlayerGui")
+if not playerGui then warn("[EclipseHUD] PlayerGui ainda nao existe; LocalScript aguardando reinicializacao."); return end
 
 local BRANCO = Color3.new(1, 1, 1)
 local PRETO = Color3.new(0, 0, 0)
@@ -543,9 +544,16 @@ end
 jogador.AttributeChanged:Connect(atualizarAtributos)
 jogador.CharacterAdded:Connect(function(char) char:GetAttributeChangedSignal("Awakening"):Connect(atualizarAtributos); atualizarAtributos() end)
 if jogador.Character then jogador.Character:GetAttributeChangedSignal("Awakening"):Connect(atualizarAtributos) end
-local stats=jogador:FindFirstChild("leaderstats"); local coins=stats and stats:FindFirstChild("Coins")
-if coins then coins.Changed:Connect(atualizarAtributos) end
-jogador.ChildAdded:Connect(function(ch) if ch.Name=="leaderstats" then ch.ChildAdded:Connect(function(v) if v.Name=="Coins" then v.Changed:Connect(atualizarAtributos) end end) end end)
+local function bindCoinStats(statsFolder)
+    if not statsFolder then return end
+    local function bindCoin(value)
+        if value and value.Name=="Coins" and value:IsA("IntValue") then value.Changed:Connect(atualizarAtributos); atualizarAtributos() end
+    end
+    bindCoin(statsFolder:FindFirstChild("Coins"))
+    statsFolder.ChildAdded:Connect(bindCoin)
+end
+bindCoinStats(jogador:FindFirstChild("leaderstats"))
+jogador.ChildAdded:Connect(function(ch) if ch.Name=="leaderstats" then bindCoinStats(ch) end end)
 atualizarAtributos()
 
 local conexoes = {}
