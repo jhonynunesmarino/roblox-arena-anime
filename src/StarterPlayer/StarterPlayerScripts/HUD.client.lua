@@ -97,6 +97,8 @@ local score
 local pg=player:WaitForChild("PlayerGui")
 local top=panel(gui,"TopPill",UDim2.new(1,-20,0,36),UDim2.new(0,10,0,6),Color3.fromRGB(8,10,14))
 top.BackgroundTransparency=.02
+local topCorner=top:FindFirstChildOfClass("UICorner")
+if topCorner then topCorner.CornerRadius=UDim.new(1,0) end
 top.ClipsDescendants=true
 local navScroll=Instance.new("ScrollingFrame")
 navScroll.Name="NavigationItems"
@@ -219,12 +221,12 @@ local dragging,dragStart,startPos
 
 local function resetLayout()
     local positions={
-        M1=UDim2.new(1,-66,.54,-28),
+        M1=UDim2.new(1,-170,.54,-30),
         Block=UDim2.new(1,-170,.66,-21),
-        Dash=UDim2.new(1,-118,.66,-21),
-        Special=UDim2.new(1,-170,.76,-21),
-        Awaken=UDim2.new(1,-118,.76,-21),
-        Ultimate=UDim2.new(1,-66,.76,-21),
+        Dash=UDim2.new(1,-118,.76,-21),
+        Special=UDim2.new(1,-170,.78,-21),
+        Awaken=UDim2.new(1,-118,.78,-21),
+        Ultimate=UDim2.new(1,-66,.78,-21),
     }
     for _,n in ipairs(names) do
         layout[n]=positions[n]
@@ -391,7 +393,7 @@ local function viewport() local cam=workspace.CurrentCamera
     top.Size = UDim2.new(1,-20,0,36)
     top.Position = UDim2.new(0,10,0,6)
     status.Position=UDim2.new(.5,touch and -125 or -165,1,-62)
-    dock.Position=touch and UDim2.new(1,-122,1,-126) or UDim2.new(.5,-180,1,-122)
+    dock.Position=touch and UDim2.new(1,-122,.56,0) or UDim2.new(.5,-180,1,-122)
 end
 local viewportConnection
 if workspace.CurrentCamera then
