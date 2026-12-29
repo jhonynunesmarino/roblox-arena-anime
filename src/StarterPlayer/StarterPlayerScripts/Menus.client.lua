@@ -106,7 +106,7 @@ local title=text(panel,"ECLIPSE ARENA",UDim2.fromOffset(14,7),UDim2.new(1,-60,0,
 title.Font=Enum.Font.Fantasy
 title.TextColor3=Color3.fromRGB(32,43,58)
 title.TextSize=20
-button(panel,"×",UDim2.new(1,-42,0,6),UDim2.fromOffset(32,30),function() panel.Visible=false
+button(panel,"×",UDim2.new(1,-42,0,6),UDim2.fromOffset(32,30),function() setMenuOpen(false)
 end)
 local tabs=Instance.new("Frame")
 tabs.Position=UDim2.fromOffset(10,42)
@@ -667,18 +667,34 @@ local function renderRules()
     local rules={"1. Proibidos trapaças, exploits, scripts externos e automações.",
         "2. Respeite todos os jogadores; assédio, ameaças e perseguição não são aceitos.","3. Não publique nomes, mensagens ou conteúdo impróprio.",
         "4. Não abuse de falhas para duplicar moedas, itens ou vantagens.","5. Denuncie problemas à equipe sem retaliar outros jogadores."}
-    for i,v in ipairs(rules) do
-        text(body,v,UDim2.fromOffset(5,(i-1)*48),UDim2.new(1,-10,0,42))
-    end
+    for i,v in ipairs(rules) do text(body,v,UDim2.fromOffset(5,(i-1)*48),UDim2.new(1,-10,0,42)) end
+end
+local function renderQuickHub()
+    show("ECLIPSE • CENTRAL")
+    pageTabs({"Central","Regras","Frases","Conquistas"},"Central",function(tab)
+        if tab=="Regras" then renderRules()
+        elseif tab=="Frases" then renderVoice()
+        elseif tab=="Conquistas" then renderProgressHub("Conquistas")
+        else renderQuickHub() end
+    end)
+    row(4,"📜  Regras da arena",renderRules)
+    row(48,"💬  Frases de combate",renderVoice)
+    row(92,"🏆  Conquistas",function() renderProgressHub("Conquistas") end)
 end
 local saveSettingsLocal
 local names={{"X","Fechar"},{"P  Personagens","Personagens"},{"$5","Loja"},{"G","Configurações"},{"B","Coleção"},{"T","Ranking"},{"Q","Buscar lutador"},{"L","Bloquear layout"},{"R","Correr"}}
+local menuToggleButton=nil
+local function setMenuOpen(open)
+    panel.Visible=open
+    if menuToggleButton then menuToggleButton.Text=open and "X" or "..." end
+    if open then renderQuickHub() end
+end
 local shopButton
 for i,entry in ipairs(names) do
     local glyph,menuName=entry[1],entry[2]
     local navButton=button(top,glyph,UDim2.fromOffset(5+(i-1)*39,3),UDim2.fromOffset(35,28),function()
         if menuName=="Fechar" then
-            panel.Visible=false
+            setMenuOpen(not panel.Visible)
         elseif menuName=="Personagens" or menuName=="Buscar lutador" then
             renderCharacters("")
         elseif menuName=="Loja" then
@@ -700,6 +716,7 @@ for i,entry in ipairs(names) do
     end)
     navButton.Name="Nav_"..string.gsub(menuName,"%s+","")
     navButton:SetAttribute("MenuLabel",menuName)
+    if menuName=="Fechar" then menuToggleButton=navButton; navButton.Text="..." end
     navButton.BackgroundColor3=Color3.fromRGB(7,10,16)
     navButton.BackgroundTransparency=1
     navButton.TextColor3=Color3.fromRGB(245,248,252)
@@ -712,7 +729,7 @@ end
 -- A pílula desenhada pelo HUD principal encaminha ações para os menus existentes.
 local function dispatchHudMenu(menuName)
     if menuName=="Fechar" then
-        panel.Visible=false
+        setMenuOpen(not panel.Visible)
     elseif menuName=="Personagens" or menuName=="Buscar lutador" then
         renderCharacters("")
     elseif menuName=="Loja" then
@@ -724,7 +741,7 @@ local function dispatchHudMenu(menuName)
     elseif menuName=="Ranking" then
         renderRanking()
     elseif menuName=="Frases" then
-        renderRules()
+        renderQuickHub()
     elseif menuName=="Bloquear layout" then
         p:SetAttribute("EclipseLayoutLocked",not p:GetAttribute("EclipseLayoutLocked"))
     end
