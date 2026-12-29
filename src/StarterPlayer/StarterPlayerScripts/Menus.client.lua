@@ -853,8 +853,20 @@ end
 syncSettings()
 updateRain()
 local function fitNavigation()
-    top.Size=UDim2.fromOffset(360,34)
-    top.Position=UDim2.new(.5,-180,0,5)
+    local camera=workspace.CurrentCamera
+    local viewportWidth=camera and camera.ViewportSize.X or 900
+    local width=math.clamp(viewportWidth*.62,340,1180)
+    local cell=(width-10)/9
+    top.Size=UDim2.fromOffset(width,34)
+    top.Position=UDim2.new(.5,-width/2,0,5)
+    local index=0
+    for _,child in ipairs(top:GetChildren()) do
+        if child:IsA("TextButton") then
+            child.Size=UDim2.fromOffset(cell-3,28)
+            child.Position=UDim2.fromOffset(5+index*cell,3)
+            index+=1
+        end
+    end
 end
 fitNavigation()
 if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitNavigation) end
