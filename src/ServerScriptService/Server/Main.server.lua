@@ -115,16 +115,46 @@ local function createLeaderstats(player, data)
 end
 
 -- Picks a real collision surface from the city spawn network, preferring empty streets.
-local function findStreetSpawn(_player)
-    local points = {
-        Vector3.new(0, 5, 20),
-        Vector3.new(420, 5, 72),
-        Vector3.new(420, 5, -72),
-        Vector3.new(155, 5, 0),
-        Vector3.new(675, 5, 0),
-    }
-    local point = points[math.random(1, #points)]
-    return CFrame.lookAt(point, point + Vector3.new(0, 0, -1))
+local function findStreetSpawn(player)
+    local arena = workspace:FindFirstChild("EclipseArena")
+    local folder = arena and arena:FindFirstChild("CitySpawnPoints")
+    local candidates = folder and folder:GetChildren() or {}
+    for index = #candidates, 2, -1 do
+        local swap = math.random(1, index)
+        candidates[index], candidates[swap] = candidates[swap], candidates[index]
+    end
+    local character = player and player.Character
+    for _, marker in ipairs(candidates) do
+        if marker:IsA("BasePart") then
+            local rayParams = RaycastParams.new()
+            rayParams.FilterType = Enum.RaycastFilterType.Exclude
+            rayParams.FilterDescendantsInstances = { marker, character }
+            local origin = marker.Position + Vector3.new(0, 32, 0)
+            local hit = workspace:Raycast(origin, Vector3.new(0, -60, 0), rayParams)
+            if hit and hit.Instance and hit.Instance:IsA("BasePart") and hit.Instance.CanCollide
+                and (not arena or hit.Instance:IsDescendantOf(arena)) then
+                local overlap = OverlapParams.new()
+                overlap.FilterType = Enum.RaycastFilterType.Exclude
+                overlap.FilterDescendantsInstances = { marker, hit.Instance, character }
+                local standingFrame = CFrame.new(hit.Position + Vector3.new(0, 3.2, 0))
+                local obstructions = workspace:GetPartBoundsInBox(standingFrame, Vector3.new(5, 6, 5), overlap)
+                local blocked = false
+                for _, obstacle in ipairs(obstructions) do
+                    if obstacle.CanCollide then
+                        blocked = true
+                        break
+                    end
+                end
+                if not blocked then
+                    local spawnPosition = hit.Position + Vector3.new(0, 3.2, 0)
+                    return CFrame.lookAt(spawnPosition, spawnPosition + Vector3.new(0, 0, -1))
+                end
+            end
+        end
+    end
+    -- Safe fallback stays on the permanent city baseplate, above its top face.
+    local fallback = Vector3.new(420, -0.5, 0)
+    return CFrame.lookAt(fallback, fallback + Vector3.new(0, 0, -1))
 end
 
 -- Adds the server-verified VIP visual and equipped title to the character.
