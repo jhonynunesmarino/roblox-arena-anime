@@ -717,6 +717,36 @@ for i,entry in ipairs(names) do
     if menuName=="Loja" then shopButton=navButton end
 end
 
+-- A pílula desenhada pelo HUD principal encaminha ações para os menus existentes.
+local function dispatchHudMenu(menuName)
+    if menuName=="Fechar" then
+        panel.Visible=false
+    elseif menuName=="Personagens" or menuName=="Buscar lutador" then
+        renderCharacters("")
+    elseif menuName=="Loja" then
+        renderShop("Loja")
+    elseif menuName=="Configurações" then
+        renderSettings("Geral")
+    elseif menuName=="Coleção" or menuName=="Emotes" then
+        renderCollection("Emotes")
+    elseif menuName=="Ranking" then
+        renderRanking()
+    elseif menuName=="Frases" then
+        renderRules()
+    elseif menuName=="Bloquear layout" then
+        p:SetAttribute("EclipseLayoutLocked",not p:GetAttribute("EclipseLayoutLocked"))
+    end
+end
+local function bindHudMenuEvent(event)
+    if event and event:IsA("BindableEvent") then
+        event.Event:Connect(dispatchHudMenu)
+    end
+end
+bindHudMenuEvent(pg:FindFirstChild("EclipseMenuAction"))
+pg.ChildAdded:Connect(function(child)
+    if child.Name=="EclipseMenuAction" then bindHudMenuEvent(child) end
+end)
+
 local lockIcon=top:FindFirstChild("Nav_Bloquearlayout")
 local function refreshLockIcon()
     if lockIcon then lockIcon.Text=p:GetAttribute("EclipseLayoutLocked") and "L" or "U" end
