@@ -684,6 +684,13 @@ for i,entry in ipairs(names) do
     if menuName=="Loja" then shopButton=navButton end
 end
 
+local lockIcon=top:FindFirstChild("Nav_Bloquearlayout")
+local function refreshLockIcon()
+    if lockIcon then lockIcon.Text=p:GetAttribute("EclipseLayoutLocked") and "🔒" or "🔓" end
+end
+p:GetAttributeChangedSignal("EclipseLayoutLocked"):Connect(refreshLockIcon)
+refreshLockIcon()
+
 local function refreshShopBalance()
     local stats=p:FindFirstChild("leaderstats")
     local coins=stats and stats:FindFirstChild("Coins")
@@ -880,8 +887,9 @@ local function fitNavigation()
     top.Size=UDim2.fromOffset(width,34)
     top.Position=UDim2.new(.5,-width/2,0,5)
     local index=0
-    for _,child in ipairs(top:GetChildren()) do
-        if child:IsA("TextButton") then
+    for _,entry in ipairs(names) do
+        local child=top:FindFirstChild("Nav_"..string.gsub(entry[2],"%s+",""))
+        if child then
             child.Size=UDim2.fromOffset(cell-3,28)
             child.Position=UDim2.fromOffset(5+index*cell,3)
             index+=1

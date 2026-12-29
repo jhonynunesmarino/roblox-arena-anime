@@ -151,6 +151,7 @@ nav[5]=navButton("Collection","▣",function() if collectionPanel then collectio
 nav[6]=navButton("Ranking","🏆",function() score.Visible=not score.Visible end)
 nav[7]=navButton("SearchFighter","⌕",function() toggleScreen(selectGui) end)
 local locked=false
+player:SetAttribute("EclipseLayoutLocked",false)
 nav[8]=navButton("LockLayout","🔒",function()
     locked=not locked
     if lockPanel then lockPanel.Visible=true end
@@ -356,7 +357,7 @@ for i,name in ipairs(settingsTabs) do
         label(page,"FxLabel","Efeitos visuais",UDim2.new(.6,0,0,24),UDim2.fromOffset(2,38),10,Color3.fromRGB(45,55,70)); toggle(page,"Efeitos",36,true); slider(page,"Brilho",78); slider(page,"Interface",112)
     elseif name=="CONTROLES" then
         label(page,"ControlsHint","Arraste os botoes para mover e use Bloquear para fixar.",UDim2.new(1,0,0,42),UDim2.fromOffset(2,8),10,Color3.fromRGB(45,55,70))
-        button(page,"SettingsLock","BLOQUEAR / DESBLOQUEAR",UDim2.fromOffset(170,30),UDim2.fromOffset(2,58),Color3.fromRGB(60,95,130),function() locked=not locked; lockPanel.Visible=true end)
+        button(page,"SettingsLock","BLOQUEAR / DESBLOQUEAR",UDim2.fromOffset(170,30),UDim2.fromOffset(2,58),Color3.fromRGB(60,95,130),function() locked=not locked; player:SetAttribute("EclipseLayoutLocked",locked); lockPanel.Visible=true end)
         button(page,"SettingsReset","REDEFINIR LAYOUT",UDim2.fromOffset(140,30),UDim2.fromOffset(2,100),Color3.fromRGB(80,105,130),resetLayout)
     elseif name=="AUDIO" then slider(page,"Musica",8); slider(page,"Efeitos sonoros",48); toggle(page,"Silenciar",92,false)
     elseif name=="DESEMPENHO" then toggle(page,"Baixo desempenho",8,false); toggle(page,"Particulas",44,true); slider(page,"Distancia",88)
@@ -365,7 +366,7 @@ end
 button(settingsPanel,"SettingsClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() settingsPanel.Visible=false end)
 lockPanel=panel(gui,"LayoutLockPanel",UDim2.fromOffset(176,82),UDim2.new(1,-190,0,46),Color3.fromRGB(8,10,15)); lockPanel.Visible=false; lockPanel.ZIndex=30; lockPanel.BackgroundTransparency=.06
 label(lockPanel,"LayoutTitle","LAYOUT",UDim2.new(1,-20,0,20),UDim2.fromOffset(10,2),12,Color3.fromRGB(240,244,250))
-button(lockPanel,"LockToggle","Bloquear Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,24),Color3.fromRGB(25,29,38),function() locked=not locked; nav[8].Text=locked and "🔒" or "🔓" end)
+button(lockPanel,"LockToggle","Bloquear Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,24),Color3.fromRGB(25,29,38),function() locked=not locked; player:SetAttribute("EclipseLayoutLocked",locked); nav[8].Text=locked and "🔒" or "🔓" end)
 button(lockPanel,"ResetLayout","Redefinir Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,51),Color3.fromRGB(25,29,38),resetLayout)
 button(lockPanel,"CloseLayout","×",UDim2.fromOffset(20,20),UDim2.new(1,-24,0,2),Color3.fromRGB(25,29,38),function() lockPanel.Visible=false end)
 emoteWheel=menuPanel("EmoteWheel",220); emoteWheel.Size=UDim2.fromOffset(220,220); emoteWheel.Position=UDim2.new(1,-238,.5,-110); emoteWheel.Visible=false; emoteWheel.BackgroundTransparency=1; emoteWheel.ZIndex=30
