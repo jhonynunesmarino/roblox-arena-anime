@@ -17,9 +17,9 @@ Estado do projeto: Lotes 1–16 publicados na main; o Lote 15 corrigiu a falha d
 
 - **PC:** clique esquerdo = M1; Q = dash; F = bloqueio/parry; 1–4 = habilidades; R = especial; G = despertar; T =
   Ultimate; Shift ou duplo W = correr; Alt = shift-lock; B = loja.
-- **Mobile:** pill superior para personagens, loja, CONFIG e ranking; quatro habilidades no dock inferior; M1,
-  dash, bloqueio, especial, despertar e Ultimate em botões circulares à direita, acima da área do pulo padrão.
-  CONFIG abre o painel de bloquear ou redefinir o layout.
+- **Mobile:** pill preta superior rolável com Personagens, Loja $, Configurações, Emotes, Ranking, Buscar lutador,
+  Bloquear layout e Correr. HP/Eclipse finos no centro inferior; habilidades compactas em grade e M1/DEF/Q/R/G/T
+  circulares à direita, acima da área de pulo. Menus de Coleção, Loja/Passes/Presentear e Configurações em abas.
 - **Gamepad:** R2 = M1; X = dash; L2 = bloqueio; A/B e D-pad cima/baixo = habilidades; Y = despertar; RB =
   especial; D-pad esquerdo = Ultimate.
 
@@ -33,8 +33,7 @@ Estado do projeto: Lotes 1–16 publicados na main; o Lote 15 corrigiu a falha d
 - **Parque e Praça:** árvores, bancos e bonecos de treino regenerativos.
 - A cidade combina prédios pastel mais altos e próximos das avenidas, vitrines no nível da rua, janelas em fachadas duplas, árvores nas calçadas, faixas de pedestres, postes com luz e calçadas cinza-claro. StreamingEnabled fica desativado para manter o mapa procedural inteiro visível.
 - A iluminação atual é diurna e suave. Fendas decorativas e efeitos de combate representam a Energia Eclipse.
-- A HUD preserva a pill superior, missão, placar recolhível, HP/Eclipse, quatro slots de habilidade, bússola de
-  distrito e controles touch reorganizáveis. O painel CONFIG contém as ações de bloquear e redefinir o layout.
+- A HUD usa navegação em pill preta, HP/Eclipse compactos, quatro skills com cooldown e controles touch circulares. Ranking fica dentro do item Ranking; distrito, evasão, guarda e placar não ficam soltos na tela.
 
 ## Sistemas e segurança
 
@@ -274,3 +273,14 @@ PASS README: sem escapes de newline literais
 - Faixas de pedestres existentes foram preservadas e permanecem contrastantes com o asfalto escuro.
 
 Validação do repositório: verificações estruturais dos arquivos alterados passaram. O GitHub não reportou workflows/status checks para o commit do Lote 16; teste visual e de runtime ainda requer Roblox Studio.
+
+
+## Lote 17 — HUD de battlegrounds inspirado na referência
+- Barra superior preta fina em pill rolável: Personagens, Loja $, Configurações, Emotes, Ranking, Buscar lutador, Bloquear layout e Correr.
+- Coleção com abas Emotes, Skins, Títulos e Vitórias; Configurações com abas Geral, Controles, Áudio e Desempenho.
+- Loja separada em Loja, Passes e Presentear; presentes de moedas usam a oferta validada pelo servidor e os passes continuam usando o prompt oficial do Roblox.
+- HP e Eclipse compactos no centro inferior, com nome do lutador pequeno. Quatro habilidades com nome curto e cooldown em grade compacta; M1 maior e DEF/Q/R/G/T menores em botões circulares.
+- Placar não aparece como botão solto; ranking abre o painel. Distrito, evasão e guarda ficam ocultos da HUD persistente.
+- Escala responsiva, SafeInsets do dispositivo e navegação horizontal no celular; textos substituem ícones especiais para evitar tofu.
+- Correr envia a intenção ao servidor; o servidor altera WalkSpeed após validar o estado booleano. Dano, cooldowns, compras, ofertas e progressão continuam server-authoritative.
+- Referência visual preservada como inspiração de layout; nomes, personagens, habilidades e assets continuam originais.
