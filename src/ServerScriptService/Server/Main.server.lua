@@ -196,147 +196,32 @@ local function applyFighterAppearance(player, character)
         return
     end
     local oldLook = character:FindFirstChild("EclipseFighterLook")
-    if oldLook then
-        oldLook:Destroy()
-    end
+    if oldLook then oldLook:Destroy() end
     local characterId = player:GetAttribute("SelectedCharacter") or "Kaito"
     local kit = Config.Characters[characterId] or Config.Characters.Kaito
-    local skinAccent = Cosmetics.GetSkinColor(DataService.Get(player) and DataService.Get(player).EquippedSkin) or kit.Accent
+    local data = DataService.Get(player)
+    local skinAccent = Cosmetics.GetSkinColor(data and data.EquippedSkin) or kit.Accent
+
+    -- Preserve the player's Roblox avatar exactly: no BodyColors, costume parts,
+    -- Highlight tint, body scaling, or clothing replacement. Only skill/aura FX tint.
     local look = Instance.new("Folder")
     look.Name = "EclipseFighterLook"
     look.Parent = character
-    local highlight = Instance.new("Highlight")
-    highlight.Name = "FighterHighlight"
-    highlight.FillColor = skinAccent
-    highlight.OutlineColor = Color3.new(1, 1, 1)
-    highlight.FillTransparency = 0.88
-    highlight.OutlineTransparency = 0.28
-    highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-    highlight.Parent = look
-    highlight.Adornee = character
+    local previousAura = root:FindFirstChild("EclipseFighterAura")
+    if previousAura then previousAura:Destroy() end
     local aura = Instance.new("ParticleEmitter")
-    aura.Name = "FighterAura"
-    aura.Rate = 12
-    aura.Lifetime = NumberRange.new(0.5, 0.9)
-    aura.Speed = NumberRange.new(0.4, 1.8)
+    aura.Name = "EclipseFighterAura"
+    aura.Rate = 5
+    aura.Lifetime = NumberRange.new(0.45, 0.8)
+    aura.Speed = NumberRange.new(0.25, 0.9)
     aura.SpreadAngle = Vector2.new(180, 180)
     aura.Color = ColorSequence.new(skinAccent)
     aura.Size = NumberSequence.new({
-    NumberSequenceKeypoint.new(0, 0.28),
-    NumberSequenceKeypoint.new(1, 0),
+        NumberSequenceKeypoint.new(0, 0.18),
+        NumberSequenceKeypoint.new(1, 0),
     })
-    local previousAura = root:FindFirstChild("EclipseFighterAura")
-    if previousAura then
-        previousAura:Destroy()
-    end
-    aura.Name = "EclipseFighterAura"
+    aura.LightEmission = 0.35
     aura.Parent = root
-
-    -- Avatar body palette replaces the misplaced teal face ornament.
-    local bodyColors = character:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors")
-    local baseColor = skinAccent:Lerp(Color3.fromRGB(34, 45, 62), 0.72)
-    local lightColor = skinAccent:Lerp(Color3.fromRGB(235, 240, 242), 0.55)
-    bodyColors.HeadColor3 = lightColor
-    bodyColors.TorsoColor3 = baseColor
-    bodyColors.LeftArmColor3 = baseColor
-    bodyColors.RightArmColor3 = baseColor
-    bodyColors.LeftLegColor3 = Color3.fromRGB(42, 52, 66)
-    bodyColors.RightLegColor3 = Color3.fromRGB(42, 52, 66)
-    bodyColors.Parent = character
-    local humanoid = character:FindFirstChildOfClass("Humanoid")
-    if kit.Costume=="Golem" and humanoid then
-        for _,scaleName in ipairs({"BodyHeightScale","BodyWidthScale","BodyDepthScale","HeadScale"}) do
-            local scale=humanoid:FindFirstChild(scaleName)
-            if scale then
-                scale.Value=scaleName=="HeadScale" and 1.08 or 1.16
-            end
-        end
-    end
-    local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
-    if torso then
-
-        -- Attach original cosmetic details to the character rig.
-
-        local function costumePiece(name,size,offset,color,shape,material)
-            local piece=Instance.new("Part")
-            piece.Name=name
-            piece.Size=size
-            piece.Shape=shape or Enum.PartType.Block
-            piece.Material=material or Enum.Material.Metal
-            piece.Color=color
-            piece.CanCollide=false
-            piece.CanTouch=false
-            piece.CanQuery=false
-            piece.Massless=true
-            piece.Anchored=false
-            piece.CFrame=torso.CFrame*offset
-            piece.Parent=look
-            local weld=Instance.new("WeldConstraint")
-            weld.Part0=torso
-            weld.Part1=piece
-            weld.Parent=piece
-        end
-        local costume=kit.Costume or "Eclipse"
-        local dark=skinAccent:Lerp(Color3.fromRGB(20,25,38),.62)
-        costumePiece("EclipseShoulderLeft",Vector3.new(1.05,.48,.9),CFrame.new(-1.02,.58,0),skinAccent,Enum.PartType.Ball)
-        costumePiece("EclipseShoulderRight",Vector3.new(1.05,.48,.9),CFrame.new(1.02,.58,0),skinAccent,Enum.PartType.Ball)
-        costumePiece("EclipseChestSigil",Vector3.new(.48,.62,.16),CFrame.new(0,.08,-.53),Color3.fromRGB(235,242,250),Enum.PartType.Block,
-            Enum.Material.Neon)
-        costumePiece("EclipseWaistSash",Vector3.new(1.9,.22,.82),CFrame.new(0,-.68,0),dark)
-        if costume=="Regente" then
-            costumePiece("RegentHalo",Vector3.new(1.5,.12,1.5),CFrame.new(0,.9,.12),skinAccent,Enum.PartType.Cylinder,Enum.Material.Neon)
-        elseif costume=="Umbral" then
-            costumePiece("UmbralMantle",Vector3.new(2.25,.22,1.12),CFrame.new(0,.48,.42),dark)
-        elseif costume=="Punho" then
-            costumePiece("BlackGauntletL",Vector3.new(.48,.7,.52),CFrame.new(-1.02,-.38,-.02),dark)
-            costumePiece("BlackGauntletR",Vector3.new(.48,.7,.52),CFrame.new(1.02,-.38,-.02),dark)
-        elseif costume=="Invocador" then
-            costumePiece("SummonerCowl",Vector3.new(1.8,.18,1.15),CFrame.new(0,.72,.22),dark)
-        elseif costume=="Forjadora" then
-            costumePiece("LunarBelt",Vector3.new(2.05,.3,.9),CFrame.new(0,-.65,0),skinAccent)
-        elseif costume=="Vento" then
-            costumePiece("VortexScarf",Vector3.new(2.2,.18,.78),CFrame.new(0,.42,.46),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Solar" then
-            costumePiece("SolarBreastplate",Vector3.new(1.1,.9,.18),CFrame.new(0,.02,-.55),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Gravital" then
-            costumePiece("GravityCore",Vector3.new(.62,.62,.24),CFrame.new(0,.05,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-        elseif costume=="Voz" then
-            costumePiece("VoiceResonator",Vector3.new(.48,.48,.18),CFrame.new(0,.08,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-        elseif costume=="Golem" then
-            costumePiece("GolemHeart",Vector3.new(.85,.85,.24),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-            costumePiece("StoneGauntletL",Vector3.new(.6,.9,.65),CFrame.new(-1.05,-.25,0),dark)
-            costumePiece("StoneGauntletR",Vector3.new(.6,.9,.65),CFrame.new(1.05,-.25,0),dark)
-            costumePiece("PlushStoneCollar",Vector3.new(2.3,.38,1.05),CFrame.new(0,.56,.12),skinAccent,Enum.PartType.Ball)
-        elseif costume=="Arsenal" then
-            costumePiece("WeaponHarness",Vector3.new(1.7,.25,.75),CFrame.new(0,.55,.38),dark)
-        elseif costume=="Sanguíneo" then
-            costumePiece("BloodSigil",Vector3.new(.65,.8,.18),CFrame.new(0,.05,-.58),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Comediante" then
-            costumePiece("JesterBadge",Vector3.new(.55,.55,.2),CFrame.new(0,.12,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-        elseif costume=="Apostador" then
-            costumePiece("GoldenToken",Vector3.new(.7,.7,.18),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Cylinder,Enum.Material.Neon)
-        elseif costume=="Árbitra" then
-            costumePiece("RuleEmblem",Vector3.new(.55,.75,.18),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Vulcão" then
-            costumePiece("MagmaCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-        elseif costume=="Geada" then
-            costumePiece("FrostCore",Vector3.new(.75,.75,.22),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Ice)
-        elseif costume=="Botânica" then
-            costumePiece("VerdantSigil",Vector3.new(.8,.55,.22),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Condutor" then
-            costumePiece("StormCoil",Vector3.new(.65,.85,.22),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Cylinder,Enum.Material.Neon)
-        elseif costume=="Quadros" then
-            costumePiece("FrameBadge",Vector3.new(.75,.75,.2),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Block,Enum.Material.Neon)
-        elseif costume=="Fissura" then
-            costumePiece("WeakpointLens",Vector3.new(.65,.65,.2),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Neon)
-        elseif costume=="Engenheira" then
-            costumePiece("GearHarness",Vector3.new(1.7,.32,.8),CFrame.new(0,.45,.42),skinAccent,Enum.PartType.Cylinder,Enum.Material.Metal)
-        elseif costume=="Águia" then
-            costumePiece("EagleScope",Vector3.new(.8,.4,.25),CFrame.new(0,.15,-.58),skinAccent,Enum.PartType.Cylinder,Enum.Material.Metal)
-        elseif costume=="Maré" then
-            costumePiece("TideCore",Vector3.new(.8,.8,.22),CFrame.new(0,.1,-.58),skinAccent,Enum.PartType.Ball,Enum.Material.Glass)
-        end
-    end
 end
 
 -- Resets character flags and connects death handling for the new life.
