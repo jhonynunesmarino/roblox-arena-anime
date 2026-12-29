@@ -163,7 +163,7 @@ nav[9]=navButton("RunToggle","🏃",function()
 end)
 local lockTargetHighlight
 local lockOn
-lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Color3.fromRGB(13,17,24),function()
+lockOn=button(gui,"LockOn","L",UDim2.fromOffset(54,54),UDim2.new(0,18,.48,-27),Color3.fromRGB(13,17,24),function()
     if lockTargetHighlight then
         lockTargetHighlight:Destroy(); lockTargetHighlight=nil
         player:SetAttribute("LockOnEnabled",false); lockOn.Text="◎"; return
@@ -190,7 +190,7 @@ lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Co
     end
 end,true)
 lockOn.BackgroundTransparency=.18
-local quick=button(gui,"QuickEmotes","···",UDim2.fromOffset(38,38),UDim2.new(1,-48,0,46),Color3.fromRGB(13,17,24),function()
+local quick=button(gui,"QuickEmotes","...",UDim2.fromOffset(54,54),UDim2.new(1,-68,0,10),Color3.fromRGB(13,17,24),function()
     if quickPhrasePanel then quickPhrasePanel.Visible=not quickPhrasePanel.Visible end
 end,true)
 quick.BackgroundTransparency=.16
@@ -220,46 +220,46 @@ end
 )
 
 -- Health, Eclipse meter, and skill dock.
-local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 320 or 420,0,38),UDim2.new(.5,touch and -160 or -210,1,-96),Color3.fromRGB(8,12,18))
+local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 390 or 470,0,58),UDim2.new(.5,touch and -195 or -235,1,-142),Color3.fromRGB(8,12,18))
 status.BackgroundTransparency=1
-local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,12),UDim2.fromOffset(9,0),9,
-Color3.fromRGB(220,235,242))
-local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,14),UDim2.new(1,-20,0,10),Color3.fromRGB(70,160,220))
+local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,22),UDim2.fromOffset(9,0),18,Color3.fromRGB(255,255,255))
+fighterName.Font=Enum.Font.Fantasy
+fighterName.TextStrokeColor3=Color3.fromRGB(15,18,24)
+fighterName.TextStrokeTransparency=.15
+local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(8,25),UDim2.new(1,-16,0,18),Color3.fromRGB(125,132,140))
+hpBack.BackgroundColor3=Color3.fromRGB(65,70,78)
+hpBack.BackgroundTransparency=.08
 local hpText=label(hpBack,"HPText","",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
 hpText.Visible=false
-local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,29),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
-190,195))
-local dock=panel(gui,"SkillDock",UDim2.fromOffset(276,44),UDim2.new(.5,-138,1,-48),Color3.fromRGB(10,14,20))
+local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(8,47),UDim2.new(1,-16,0,6),Color3.fromRGB(30,145,220))
+local dock=panel(gui,"SkillDock",UDim2.new(0,touch and 390 or 470,0,42),UDim2.new(.5,touch and -195 or -235,1,-80),Color3.fromRGB(10,14,20))
 dock.BackgroundTransparency=1
 local skillButtons,skillBars,skillEnds={},{},{}
 local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
 local kit=Config.Characters[characterId] or Config.Characters.Kaito
 local selected=true
 for slot=1,4 do
-    local w=touch and 58 or 64
-    local skillColumn=touch and ((slot-1)%2) or (slot-1)
-    local skillRow=touch and math.floor((slot-1)/2) or 0
-    local skillPosition=UDim2.fromOffset(4+(slot-1)*(w+4),2)
-    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,40),skillPosition,Color3.fromRGB(37,57,72),function() action:FireServer("Skill",{slot=slot})
-    end
-    )
+    local w=touch and 88 or 108
+    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,40),UDim2.fromOffset(4+(slot-1)*(w+4),0),Color3.fromRGB(10,14,20),function() action:FireServer("Skill",{slot=slot}) end)
     b.Visible=false
-    b.BackgroundTransparency=.24
-    b.TextSize=touch and 9 or 10
-    if touch then local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(1,0);corner.Parent=b end
-    local fill=panel(b,"CooldownFill",UDim2.new(1,0,0,4),UDim2.new(0,0,1,-4),Color3.fromRGB(55,175,225))
+    b.BackgroundTransparency=1
+    b.TextSize=touch and 12 or 14
+    b.Font=Enum.Font.GothamMedium
+    b.TextStrokeColor3=Color3.fromRGB(0,0,0)
+    b.TextStrokeTransparency=.18
+    local fill=panel(b,"CooldownFill",UDim2.new(1,0,0,2),UDim2.new(0,0,1,-2),Color3.fromRGB(55,175,225))
     fill.Visible=false
     skillButtons[slot],skillBars[slot]=b,fill
 end
 
 -- Five compact circular touch actions.
 local names={"Dash","Block","Sprint","M1","Jump"}
-local glyph={Dash="✦",Block="⬡",Sprint="🏃",M1="✊",Jump="↑"}
+local glyph={Dash="+",Block="V",Sprint="R",M1="M1",Jump="^"}
 local ends,actionButtons={},{}
 local layout={}
 local dragging,dragStart,startPos
 local function resetLayout()
-    local positions={Dash=UDim2.new(1,-120,.55,-22),Block=UDim2.new(1,-64,.55,-22),M1=UDim2.new(1,-120,.66,-22),Sprint=UDim2.new(1,-64,.66,-22),Jump=UDim2.new(1,-64,.77,-22)}
+    local positions={Block=UDim2.new(1,-112,.43,-36),Dash=UDim2.new(1,-220,.56,-36),Sprint=UDim2.new(1,-112,.62,-36),M1=UDim2.new(1,-220,.76,-36),Jump=UDim2.new(1,-112,.82,-36)}
     for _,n in ipairs(names) do layout[n]=positions[n]; if actionButtons[n] then actionButtons[n].Position=positions[n] end end
 end
 local actions={
@@ -270,11 +270,19 @@ local actions={
     Jump=function() local char=player.Character; local hum=char and char:FindFirstChildOfClass("Humanoid"); if hum and hum.Health>0 then hum.Jump=true end end,
 }
 for _,n in ipairs(names) do
-    local size=n=="M1" and 54 or 44
-    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-62,.7,0),Color3.fromRGB(18,22,30),actions[n],true)
-    b.BackgroundTransparency=.32
-    b.TextSize=20
-    b.TextColor3=Color3.fromRGB(245,248,252)
+    local size=n=="M1" and 76 or 72
+    local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-100,.65,0),Color3.fromRGB(18,22,30),actions[n],true)
+    b.BackgroundTransparency=.42
+    b.TextSize=n=="Block" and 18 or 25
+    b.TextColor3=Color3.fromRGB(255,255,255)
+    local outline=Instance.new("UIStroke")
+    outline.Color=Color3.fromRGB(235,240,248)
+    outline.Thickness=1.4
+    outline.Transparency=.25
+    outline.Parent=b
+    if n=="Dash" then
+        local diamond=Instance.new("Frame"); diamond.Size=UDim2.fromOffset(24,24); diamond.AnchorPoint=Vector2.new(.5,.5); diamond.Position=UDim2.fromScale(.5,.5); diamond.Rotation=45; diamond.BackgroundColor3=Color3.new(1,1,1); diamond.BorderSizePixel=0; diamond.Parent=b
+    elseif n=="Block" then b.Text="DEF" elseif n=="Jump" then b.Text="↑" end
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input)
@@ -484,10 +492,11 @@ local function viewport() local cam=workspace.CurrentCamera
     local v=cam.ViewportSize
     scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.72,1)
     top.Size = UDim2.fromOffset(318,34)
-    top.Position = UDim2.new(.5,-159,0,6)
-    status.Size=UDim2.new(0,touch and 320 or 420,0,38)
-    status.Position=UDim2.new(.5,touch and -160 or -210,1,-96)
-    dock.Position=UDim2.new(.5,-138,1,-48)
+    top.Position = UDim2.new(.5,-159,0,0)
+    status.Size=UDim2.new(0,touch and 390 or 470,0,58)
+    status.Position=UDim2.new(.5,touch and -195 or -235,1,-142)
+    dock.Size=UDim2.new(0,touch and 390 or 470,0,42)
+    dock.Position=UDim2.new(.5,touch and -195 or -235,1,-80)
 end
 local viewportConnection
 if workspace.CurrentCamera then
@@ -535,8 +544,8 @@ task.spawn(function() while gui.Parent do
         for s,sk in ipairs(kit.Skills) do
             local rem=math.max(0,(skillEnds[s] or 0)-os.clock())
             local f=math.clamp(rem/math.max(sk.Cooldown,.1),0,1)
-            skillButtons[s].Text=rem>0 and string.format("%d\n%s\n%.0fs",s,string.sub(sk.Name,1,10),rem) or string.format("%d\n%s",s,string.sub(sk.Name,1,10))
-            skillButtons[s].TextColor3=rem>0 and Color3.fromRGB(105,115,125) or Color3.fromRGB(245,248,252)
+            skillButtons[s].Text=rem>0 and string.format("%d  %s  %.0fs",s,sk.Name,rem) or string.format("%d  %s",s,sk.Name)
+            skillButtons[s].TextColor3=rem>0 and Color3.fromRGB(125,130,138) or Color3.fromRGB(255,255,255)
             skillBars[s].AnchorPoint=Vector2.new(0,1)
             skillBars[s].Position=UDim2.new(0,0,1,0)
             skillBars[s].Visible=true
@@ -546,7 +555,7 @@ task.spawn(function() while gui.Parent do
         end
         for n,b in pairs(actionButtons) do
             local rem=math.max(0,(ends[n] or 0)-os.clock())
-            b.Text=rem>0 and string.format("%s\n%.1fs",glyph[n],rem) or glyph[n]
+            if n~="Block" then b.Text=glyph[n] end
         end
         task.wait(.12)
     end
