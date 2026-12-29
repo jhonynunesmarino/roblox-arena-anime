@@ -29,7 +29,7 @@ title.Position = UDim2.fromOffset(12, 4)
 title.BackgroundTransparency = 1
 title.Text = "LOJA E RECOMPENSAS"
 title.TextColor3 = Color3.fromRGB(225, 235, 255)
-title.Font = Enum.Font.GothamBlack
+title.Font = Enum.Font.Fantasy
 title.TextSize = 18
 title.Parent = panel
 
@@ -63,7 +63,7 @@ for _,name in ipairs(tabNames) do
     page.ScrollBarThickness=4
     page.AutomaticCanvasSize=Enum.AutomaticSize.Y
     page.CanvasSize=UDim2.new(0,0,0,0)
-    page.Visible=name=="LOJA" or name=="PRODUTOS"
+    page.Visible=name=="LOJA"
     page.Parent=panel
     pages[name]=page
 end
@@ -152,7 +152,7 @@ local function createShopButton(text, y, color, callback)
     return button
 end
 
-activeSection="LOJA"
+activeSection="PRODUTOS"
 for index, item in ipairs(Config.Cosmetics.Titles) do
     createShopButton(item.Name .. " • " .. item.Cost .. " Coins", 48 + (index - 1) * 46,
         item.Color, function()
