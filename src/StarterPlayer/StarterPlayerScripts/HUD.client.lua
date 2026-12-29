@@ -44,6 +44,7 @@ local function panel(parent,name,size,pos,color)
     f.BackgroundColor3=color or Color3.fromRGB(18,27,37)
     f.BackgroundTransparency=.07
     f.BorderSizePixel=0
+    f.ZIndex=parent:IsA("GuiObject") and parent.ZIndex+1 or 1
     f.Parent=parent
     local c=Instance.new("UICorner")
     c.CornerRadius=UDim.new(0,12)
@@ -62,6 +63,7 @@ local function label(parent,name,value,size,pos,n,color)
     t.Font=Enum.Font.GothamMedium
     t.TextSize=n
     t.TextWrapped=true
+    t.ZIndex=parent:IsA("GuiObject") and parent.ZIndex+1 or 1
     t.Parent=parent
     return t
 end
@@ -78,6 +80,7 @@ local function button(parent,name,value,size,pos,color,callback,circle)
     b.Font=Enum.Font.GothamBold
     b.TextSize=12
     b.TextWrapped=true
+    b.ZIndex=parent:IsA("GuiObject") and parent.ZIndex+1 or 1
     b.Parent=parent
     local c=Instance.new("UICorner")
     c.CornerRadius=UDim.new(circle and 1 or 0,circle and 0 or 9)
@@ -214,15 +217,16 @@ end
 )
 
 -- Health, Eclipse meter, and skill dock.
-local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 250 or 330,0,42),UDim2.new(.5,touch and -125 or -165,1,-94),Color3.fromRGB(8,12,18))
+local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 320 or 420,0,38),UDim2.new(.5,touch and -160 or -210,1,-96),Color3.fromRGB(8,12,18))
+status.BackgroundTransparency=1
 local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,12),UDim2.fromOffset(9,0),9,
 Color3.fromRGB(220,235,242))
 local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,14),UDim2.new(1,-20,0,10),Color3.fromRGB(70,160,220))
 local hpText=label(hpBack,"HPText","100% HP",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
 local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,29),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
 190,195))
-local dock=panel(gui,"SkillDock",UDim2.fromOffset(touch and 112 or 360,touch and 104 or 52),touch and UDim2.new(1,-122,.56,0) or UDim2.new(.5,-180,1,-122),
-Color3.fromRGB(16,25,34))
+local dock=panel(gui,"SkillDock",UDim2.fromOffset(276,44),UDim2.new(.5,-138,1,-48),Color3.fromRGB(10,14,20))
+dock.BackgroundTransparency=1
 local skillButtons,skillBars,skillEnds={},{},{}
 local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
 local kit=Config.Characters[characterId] or Config.Characters.Kaito
@@ -232,12 +236,12 @@ for slot=1,4 do
     local skillColumn=touch and ((slot-1)%2) or (slot-1)
     local skillRow=touch and math.floor((slot-1)/2) or 0
     local skillPosition=UDim2.fromOffset(4+(slot-1)*(w+4),2)
-    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,touch and 46 or 44),skillPosition,Color3.fromRGB(37,57,
-    72),function() action:FireServer("Skill",{slot=slot})
+    local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,40),skillPosition,Color3.fromRGB(37,57,72),function() action:FireServer("Skill",{slot=slot})
     end
     )
     b.Visible=false
-    b.TextSize=touch and 8 or 11
+    b.BackgroundTransparency=.24
+    b.TextSize=touch and 9 or 10
     if touch then local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(1,0);corner.Parent=b end
     local fill=panel(b,"CooldownFill",UDim2.new(1,0,0,4),UDim2.new(0,0,1,-4),Color3.fromRGB(55,175,225))
     fill.Visible=false
@@ -246,12 +250,12 @@ end
 
 -- Five compact circular touch actions.
 local names={"Dash","Block","Sprint","M1","Jump"}
-local glyph={Dash="✦",Block="⬟",Sprint="🏃",M1="✊",Jump="↑"}
+local glyph={Dash="✦",Block="⬡",Sprint="🏃",M1="✊",Jump="↑"}
 local ends,actionButtons={},{}
 local layout={}
 local dragging,dragStart,startPos
 local function resetLayout()
-    local positions={Dash=UDim2.new(1,-62,.43,-20),Block=UDim2.new(1,-62,.55,-20),Sprint=UDim2.new(1,-62,.67,-20),M1=UDim2.new(1,-62,.79,-20),Jump=UDim2.new(1,-116,.79,-20)}
+    local positions={Dash=UDim2.new(1,-120,.64,-22),Block=UDim2.new(1,-64,.64,-22),M1=UDim2.new(1,-120,.75,-22),Sprint=UDim2.new(1,-64,.75,-22),Jump=UDim2.new(1,-64,.86,-22)}
     for _,n in ipairs(names) do layout[n]=positions[n]; if actionButtons[n] then actionButtons[n].Position=positions[n] end end
 end
 local actions={
@@ -264,8 +268,9 @@ local actions={
 for _,n in ipairs(names) do
     local size=n=="M1" and 54 or 44
     local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-62,.7,0),Color3.fromRGB(18,22,30),actions[n],true)
-    b.BackgroundTransparency=.28
+    b.BackgroundTransparency=.32
     b.TextSize=20
+    b.TextColor3=Color3.fromRGB(245,248,252)
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input)
@@ -355,19 +360,20 @@ for i,name in ipairs(settingsTabs) do
     else toggle(page,"Emotes rapidos",8,true); toggle(page,"Frases rapidas",44,true); toggle(page,"Efeitos de tela",88,true) end
 end
 button(settingsPanel,"SettingsClose","×",UDim2.fromOffset(30,28),UDim2.new(1,-36,0,5),Color3.fromRGB(185,75,80),function() settingsPanel.Visible=false end)
-lockPanel=menuPanel("LayoutLockPanel",126); lockPanel.Visible=false
-label(lockPanel,"LayoutTitle","LAYOUT",UDim2.new(1,-20,0,28),UDim2.fromOffset(12,8),17,Color3.fromRGB(30,40,55))
-button(lockPanel,"LockToggle","BLOQUEAR / DESBLOQUEAR",UDim2.new(.55,0,0,34),UDim2.fromOffset(10,48),Color3.fromRGB(60,95,130),function() locked=not locked; nav[8].Text=locked and "🔒" or "🔓" end)
-button(lockPanel,"ResetLayout","REDEFINIR",UDim2.new(.35,0,0,34),UDim2.new(.62,0,0,48),Color3.fromRGB(80,105,130),resetLayout)
-button(lockPanel,"CloseLayout","×",UDim2.fromOffset(28,26),UDim2.new(1,-34,0,4),Color3.fromRGB(185,75,80),function() lockPanel.Visible=false end)
-emoteWheel=menuPanel("EmoteWheel",220); emoteWheel.Size=UDim2.fromOffset(220,220); emoteWheel.Position=UDim2.new(1,-238,.5,-110); emoteWheel.Visible=false
-label(emoteWheel,"EmoteTitle","EMOTES",UDim2.new(1,0,0,24),UDim2.fromOffset(0,8),14,Color3.fromRGB(30,40,55))
+lockPanel=panel(gui,"LayoutLockPanel",UDim2.fromOffset(176,82),UDim2.new(1,-190,0,46),Color3.fromRGB(8,10,15)); lockPanel.Visible=false; lockPanel.ZIndex=30; lockPanel.BackgroundTransparency=.06
+label(lockPanel,"LayoutTitle","LAYOUT",UDim2.new(1,-20,0,20),UDim2.fromOffset(10,2),12,Color3.fromRGB(240,244,250))
+button(lockPanel,"LockToggle","Bloquear Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,24),Color3.fromRGB(25,29,38),function() locked=not locked; nav[8].Text=locked and "🔒" or "🔓" end)
+button(lockPanel,"ResetLayout","Redefinir Layout",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,51),Color3.fromRGB(25,29,38),resetLayout)
+button(lockPanel,"CloseLayout","×",UDim2.fromOffset(20,20),UDim2.new(1,-24,0,2),Color3.fromRGB(25,29,38),function() lockPanel.Visible=false end)
+emoteWheel=menuPanel("EmoteWheel",220); emoteWheel.Size=UDim2.fromOffset(220,220); emoteWheel.Position=UDim2.new(1,-238,.5,-110); emoteWheel.Visible=false; emoteWheel.BackgroundTransparency=1; emoteWheel.ZIndex=30
+label(emoteWheel,"EmoteTitle","✧",UDim2.new(1,0,0,24),UDim2.fromOffset(0,8),18,Color3.fromRGB(245,248,252))
 local emotes={{"OLA",1},{"BOA LUTA",2},{"VALEU",3},{"DESAFIO",4},{"DANCA",5},{"TCHAU",6}}
 for i,item in ipairs(emotes) do
     local angle=(i-1)*math.pi/3-math.pi/2
-    button(emoteWheel,"Emote"..i,item[1],UDim2.fromOffset(62,34),UDim2.fromOffset(88+math.cos(angle)*65-31,105+math.sin(angle)*65-17),Color3.fromRGB(215,228,243),function()
+    local emoteButton=button(emoteWheel,"Emote"..i,item[1],UDim2.fromOffset(62,38),UDim2.fromOffset(88+math.cos(angle)*65-31,105+math.sin(angle)*65-19),Color3.fromRGB(12,16,23),function()
         action:FireServer("VoiceLine",{index=item[2]}); emoteWheel.Visible=false
-    end,true).TextColor3=Color3.fromRGB(35,55,75)
+    end,true)
+    emoteButton.BackgroundTransparency=.12; emoteButton.TextColor3=Color3.fromRGB(245,248,252); emoteButton.TextSize=9
 end
 -- Suppressed legacy status labels remain hidden so existing notifications stay safe.
 local districtCompass=label(gui,"DistrictCompass","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
@@ -410,11 +416,10 @@ if player.Character then
     task.spawn(bindCharacter,player.Character)
 end
 local charAdded=player.CharacterAdded:Connect(bindCharacter)
-local deathPanel=panel(gui,"RespawnPanel",UDim2.fromOffset(270,142),UDim2.new(.5,-135,.5,-71),Color3.fromRGB(12,16,24))
+local deathPanel=panel(gui,"RespawnPanel",UDim2.fromOffset(270,52),UDim2.new(.5,-135,1,-170),Color3.fromRGB(12,16,24))
+deathPanel.BackgroundTransparency=.2
 deathPanel.Visible=false
-label(deathPanel,"RespawnTitle","VOCE CAIU",UDim2.new(1,-20,0,40),UDim2.fromOffset(10,12),22,Color3.fromRGB(235,242,250))
-label(deathPanel,"RespawnHint","Confirme para voltar a arena",UDim2.new(1,-20,0,26),UDim2.fromOffset(10,58),11,Color3.fromRGB(185,200,220))
-button(deathPanel,"RespawnButton","RENASCER",UDim2.fromOffset(130,32),UDim2.new(.5,-65,1,-42),Color3.fromRGB(55,125,205),function() action:FireServer("RequestRespawn",{}) end)
+button(deathPanel,"RespawnButton","RENASCER",UDim2.new(1,-12,1,-10),UDim2.fromOffset(6,5),Color3.fromRGB(115,45,52),function() action:FireServer("RequestRespawn",{}) end)
 local function watchDeath(char)
     local hum=char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid",10)
     if hum then hum.Died:Connect(function() deathPanel.Visible=true end) end
@@ -458,10 +463,11 @@ local function viewport() local cam=workspace.CurrentCamera
     end
     local v=cam.ViewportSize
     scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.72,1)
-    top.Size = UDim2.new(1,-20,0,36)
-    top.Position = UDim2.new(0,10,0,6)
-    status.Position=UDim2.new(.5,touch and -125 or -165,1,-62)
-    dock.Position=touch and UDim2.new(1,-122,.56,0) or UDim2.new(.5,-180,1,-122)
+    top.Size = UDim2.fromOffset(318,34)
+    top.Position = UDim2.new(.5,-159,0,6)
+    status.Size=UDim2.new(0,touch and 320 or 420,0,38)
+    status.Position=UDim2.new(.5,touch and -160 or -210,1,-96)
+    dock.Position=UDim2.new(.5,-138,1,-48)
 end
 local viewportConnection
 if workspace.CurrentCamera then
@@ -558,6 +564,7 @@ local conn=notifySignal:Connect(function(kind,a,b,c)
     elseif
     kind=="SpecialCooldown" then
         ends.Special=os.clock()+a
+        ends.Dash=os.clock()+a
     elseif
     kind=="UltimateCooldown" then
         ends.Ultimate=os.clock()+a

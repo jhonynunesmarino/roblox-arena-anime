@@ -16,8 +16,8 @@ gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.new(0.88, 0, 0.78, 0)
-panel.Position = UDim2.new(0.06, 0, 0.11, 0)
+panel.Size = UDim2.new(0.62, 0, 0.62, 0)
+panel.Position = UDim2.new(0.19, 0, 0.19, 0)
 panel.ClipsDescendants = true
 panel.BackgroundColor3 = Color3.fromRGB(235, 241, 249)
 panel.BackgroundTransparency = 0.08

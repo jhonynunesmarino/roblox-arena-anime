@@ -40,8 +40,8 @@ local function button(parent,txt,pos,size,fn)
     b.Text=txt
     b.Position=pos
     b.Size=size
-    b.BackgroundColor3=Color3.fromRGB(39,52,69)
-    b.TextColor3=Color3.fromRGB(242,246,252)
+    b.BackgroundColor3=Color3.fromRGB(239,243,248)
+    b.TextColor3=Color3.fromRGB(38,47,60)
     b.Font=Enum.Font.GothamBold
     b.TextSize=11
     b.TextWrapped=true
@@ -58,7 +58,7 @@ local function text(parent,txt,pos,size)
     t.Position=pos
     t.Size=size
     t.BackgroundTransparency=1
-    t.TextColor3=Color3.fromRGB(225,235,246)
+    t.TextColor3=Color3.fromRGB(42,51,65)
     t.Font=Enum.Font.GothamMedium
     t.TextSize=12
     t.TextWrapped=true
@@ -73,8 +73,8 @@ local function input(parent,placeholder,pos,size)
     t.Text=""
     t.Position=pos
     t.Size=size
-    t.BackgroundColor3=Color3.fromRGB(26,36,51)
-    t.TextColor3=Color3.new(1,1,1)
+    t.BackgroundColor3=Color3.fromRGB(248,250,253)
+    t.TextColor3=Color3.fromRGB(35,45,60)
     t.PlaceholderColor3=Color3.fromRGB(155,168,184)
     t.Font=Enum.Font.Gotham
     t.TextSize=12
@@ -85,21 +85,24 @@ local function input(parent,placeholder,pos,size)
 end
 local top=Instance.new("Frame")
 top.Name="TopPill"
-top.Size=UDim2.new(.985,0,0,42)
-top.Position=UDim2.new(.0075,0,0,5)
+top.Size=UDim2.fromOffset(360,34)
+top.Position=UDim2.new(.5,-180,0,5)
+top.ClipsDescendants=true
 top.BackgroundColor3=Color3.fromRGB(7,10,16)
 top.Parent=gui
 corner(top,22)
 local panel=Instance.new("Frame")
-panel.Size=UDim2.new(.88,0,.78,0)
-panel.Position=UDim2.new(.06,0,.13,0)
-panel.BackgroundColor3=Color3.fromRGB(12,19,30)
+panel.Size=UDim2.new(.62,0,.62,0)
+panel.Position=UDim2.new(.19,0,.19,0)
+panel.BackgroundColor3=Color3.fromRGB(226,233,242)
+panel.BackgroundTransparency=.14
 panel.Visible=false
 panel.Parent=gui
 corner(panel,14)
 local title=text(panel,"ECLIPSE ARENA",UDim2.fromOffset(14,7),UDim2.new(1,-60,0,30))
-title.Font=Enum.Font.GothamBlack
-title.TextSize=18
+title.Font=Enum.Font.Fantasy
+title.TextColor3=Color3.fromRGB(32,43,58)
+title.TextSize=20
 button(panel,"×",UDim2.new(1,-42,0,6),UDim2.fromOffset(32,30),function() panel.Visible=false
 end)
 local tabs=Instance.new("Frame")
@@ -134,24 +137,45 @@ local function clear() for _,v in ipairs(body:GetChildren()) do
     end
 end
 
-local function row(y,caption,fn) return button(body,caption,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn)
+local function row(y,caption,fn)
+    local b=button(body,caption,UDim2.fromOffset(3,y),UDim2.new(1,-8,0,38),fn)
+    local roster=activePage=="PERSONAGENS" or activePage=="BUSCAR LUTADOR"
+    b.BackgroundColor3=roster and Color3.fromRGB(10,13,19) or Color3.fromRGB(239,243,248)
+    b.TextColor3=roster and Color3.fromRGB(245,247,250) or Color3.fromRGB(38,47,60)
+    b.Font=roster and Enum.Font.GothamMedium or Enum.Font.Gotham
+    b.TextSize=roster and 12 or 11
+    return b
 end
 
 local function pageTabs(items,selected,fn)
-    for _,v in ipairs(tabs:GetChildren()) do
-        v:Destroy()
-    end
+    for _,v in ipairs(tabs:GetChildren()) do v:Destroy() end
     local w=1/#items
     for i,name in ipairs(items) do
         local tabName=name
-        button(tabs,tabName,UDim2.new((i-1)*w,2,0,0),UDim2.new(w,-4,1,0),function() fn(tabName)
-        end)
+        local b=button(tabs,tabName,UDim2.new((i-1)*w,2,0,0),UDim2.new(w,-4,1,0),function() fn(tabName) end)
+        b.BackgroundTransparency=1
+        b.TextColor3=Color3.fromRGB(40,49,64)
+        b.Font=Enum.Font.GothamMedium
+        b.TextSize=10
+        local underline=Instance.new("Frame")
+        underline.Name="ActiveUnderline"
+        underline.Size=UDim2.new(1,-12,0,3)
+        underline.Position=UDim2.new(0,6,1,-3)
+        underline.BackgroundColor3=Color3.fromRGB(48,135,232)
+        underline.BorderSizePixel=0
+        underline.Visible=name==selected
+        underline.Parent=b
     end
 end
 
 local function show(name) activePage=name
     panel.Visible=true
+    local roster=name=="PERSONAGENS" or name=="BUSCAR LUTADOR"
+    panel.BackgroundColor3=roster and Color3.fromRGB(9,12,18) or Color3.fromRGB(226,233,242)
+    panel.BackgroundTransparency=roster and .02 or .14
     title.Text=name:upper()
+    title.TextColor3=roster and Color3.fromRGB(245,248,252) or Color3.fromRGB(32,43,58)
+    title.Font=Enum.Font.Fantasy
     clear()
     for _,v in ipairs(tabs:GetChildren()) do
         v:Destroy()
@@ -266,67 +290,87 @@ end
 renderSettings=function(tab)
     activeSettingsTab=tab
     show("CONFIGURAÇÕES")
-    pageTabs({"Geral","Controles","Áudio","Desempenho","Diversão"},tab,function(n) renderSettings(n)
-    end)
+    pageTabs({"Geral","Controles","Áudio","Desempenho","Diversão"},tab,function(n) renderSettings(n) end)
     local rows={}
+    local sliderRows={}
     if tab=="Geral" then
         addToggle(rows,"Contador de dano","damage")
         addToggle(rows,"Tremor de tela","shake")
         addToggle(rows,"Correr automático","auto")
     elseif tab=="Controles" then
-        table.insert(rows,{"Correr automático • "..(settings.auto and "ON" or "OFF"),function() settings.auto=not settings.auto
-            saveSettings()
-            renderSettings("Controles")
+        addToggle(rows,"Correr automático","auto")
+        table.insert(rows,{"Bloqueio de layout • use o cadeado superior",function()
+            local hud=pg:FindFirstChild("EclipseHUD")
+            local lockPanel=hud and hud:FindFirstChild("LayoutLockPanel",true)
+            if lockPanel then lockPanel.Visible=not lockPanel.Visible end
         end})
-        table.insert(rows,{"Bloqueio de layout: use o botão superior para travar/destravar",function()
+        table.insert(rows,{"Redefinir posição dos botões",function()
+            local hud=pg:FindFirstChild("EclipseHUD")
+            local reset=hud and hud:FindFirstChild("ResetLayout",true)
+            if reset then reset:Activate() end
         end})
     elseif tab=="Áudio" then
-        for _,v in ipairs({{"Efeitos","sfx"},{"Música","music"},{"Combate","combat"}}) do
-            local settingName,settingKey=v[1],v[2]
-            table.insert(rows,{settingName.." • "..math.floor(settings[settingKey]*100).."%",function() settings[settingKey]=settings[settingKey]<=0 and 1
-                    or math.max(0,settings[settingKey]-.1)
-                saveSettings()
-                renderSettings("Áudio")
-            end})
-        end
+        sliderRows={{"Efeitos","sfx"},{"Música","music"},{"Combate","combat"}}
     elseif tab=="Desempenho" then
         addToggle(rows,"Sombras","shadows")
         addToggle(rows,"Fumaça de destruição","smoke")
         addToggle(rows,"Contador FPS / ping","stats")
     elseif tab=="Diversão" then
         addToggle(rows,"Inverter cores","invert")
-        addToggle(rows,"Gravidade visual (câmera)","gravity")
+        addToggle(rows,"Gravidade visual","gravity")
         addToggle(rows,"Pôr do sol","sunset")
         addToggle(rows,"Escuridão","dark")
         addToggle(rows,"Chuva local","rain")
     end
-    table.insert(rows,{"Escala da interface • "..string.format("%.2f",settings.scale),function() settings.scale=settings.scale>=1.3 and .75 or
-            math.min(1.35,settings.scale+.1)
-        saveSettings()
-        renderSettings(tab)
-    end})
     for i,v in ipairs(rows) do
-        row((i-1)*43,v[1],v[2])
+        local b=row((i-1)*43,v[1],v[2])
+        if string.find(v[1],"LIGADO",1,true) or string.find(v[1],"ON",1,true) then
+            b.BackgroundColor3=Color3.fromRGB(207,239,216)
+        elseif string.find(v[1],"DESLIGADO",1,true) or string.find(v[1],"OFF",1,true) then
+            b.BackgroundColor3=Color3.fromRGB(247,216,219)
+        end
+    end
+    for i,v in ipairs(sliderRows) do
+        local settingName,settingKey=v[1],v[2]
+        local y=(i-1)*58
+        text(body,settingName,UDim2.fromOffset(8,y),UDim2.new(.34,0,0,28))
+        local track=Instance.new("TextButton")
+        track.Name="Slider_"..settingKey
+        track.Text=""
+        track.Position=UDim2.new(.38,0,0,y+8)
+        track.Size=UDim2.new(.5,0,0,12)
+        track.BackgroundColor3=Color3.fromRGB(180,192,207)
+        track.Parent=body
+        local fill=Instance.new("Frame")
+        fill.Size=UDim2.new(settings[settingKey],0,1,0)
+        fill.BackgroundColor3=Color3.fromRGB(69,174,211)
+        fill.BorderSizePixel=0
+        fill.Parent=track
+        local value=text(body,string.format("%.0f%%",settings[settingKey]*100),UDim2.new(.89,0,0,y),UDim2.new(.1,0,0,28))
+        track.Activated:Connect(function(inputObject)
+            local px=inputObject and inputObject.Position and inputObject.Position.X or track.AbsolutePosition.X+track.AbsoluteSize.X*.5
+            settings[settingKey]=math.clamp((px-track.AbsolutePosition.X)/math.max(track.AbsoluteSize.X,1),0,1)
+            fill.Size=UDim2.new(settings[settingKey],0,1,0)
+            value.Text=string.format("%.0f%%",settings[settingKey]*100)
+            saveSettings()
+        end)
     end
 end
+
 local renderVoice
 
 local function renderCollection(tab)
     activeCollectionTab=tab
     show("COLEÇÃO")
-    pageTabs({"Emotes","Skins","Títulos","Vitórias"},tab,function(n) renderCollection(n)
-    end)
+    pageTabs({"Emotes","Skins","Títulos","Vitórias"},tab,function(n) renderCollection(n) end)
     local rows={}
     if tab=="Emotes" then
         for _,v in ipairs({{"Dança do Eclipse","Dance",180},{"Provocação Lunar","Taunt",220},{"Pose de Poder","Power",260},{"Reverência","Bow",120}}) do
             local id,name,price=v[2],v[1],v[3]
             local owned=table.find(inventory.emotes,id)~=nil
             table.insert(rows,{name.." • "..(owned and "Possuído" or price.." moedas"),function()
-                if owned then
-                    act:FireServer("CollectionEquip",{category="Emote",id=id})
-                    act:FireServer("PlayEmote",{id=id})
-                else act:FireServer("CollectionBuy",{category="Emote",id=id})
-                end
+                if owned then act:FireServer("CollectionEquip",{category="Emote",id=id}); act:FireServer("PlayEmote",{id=id})
+                else act:FireServer("CollectionBuy",{category="Emote",id=id}) end
             end})
         end
     elseif tab=="Skins" then
@@ -334,20 +378,17 @@ local function renderCollection(tab)
             local id,name,price=v[2],v[1],v[3]
             local owned=table.find(inventory.skins,id)~=nil
             local state=owned and (inventory.equippedSkin==id and "Equipado" or "Equipar") or price.." moedas"
-            table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Skin",id=id})
-            end})
+            table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Skin",id=id}) end})
         end
     elseif tab=="Títulos" then
         for _,v in ipairs(cfg.Cosmetics.Titles) do
             local id,name,required,cost=v.Id,v.Name,v.RequiredKOs,v.Cost
             local owned=table.find(inventory.titles,id)~=nil
             local state=owned and (inventory.equippedTitle==id and "Equipado" or "Equipar") or (required and (required.." KOs") or (cost.." moedas"))
-            table.insert(rows,{name.." • "..state,function() if owned then
-                    act:FireServer("CollectionEquip",{category="Title",id=id})
-                elseif not required then
-                    act:FireServer("BuyCosmetic",{id=id})
-                else title.Text="Requer "..required.." KOs"
-                end
+            table.insert(rows,{name.." • "..state,function()
+                if owned then act:FireServer("CollectionEquip",{category="Title",id=id})
+                elseif not required then act:FireServer("BuyCosmetic",{id=id})
+                else title.Text="Requer "..required.." KOs" end
             end})
         end
     elseif tab=="Vitórias" then
@@ -355,24 +396,45 @@ local function renderCollection(tab)
             local id,name,price=v[2],v[1],v[3]
             local owned=table.find(inventory.flashes,id)~=nil
             local state=owned and (inventory.equippedFlash==id and "Equipado" or "Equipar") or price.." moedas"
-            table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=id})
-            end})
+            table.insert(rows,{name.." • "..state,function() act:FireServer(owned and "CollectionEquip" or "CollectionBuy",{category="Flash",id=id}) end})
         end
     end
     if tab=="Emotes" then
-        table.insert(rows,{"Frases dos lutadores • abrir",function() if renderVoice then
-                renderVoice()
-            end
-        end})
+        table.insert(rows,{"Frases rápidas • abrir",function() if renderVoice then renderVoice() end end})
     end
+    local searchBox=input(body,"Buscar na coleção...",UDim2.fromOffset(3,0),UDim2.new(1,-8,0,30))
+    local slotFrame=Instance.new("Frame")
+    slotFrame.Name="CollectionSlots"
+    slotFrame.Position=UDim2.fromOffset(3,34)
+    slotFrame.Size=UDim2.new(1,-8,0,34)
+    slotFrame.BackgroundTransparency=1
+    slotFrame.Parent=body
+    for slot=1,3 do
+        local slotIndex=slot
+        local equipped=tab=="Emotes" and inventory.equippedEmote or tab=="Skins" and inventory.equippedSkin or tab=="Títulos" and inventory.equippedTitle or inventory.equippedFlash
+        local b=button(slotFrame,"SLOT "..slot..(equipped and equipped~="" and (" • "..tostring(equipped)) or " • vazio"),
+            UDim2.new((slot-1)/3,2,0,0),UDim2.new(1/3,-4,1,0),function()
+                if equipped and equipped~="" then title.Text="Slot "..slotIndex..": "..tostring(equipped) else title.Text="Slot "..slotIndex.." vazio" end
+            end)
+        b.BackgroundColor3=Color3.fromRGB(219,228,239)
+        b.TextColor3=Color3.fromRGB(45,58,76)
+        b.TextSize=9
+    end
+    local entryButtons={}
     for i,v in ipairs(rows) do
-        row((i-1)*43,v[1],v[2])
+        local b=row(74+(i-1)*43,v[1],v[2])
+        entryButtons[#entryButtons+1]={button=b,caption=string.lower(v[1])}
     end
+    searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+        local q=string.lower(searchBox.Text)
+        for _,entry in ipairs(entryButtons) do entry.button.Visible=q=="" or string.find(entry.caption,q,1,true)~=nil end
+    end)
 end
+
 
 local function renderShop(tab)
     show("LOJA")
-    pageTabs({"Loja","Passes","Presentear"},tab,function(n) renderShop(n)
+    pageTabs({"Loja","Passe de Jogo","Produtos","Presentear"},tab,function(n) renderShop(n)
     end)
     if tab=="Loja" then
         local rows={{"Emote surpresa • 250 moedas",function() act:FireServer("RandomDrop",{category="Emote"})
@@ -388,7 +450,14 @@ local function renderShop(tab)
         local code=input(body,"Código promocional",UDim2.fromOffset(4,#rows*43),UDim2.new(.65,0,0,34))
         button(body,"RESGATAR",UDim2.new(.68,0,#rows*43,0),UDim2.new(.3,-8,0,34),function() act:FireServer("RedeemCode",{code=code.Text})
         end)
-    elseif tab=="Passes" then
+    elseif tab=="Produtos" then
+        local rows={}
+        for _,item in ipairs(cfg.Cosmetics.Titles) do
+            local itemId,itemName,cost=item.Id,item.Name,item.Cost
+            table.insert(rows,{itemName.." • "..cost.." moedas",function() act:FireServer("BuyCosmetic",{id=itemId}) end})
+        end
+        for i,v in ipairs(rows) do row((i-1)*43,v[1],v[2]) end
+    elseif tab=="Passe de Jogo" then
         local rows={}
         for _,key in ipairs({"DoubleCoins","VIP","FastAwakening"}) do
             local pass=cfg.Gamepasses[key]
@@ -476,7 +545,7 @@ local function renderShop(tab)
 end
 
 local function renderCharacters(query)
-    show("BUSCAR LUTADOR")
+    show("PERSONAGENS")
     local search=input(body,"Digite o nome do lutador",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,36))
     search.Text=query or ""
 
@@ -541,47 +610,47 @@ task.spawn(function() local old=pg:WaitForChild("EclipseHUD",15)
         end
     end
 end)
-local names={"Personagens","Loja","Configurações","Emotes","Ranking","Buscar lutador","Bloquear layout","Correr"}
+local names={{"×","Fechar"},{"♟","Personagens"},{"$5","Loja"},{"⚙","Configurações"},{"▣","Coleção"},{"🏆","Ranking"},{"⌕","Buscar lutador"},{"🔒","Bloquear layout"},{"🏃","Correr"}}
 local shopButton
-for i,name in ipairs(names) do
-    local menuName=name
-    local navButton=button(top,menuName=="Loja" and "Loja ◈" or menuName,UDim2.new((i-1)/8,2,0,5),UDim2.new(1/8,-4,0,32),function()
-        if menuName=="Personagens" or menuName=="Buscar lutador" then
+for i,entry in ipairs(names) do
+    local glyph,menuName=entry[1],entry[2]
+    local navButton=button(top,glyph,UDim2.fromOffset(5+(i-1)*39,3),UDim2.fromOffset(35,28),function()
+        if menuName=="Fechar" then
+            panel.Visible=false
+        elseif menuName=="Personagens" or menuName=="Buscar lutador" then
             renderCharacters("")
         elseif menuName=="Loja" then
             renderShop("Loja")
         elseif menuName=="Configurações" then
             renderSettings("Geral")
-        elseif menuName=="Emotes" then
+        elseif menuName=="Coleção" then
             renderCollection("Emotes")
         elseif menuName=="Ranking" then
             renderRanking()
         elseif menuName=="Bloquear layout" then
-            local h=pg:FindFirstChild("EclipseHUD")
-            local lock=h and h:FindFirstChild("LayoutLock",true)
-            if lock then
-                local cfgPanel=h:FindFirstChild("LayoutConfigPanel",true)
-                if cfgPanel then
-                    cfgPanel.Visible=true
-                end
-                lock:Activate()
-            else title.Text="Layout sem botão de trava disponível."
-            end
+            local hud=pg:FindFirstChild("EclipseHUD")
+            local lockPanel=hud and hud:FindFirstChild("LayoutLockPanel",true)
+            if lockPanel then lockPanel.Visible=not lockPanel.Visible end
         elseif menuName=="Correr" then
             sprint=not sprint
             act:FireServer("Sprint",{enabled=sprint})
         end
     end)
-    if menuName=="Loja" then
-        shopButton=navButton
-    end
+    navButton.Name="Nav_"..string.gsub(menuName,"%s+","")
+    navButton:SetAttribute("MenuLabel",menuName)
+    navButton.BackgroundColor3=Color3.fromRGB(7,10,16)
+    navButton.BackgroundTransparency=1
+    navButton.TextColor3=Color3.fromRGB(245,248,252)
+    navButton.TextSize=15
+    navButton.Font=Enum.Font.GothamMedium
+    if menuName=="Loja" then shopButton=navButton end
 end
 
 local function refreshShopBalance()
     local stats=p:FindFirstChild("leaderstats")
     local coins=stats and stats:FindFirstChild("Coins")
     if shopButton and coins then
-        shopButton.Text="Loja ◈ "..tostring(coins.Value)
+        shopButton.Text="$"..tostring(coins.Value)
     end
 end
 refreshShopBalance()
@@ -765,6 +834,12 @@ saveSettingsLocal=function() syncSettings()
 end
 syncSettings()
 updateRain()
+local function fitNavigation()
+    top.Size=UDim2.fromOffset(360,34)
+    top.Position=UDim2.new(.5,-180,0,5)
+end
+fitNavigation()
+if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitNavigation) end
 task.spawn(function() while not p:GetAttribute("DataReady") do
         task.wait(.1)
     end
