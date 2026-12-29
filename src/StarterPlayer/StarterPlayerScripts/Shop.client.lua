@@ -16,8 +16,9 @@ gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(330, 470)
-panel.Position = UDim2.new(0.5, -165, 0.5, -235)
+panel.Size = UDim2.new(0.88, 0, 0.78, 0)
+panel.Position = UDim2.new(0.06, 0, 0.11, 0)
+panel.ClipsDescendants = true
 panel.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
 panel.Parent = gui
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
@@ -43,23 +44,106 @@ closeButton.Activated:Connect(function()
     gui.Enabled = false
 end)
 
--- Creates a consistently styled clickable shop row.
+-- Store, pass and gifting tabs share a scrollable content region.
+local tabBar=Instance.new("Frame")
+tabBar.Size=UDim2.new(1,-20,0,34)
+tabBar.Position=UDim2.fromOffset(10,44)
+tabBar.BackgroundTransparency=1
+tabBar.Parent=panel
+local tabNames={"LOJA","PASSES","PRESENTEAR"}
+local pages={}
+local activeSection="LOJA"
+for _,name in ipairs(tabNames) do
+    local page=Instance.new("ScrollingFrame")
+    page.Name=name.."Page"
+    page.Size=UDim2.new(1,-16,1,-88)
+    page.Position=UDim2.fromOffset(8,82)
+    page.BackgroundTransparency=1
+    page.BorderSizePixel=0
+    page.ScrollBarThickness=4
+    page.AutomaticCanvasSize=Enum.AutomaticSize.Y
+    page.CanvasSize=UDim2.new(0,0,0,0)
+    page.Visible=name=="LOJA"
+    page.Parent=panel
+    pages[name]=page
+end
+local tabButtons={}
+for i,name in ipairs(tabNames) do
+    local b=Instance.new("TextButton")
+    b.Name=name.."Tab"
+    b.Size=UDim2.new(1/3,-5,1,0)
+    b.Position=UDim2.new((i-1)/3,0,0,0)
+    b.BackgroundColor3=Color3.fromRGB(38,48,65)
+    b.Text=name
+    b.TextColor3=Color3.new(1,1,1)
+    b.Font=Enum.Font.GothamBold
+    b.TextSize=11
+    b.Parent=tabBar
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+    tabButtons[name]=b
+    b.Activated:Connect(function()
+        activeSection=name
+        for pageName,page in pairs(pages) do
+            page.Visible=pageName==name
+            tabButtons[pageName].BackgroundColor3=pageName==name and Color3.fromRGB(65,95,125) or Color3.fromRGB(38,48,65)
+        end
+    end)
+end
+local giftTarget=Instance.new("TextBox")
+giftTarget.Name="GiftTargetUserId"
+giftTarget.Size=UDim2.new(1,-24,0,38)
+giftTarget.Position=UDim2.fromOffset(12,10)
+giftTarget.PlaceholderText="ID numerico do jogador"
+giftTarget.Text=""
+giftTarget.ClearTextOnFocus=false
+giftTarget.Font=Enum.Font.Gotham
+giftTarget.TextSize=13
+giftTarget.Parent=pages.PRESENTEAR
+local giftAmount=Instance.new("TextBox")
+giftAmount.Name="GiftAmount"
+giftAmount.Size=UDim2.new(1,-24,0,38)
+giftAmount.Position=UDim2.fromOffset(12,58)
+giftAmount.PlaceholderText="Quantidade de moedas"
+giftAmount.Text=""
+giftAmount.ClearTextOnFocus=false
+giftAmount.Font=Enum.Font.Gotham
+giftAmount.TextSize=13
+giftAmount.Parent=pages.PRESENTEAR
+local giftSend=Instance.new("TextButton")
+giftSend.Size=UDim2.new(1,-24,0,42)
+giftSend.Position=UDim2.fromOffset(12,106)
+giftSend.BackgroundColor3=Color3.fromRGB(70,125,95)
+giftSend.Text="ENVIAR OFERTA DE PRESENTE"
+giftSend.TextColor3=Color3.new(1,1,1)
+giftSend.Font=Enum.Font.GothamBold
+giftSend.TextSize=12
+giftSend.Parent=pages.PRESENTEAR
+giftSend.Activated:Connect(function()
+    local target=tonumber(giftTarget.Text)
+    local amount=tonumber(giftAmount.Text)
+    if target and amount then
+        actionRemote:FireServer("GiftOffer",{target=target,amount=amount})
+    else
+        title.Text="Informe ID e quantidade validos"
+    end
+end)
 local function createShopButton(text, y, color, callback)
     local button = Instance.new("TextButton")
     button.Size = UDim2.new(1, -24, 0, 42)
     button.Position = UDim2.fromOffset(12, y)
+    button.Parent = pages[activeSection]
     button.BackgroundColor3 = Color3.fromRGB(42, 49, 76)
     button.Text = text
     button.TextColor3 = color or Color3.new(1, 1, 1)
     button.Font = Enum.Font.GothamBold
     button.TextSize = 13
     button.TextWrapped = true
-    button.Parent = panel
     Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
     button.Activated:Connect(callback)
     return button
 end
 
+activeSection="LOJA"
 for index, item in ipairs(Config.Cosmetics.Titles) do
     createShopButton(item.Name .. " • " .. item.Cost .. " Coins", 48 + (index - 1) * 46,
         item.Color, function()
@@ -89,6 +173,7 @@ local function promptGamepass(passKey)
     MarketplaceService:PromptGamePassPurchase(player, pass.Id)
 end
 
+activeSection="PASSES"
 for index, pass in ipairs(passRows) do
     local details = Config.Gamepasses[pass.Key]
     local priceLabel = details.Price and (tostring(details.Price) .. " ROBUX") or "VER PREÇO"
@@ -99,6 +184,7 @@ for index, pass in ipairs(passRows) do
         end)
 end
 
+activeSection="LOJA"
 createShopButton("RESGATAR RECOMPENSA DIÁRIA", 386, Color3.fromRGB(145, 225, 170), function()
     actionRemote:FireServer("ClaimDaily", {})
 end)
@@ -106,22 +192,24 @@ end)
 local codeBox = Instance.new("TextBox")
 codeBox.Size = UDim2.new(1, -112, 0, 34)
 codeBox.Position = UDim2.fromOffset(12, 432)
+codeBox.Parent = pages.LOJA
 codeBox.PlaceholderText = "Código promocional"
 codeBox.Text = ""
 codeBox.ClearTextOnFocus = false
 codeBox.Font = Enum.Font.Gotham
 codeBox.TextSize = 13
-codeBox.Parent = panel
+codeBox.Parent = pages.LOJA
 
 local redeemButton = Instance.new("TextButton")
 redeemButton.Size = UDim2.fromOffset(88, 34)
 redeemButton.Position = UDim2.new(1, -100, 0, 432)
+redeemButton.Parent = pages.LOJA
 redeemButton.Text = "RESGATAR"
 redeemButton.Font = Enum.Font.GothamBold
 redeemButton.TextSize = 11
 redeemButton.TextColor3 = Color3.new(1, 1, 1)
 redeemButton.BackgroundColor3 = Color3.fromRGB(55, 105, 135)
-redeemButton.Parent = panel
+redeemButton.Parent = pages.LOJA
 redeemButton.Activated:Connect(function()
     actionRemote:FireServer("RedeemCode", { code = codeBox.Text })
 end)
