@@ -324,10 +324,30 @@ renderSettings=function(tab)
     end
     for i,v in ipairs(rows) do
         local b=row((i-1)*43,v[1],v[2])
-        if string.find(v[1],"LIGADO",1,true) or string.find(v[1],"ON",1,true) then
-            b.BackgroundColor3=Color3.fromRGB(207,239,216)
-        elseif string.find(v[1],"DESLIGADO",1,true) or string.find(v[1],"OFF",1,true) then
-            b.BackgroundColor3=Color3.fromRGB(247,216,219)
+        local enabled=string.find(v[1],"LIGADO",1,true)~=nil or string.find(v[1],"ON",1,true)~=nil
+        local disabled=string.find(v[1],"DESLIGADO",1,true)~=nil or string.find(v[1],"OFF",1,true)~=nil
+        if enabled or disabled then
+            b.Text=string.match(v[1],"^(.-) •") or v[1]
+            b.TextXAlignment=Enum.TextXAlignment.Left
+            b.BackgroundColor3=Color3.fromRGB(239,243,248)
+            local switch=Instance.new("Frame")
+            switch.Name="ToggleState"
+            switch.Size=UDim2.fromOffset(46,20)
+            switch.Position=UDim2.new(1,-54,.5,-10)
+            switch.BackgroundColor3=enabled and Color3.fromRGB(58,174,103) or Color3.fromRGB(202,76,82)
+            switch.BorderSizePixel=0
+            switch.Parent=b
+            local corner=Instance.new("UICorner")
+            corner.CornerRadius=UDim.new(1,0)
+            corner.Parent=switch
+            local state=Instance.new("TextLabel")
+            state.Size=UDim2.fromScale(1,1)
+            state.BackgroundTransparency=1
+            state.Text=enabled and "ON" or "OFF"
+            state.TextColor3=Color3.new(1,1,1)
+            state.Font=Enum.Font.GothamBold
+            state.TextSize=9
+            state.Parent=switch
         end
     end
     for i,v in ipairs(sliderRows) do
