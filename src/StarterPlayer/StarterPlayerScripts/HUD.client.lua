@@ -94,6 +94,33 @@ local function makeBar(parent,name,pos,size,color)
     local fill=panel(back,"Fill",UDim2.fromScale(1,1),UDim2.fromScale(0,0),color)
     return back,fill
 end
+-- Icons are composed from native vector GuiObjects. This avoids EditableImage's
+-- runtime capability/permission gate and avoids relying on unverified asset ids.
+local function drawIcon(parent,kind)
+    local host=Instance.new("Frame"); host.Name="VectorIcon"; host.Size=UDim2.fromOffset(32,32); host.AnchorPoint=Vector2.new(.5,.5); host.Position=UDim2.fromScale(.5,.5); host.BackgroundTransparency=1; host.Parent=parent
+    local function p(n,w,h,x,y,r,round)
+        local f=Instance.new("Frame"); f.Name=n; f.Size=UDim2.fromOffset(w,h); f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromScale(x,y); f.Rotation=r or 0; f.BackgroundColor3=Color3.new(1,1,1); f.BorderSizePixel=0; f.Parent=host
+        if round then local u=Instance.new("UICorner"); u.CornerRadius=UDim.new(1,0); u.Parent=f end
+    end
+    local function ring(n,w,h,x,y)
+        local f=Instance.new("Frame"); f.Name=n; f.Size=UDim2.fromOffset(w,h); f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromScale(x,y); f.BackgroundTransparency=1; f.Parent=host
+        local s=Instance.new("UIStroke"); s.Color=Color3.new(1,1,1); s.Thickness=2; s.Parent=f; local u=Instance.new("UICorner"); u.CornerRadius=UDim.new(1,0); u.Parent=f
+    end
+    if kind=="person" then p("Head",8,8,.5,.2,0,true); p("Torso",11,12,.5,.57,0,true); p("LegL",4,9,.37,.85,-10,true); p("LegR",4,9,.63,.85,10,true)
+    elseif kind=="store" then p("Roof",25,3,.5,.22,-8); p("Awning",22,5,.5,.37); p("Wall",18,12,.5,.66); p("Door",4,9,.5,.72); p("StripeL",3,6,.24,.37); p("StripeR",3,6,.76,.37)
+    elseif kind=="gear" then ring("Gear",17,17,.5,.5); p("Hub",6,6,.5,.5,0,true); for i=0,7 do local a=i*math.pi/4; p("Tooth"..i,4,7,.5+.37*math.cos(a),.5+.37*math.sin(a),i*45) end
+    elseif kind=="bag" then ring("Bag",17,18,.5,.58); ring("Flap",10,7,.5,.26); p("Pocket",9,2,.5,.64)
+    elseif kind=="trophy" then p("Cup",13,11,.5,.34); ring("HandleL",8,8,.23,.36); ring("HandleR",8,8,.77,.36); p("Stem",4,6,.5,.67); p("Base",15,3,.5,.84)
+    elseif kind=="search" then ring("Lens",14,14,.43,.42); p("Handle",3,11,.77,.77,-45,true)
+    elseif kind=="lock" then ring("Shackle",12,12,.5,.34); p("Body",17,13,.5,.65,0,true); p("Keyhole",3,5,.5,.65,0,true)
+    elseif kind=="run" then p("Head",6,6,.65,.18,0,true); p("Body",4,13,.52,.48,-25,true); p("Arm",3,11,.34,.38,45,true); p("LegA",3,13,.36,.79,35,true); p("LegB",3,13,.68,.79,-42,true)
+    elseif kind=="shield" then p("Top",18,12,.5,.36); p("Lower",14,15,.5,.68,45); p("Cut",8,12,.5,.65,45)
+    elseif kind=="star" then p("Vertical",8,27,.5,.5); p("Horizontal",8,27,.5,.5,90)
+    elseif kind=="fist" then for i=0,3 do p("Knuckle"..i,5,9,.29+i*.14,.34,0,true) end; p("Palm",18,12,.5,.64,0,true); p("Thumb",7,5,.23,.65,-35,true)
+    elseif kind=="up" then p("Shaft",4,14,.5,.64,0,true); p("ArrowL",4,12,.34,.37,-45,true); p("ArrowR",4,12,.66,.37,45,true)
+    elseif kind=="close" then p("SlashA",3,20,.5,.5,45,true); p("SlashB",3,20,.5,.5,-45,true) end
+end
+
 
 -- Icon-only navigation pill with quick lock-on and emote controls.
 local score
@@ -127,14 +154,15 @@ local emoteWheel
 local quickPhrasePanel
 local function toggleScreen(screen) if screen then screen.Enabled=not screen.Enabled end end
 local nav={}
-local function navButton(name,glyph,callback)
-    local b=button(navScroll,name,glyph,UDim2.fromOffset(32,28),UDim2.fromOffset(0,0),Color3.fromRGB(7,9,13),callback)
-    b.BackgroundTransparency=1
-    b.TextSize=18
-    b.LayoutOrder=#navScroll:GetChildren()
+local function navButton(name,kind,callback,width,caption)
+    local b=button(navScroll,name,"",UDim2.fromOffset(width or 46,38),UDim2.fromOffset(0,0),Color3.fromRGB(7,9,13),callback)
+    b.BackgroundTransparency=1; b.Text=""; b.LayoutOrder=#navScroll:GetChildren()
+    local host=Instance.new("Frame"); host.Name="IconHost"; host.Size=UDim2.fromOffset(30,30); host.Position=UDim2.new(0,caption and 5 or 0,.5,-15); host.BackgroundTransparency=1; host.Parent=b
+    drawIcon(host,kind)
+    if caption then local t=Instance.new("TextLabel"); t.Name="Caption"; t.BackgroundTransparency=1; t.Position=UDim2.fromOffset(36,0); t.Size=UDim2.new(1,-38,1,0); t.Text=caption; t.TextColor3=Color3.new(1,1,1); t.Font=Enum.Font.GothamBold; t.TextSize=15; t.TextXAlignment=Enum.TextXAlignment.Left; t.Parent=b end
     return b
 end
-nav[1]=navButton("CloseHUD","×",function()
+nav[1]=navButton("CloseHUD","close",function()
     if collectionPanel then collectionPanel.Visible=false end
     if settingsPanel then settingsPanel.Visible=false end
     if lockPanel then lockPanel.Visible=false end
@@ -144,29 +172,29 @@ nav[1]=navButton("CloseHUD","×",function()
     if selectGui then selectGui.Enabled=false end
     if score then score.Visible=false end
 end)
-nav[2]=navButton("Characters","P",function() toggleScreen(selectGui) end)
-nav[3]=navButton("Shop","$5",function() toggleScreen(shopGui) end)
-nav[4]=navButton("Config","G",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
-nav[5]=navButton("Collection","B",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
-nav[6]=navButton("Ranking","T",function() score.Visible=not score.Visible end)
-nav[7]=navButton("SearchFighter","Q",function() toggleScreen(selectGui) end)
+nav[2]=navButton("Characters","person",function() toggleScreen(selectGui) end,150,"Personagens")
+nav[3]=navButton("Shop","store",function() toggleScreen(shopGui) end,82,"$5")
+nav[4]=navButton("Config","gear",function() if settingsPanel then settingsPanel.Visible=not settingsPanel.Visible end end)
+nav[5]=navButton("Collection","bag",function() if collectionPanel then collectionPanel.Visible=not collectionPanel.Visible end end)
+nav[6]=navButton("Ranking","trophy",function() score.Visible=not score.Visible end)
+nav[7]=navButton("SearchFighter","search",function() toggleScreen(selectGui) end)
 local locked=false
 player:SetAttribute("EclipseLayoutLocked",false)
-nav[8]=navButton("LockLayout","L",function()
+nav[8]=navButton("LockLayout","lock",function()
     locked=not locked
     if lockPanel then lockPanel.Visible=true end
 end)
 local running=false
-nav[9]=navButton("RunToggle","R",function()
+nav[9]=navButton("RunToggle","run",function()
     running=not running
     action:FireServer("Sprint",{enabled=running})
 end)
 local lockTargetHighlight
 local lockOn
-lockOn=button(gui,"LockOn","L",UDim2.fromOffset(54,54),UDim2.new(0,18,.48,-27),Color3.fromRGB(13,17,24),function()
+lockOn=button(gui,"LockOn","",UDim2.fromOffset(54,54),UDim2.new(0,18,.48,-27),Color3.fromRGB(13,17,24),function()
     if lockTargetHighlight then
         lockTargetHighlight:Destroy(); lockTargetHighlight=nil
-        player:SetAttribute("LockOnEnabled",false); lockOn.Text="◎"; return
+        player:SetAttribute("LockOnEnabled",false); return
     end
     local own=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     local nearest,distance=nil,100
@@ -186,11 +214,11 @@ lockOn=button(gui,"LockOn","L",UDim2.fromOffset(54,54),UDim2.new(0,18,.48,-27),C
         lockTargetHighlight.FillTransparency=.78
         lockTargetHighlight.OutlineColor=Color3.fromRGB(80,175,255)
         lockTargetHighlight.Parent=nearest.Character
-        player:SetAttribute("LockOnEnabled",true); lockOn.Text="◉"
+        player:SetAttribute("LockOnEnabled",true)
     end
 end,true)
 lockOn.BackgroundTransparency=.18
-local quick=button(gui,"QuickEmotes","...",UDim2.fromOffset(54,54),UDim2.new(1,-68,0,10),Color3.fromRGB(13,17,24),function()
+local quick=button(gui,"QuickEmotes","...",UDim2.fromOffset(46,46),UDim2.new(1,-58,0,8),Color3.fromRGB(13,17,24),function()
     if quickPhrasePanel then quickPhrasePanel.Visible=not quickPhrasePanel.Visible end
 end,true)
 quick.BackgroundTransparency=.16
@@ -220,7 +248,7 @@ end
 )
 
 -- Health, Eclipse meter, and skill dock.
-local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 390 or 470,0,58),UDim2.new(.5,touch and -195 or -235,1,-142),Color3.fromRGB(8,12,18))
+local status=panel(gui,"CombatStatus",UDim2.new(0,touch and 500 or 540,0,64),UDim2.new(.5,touch and -250 or -270,1,-174),Color3.fromRGB(8,12,18))
 status.BackgroundTransparency=1
 local fighterName=label(status,"FighterName","ECLIPSE ARENA",UDim2.new(1,-18,0,22),UDim2.fromOffset(9,0),18,Color3.fromRGB(255,255,255))
 fighterName.Font=Enum.Font.Fantasy
@@ -232,14 +260,14 @@ hpBack.BackgroundTransparency=.08
 local hpText=label(hpBack,"HPText","",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
 hpText.Visible=false
 local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(8,47),UDim2.new(1,-16,0,6),Color3.fromRGB(30,145,220))
-local dock=panel(gui,"SkillDock",UDim2.new(0,touch and 390 or 470,0,42),UDim2.new(.5,touch and -195 or -235,1,-80),Color3.fromRGB(10,14,20))
+local dock=panel(gui,"SkillDock",UDim2.new(0,touch and 500 or 540,0,42),UDim2.new(.5,touch and -250 or -270,1,-104),Color3.fromRGB(10,14,20))
 dock.BackgroundTransparency=1
 local skillButtons,skillBars,skillEnds={},{},{}
 local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
 local kit=Config.Characters[characterId] or Config.Characters.Kaito
 local selected=true
 for slot=1,4 do
-    local w=touch and 88 or 108
+    local w=touch and 116 or 124
     local b=button(dock,"Skill"..slot,"",UDim2.fromOffset(w,40),UDim2.fromOffset(4+(slot-1)*(w+4),0),Color3.fromRGB(10,14,20),function() action:FireServer("Skill",{slot=slot}) end)
     b.Visible=false
     b.BackgroundTransparency=1
@@ -254,7 +282,7 @@ end
 
 -- Five compact circular touch actions.
 local names={"Dash","Block","Sprint","M1","Jump"}
-local glyph={Dash="+",Block="V",Sprint="R",M1="M1",Jump="^"}
+local glyph={Dash="",Block="",Sprint="",M1="",Jump=""}
 local ends,actionButtons={},{}
 local layout={}
 local dragging,dragStart,startPos
@@ -273,16 +301,17 @@ for _,n in ipairs(names) do
     local size=n=="M1" and 76 or 72
     local b=button(gui,"Touch"..n,glyph[n],UDim2.fromOffset(size,size),UDim2.new(1,-100,.65,0),Color3.fromRGB(18,22,30),actions[n],true)
     b.BackgroundTransparency=.42
-    b.TextSize=n=="Block" and 18 or 25
+    b.TextSize=1; b.Text=""
     b.TextColor3=Color3.fromRGB(255,255,255)
+    local kinds={Dash="star",Block="shield",Sprint="run",M1="fist",Jump="up"}
+    local ih=Instance.new("Frame"); ih.Name="IconHost"; ih.Size=UDim2.fromOffset(44,44); ih.AnchorPoint=Vector2.new(.5,.5); ih.Position=UDim2.fromScale(.5,.5); ih.BackgroundTransparency=1; ih.Parent=b
+    drawIcon(ih,kinds[n])
     local outline=Instance.new("UIStroke")
     outline.Color=Color3.fromRGB(235,240,248)
     outline.Thickness=1.4
     outline.Transparency=.25
     outline.Parent=b
-    if n=="Dash" then
-        local diamond=Instance.new("Frame"); diamond.Size=UDim2.fromOffset(24,24); diamond.AnchorPoint=Vector2.new(.5,.5); diamond.Position=UDim2.fromScale(.5,.5); diamond.Rotation=45; diamond.BackgroundColor3=Color3.new(1,1,1); diamond.BorderSizePixel=0; diamond.Parent=b
-    elseif n=="Block" then b.Text="DEF" elseif n=="Jump" then b.Text="↑" end
+    end
     b.Visible=touch
     actionButtons[n]=b
     b.InputBegan:Connect(function(input)
@@ -468,7 +497,7 @@ local function rebuild() kit=Config.Characters[characterId] or Config.Characters
     end
     fighterName.Text=(player:GetAttribute("IsVIP") and "VIP • " or "")..titleName.."  —  "..kit.DisplayName
     for s,sk in ipairs(kit.Skills) do
-        skillButtons[s].Text=tostring(s).."\n"..string.sub(sk.Name,1,9)
+        skillButtons[s].Text=tostring(s).."  "..sk.Name
         skillButtons[s].Visible=selected
     end
     for _,n in ipairs(names) do
@@ -491,12 +520,12 @@ local function viewport() local cam=workspace.CurrentCamera
     end
     local v=cam.ViewportSize
     scale.Scale=math.clamp(math.min(v.X/900,v.Y/650),.72,1)
-    top.Size = UDim2.fromOffset(318,34)
-    top.Position = UDim2.new(.5,-159,0,0)
-    status.Size=UDim2.new(0,touch and 390 or 470,0,58)
-    status.Position=UDim2.new(.5,touch and -195 or -235,1,-142)
-    dock.Size=UDim2.new(0,touch and 390 or 470,0,42)
-    dock.Position=UDim2.new(.5,touch and -195 or -235,1,-80)
+    top.Size = UDim2.new(0,math.clamp(v.X*.60,540,940),0,42)
+    top.Position = UDim2.new(.5,-top.Size.X.Offset/2,0,0)
+    status.Size=UDim2.new(0,touch and 500 or 540,0,64)
+    status.Position=UDim2.new(.5,touch and -250 or -270,1,-174)
+    dock.Size=UDim2.new(0,touch and 500 or 540,0,42)
+    dock.Position=UDim2.new(.5,touch and -250 or -270,1,-104)
 end
 local viewportConnection
 if workspace.CurrentCamera then
