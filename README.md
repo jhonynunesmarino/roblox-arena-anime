@@ -31,8 +31,7 @@ Estado do projeto: Lotes 1–16 publicados na main; o Lote 15 corrigiu a falha d
 - **Becos e Ruelas:** passagens estreitas, escadas de incêndio e objetos destrutíveis.
 - **Telhados:** plataformas e passagens de parkour.
 - **Parque e Praça:** árvores, bancos e bonecos de treino regenerativos.
-- A cidade combina prédios baixos e médios em paleta pastel, ruas de asfalto escuro, faixas de pedestres, calçadas
-  claras, postes e StreamingEnabled.
+- A cidade combina prédios pastel mais altos e próximos das avenidas, vitrines no nível da rua, janelas em fachadas duplas, árvores nas calçadas, faixas de pedestres, postes com luz e calçadas cinza-claro. StreamingEnabled fica desativado para manter o mapa procedural inteiro visível.
 - A iluminação atual é diurna e suave. Fendas decorativas e efeitos de combate representam a Energia Eclipse.
 - A HUD preserva a pill superior, missão, placar recolhível, HP/Eclipse, quatro slots de habilidade, bússola de
   distrito e controles touch reorganizáveis. O painel CONFIG contém as ações de bloquear e redefinir o layout.
