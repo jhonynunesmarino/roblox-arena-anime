@@ -157,7 +157,7 @@ local function setupLight()
     Lighting.EnvironmentDiffuseScale=1
     Lighting.EnvironmentSpecularScale=.2
     local a=Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-    a.Density=.015
+    a.Density=0
     a.Offset=.18
     a.Color=Color3.fromRGB(205,225,245)
     a.Decay=Color3.fromRGB(235,225,220)
@@ -184,8 +184,8 @@ local function setupLight()
     sky.MoonAngularSize=0
     sky.Parent=Lighting
     local clouds=workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
-    clouds.Cover=.28
-    clouds.Density=.32
+    clouds.Cover=0
+    clouds.Density=0
     clouds.Color=Color3.fromRGB(245,249,250)
     clouds.Parent=workspace.Terrain
 end
@@ -911,14 +911,14 @@ function A.CreateDomain(domainName,accent,sequence)
         string.find(lower,"relâmpago") or string.find(lower,"céu partido") then
             theme="Tempestade"
         end
-        local floorColor=({Sombras=Color3.fromRGB(91,91,101),Invocação=Color3.fromRGB(68,83,75),
+        local floorColor=({Sombras=Color3.fromRGB(91,91,101),['Invocação']=Color3.fromRGB(68,83,75),
     Solar=Color3.fromRGB(214,177,
-        94),Gravidade=Color3.fromRGB(57,53,78),Gelo=Color3.fromRGB(178,220,235),Vulcão=Color3.fromRGB(64,48,45),
-        Maré=Color3.fromRGB(54,112,139),Flora=Color3.fromRGB(77,112,80),Vórtice=Color3.fromRGB(94,119,157),
+        94),Gravidade=Color3.fromRGB(57,53,78),Gelo=Color3.fromRGB(178,220,235),['Vulcão']=Color3.fromRGB(64,48,45),
+        ['Maré']=Color3.fromRGB(54,112,139),Flora=Color3.fromRGB(77,112,80),['Vórtice']=Color3.fromRGB(94,119,157),
         Forja=Color3.fromRGB(126,83,68),Voz=Color3.fromRGB(91,76,122),Pedra=Color3.fromRGB(103,102,99),
         Arsenal=Color3.fromRGB(91,55,74),Sangue=Color3.fromRGB(107,45,57),Festival=Color3.fromRGB(113,84,131),
         Jackpot=Color3.fromRGB(130,102,48),Tribunal=Color3.fromRGB(78,83,98),Quadros=Color3.fromRGB(87,79,124),
-        Precisão=Color3.fromRGB(103,69,69),Máquina=Color3.fromRGB(82,89,99),Águia=Color3.fromRGB(75,101,126),
+        ['Precisão']=Color3.fromRGB(103,69,69),['Máquina']=Color3.fromRGB(82,89,99),['Águia']=Color3.fromRGB(75,101,126),
         Ringue=Color3.fromRGB(80,78,74),Vazio=Color3.fromRGB(35,38,57),Tempestade=Color3.fromRGB(66,78,102),
         Eclipse=Color3.fromRGB(68,73,91)})[theme]
         part(model,"DomainFloor",Vector3.new(150,5,150),center+Vector3.new(0,-3,0),floorColor,Enum.Material.Slate)
