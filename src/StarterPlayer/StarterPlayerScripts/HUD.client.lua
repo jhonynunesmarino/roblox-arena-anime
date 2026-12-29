@@ -338,8 +338,8 @@ local function toggle(parent,name,y,default)
 end
 local function slider(parent,name,y)
     label(parent,name,name,UDim2.new(.48,0,0,24),UDim2.fromOffset(2,y),10,Color3.fromRGB(45,55,70))
-    local track=Instance.new("Frame"); track.Size=UDim2.new(.4,0,0,5); track.Position=UDim2.new(.55,0,0,y+10); track.BackgroundColor3=Color3.fromRGB(190,202,218); track.BorderSizePixel=0; track.Parent=parent
-    local fill=Instance.new("Frame"); fill.Size=UDim2.new(.7,0,1,0); fill.BackgroundColor3=Color3.fromRGB(50,135,225); fill.BorderSizePixel=0; fill.Parent=track
+    local track=Instance.new("Frame"); track.Size=UDim2.new(.4,0,0,5); track.Position=UDim2.new(.55,0,0,y+10); track.BackgroundColor3=Color3.fromRGB(190,202,218); track.BorderSizePixel=0; track.ZIndex=parent.ZIndex+1; track.Parent=parent
+    local fill=Instance.new("Frame"); fill.Size=UDim2.new(.7,0,1,0); fill.BackgroundColor3=Color3.fromRGB(50,135,225); fill.BorderSizePixel=0; fill.ZIndex=track.ZIndex+1; fill.Parent=track
 end
 for i,name in ipairs(settingsTabs) do
     local _,line=makeTab(settingsPanel,name,4+(i-1)*57,58,function()
@@ -347,7 +347,7 @@ for i,name in ipairs(settingsTabs) do
         settingsContent.Text=name.." • preferencias"
     end)
     line.Visible=i==1
-    local page=Instance.new("Frame"); page.Name="Page"..name; page.Size=UDim2.new(1,-20,0,190); page.Position=UDim2.fromOffset(10,112); page.BackgroundTransparency=1; page.Visible=i==1; page.Parent=settingsPanel; settingsPages[name]=page
+    local page=Instance.new("Frame"); page.Name="Page"..name; page.Size=UDim2.new(1,-20,0,190); page.Position=UDim2.fromOffset(10,112); page.BackgroundTransparency=1; page.Visible=i==1; page.ZIndex=settingsPanel.ZIndex+1; page.Parent=settingsPanel; settingsPages[name]=page
     if name=="GERAL" then
         label(page,"CameraLabel","Camera suave",UDim2.new(.6,0,0,24),UDim2.fromOffset(2,4),10,Color3.fromRGB(45,55,70)); toggle(page,"CameraSuave",2,true)
         label(page,"FxLabel","Efeitos visuais",UDim2.new(.6,0,0,24),UDim2.fromOffset(2,38),10,Color3.fromRGB(45,55,70)); toggle(page,"Efeitos",36,true); slider(page,"Brilho",78); slider(page,"Interface",112)
