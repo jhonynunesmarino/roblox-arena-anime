@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
 local actionRemote = remotes:WaitForChild("Action")
@@ -123,6 +124,64 @@ local function createAwakeningAura(userId, color, duration)
     emitter.Parent = root
     Debris:AddItem(light, duration)
     Debris:AddItem(emitter, duration)
+end
+
+-- Plays a locally-rendered punch on every client from the server-approved combo index.
+local punchTokens = {}
+local function playM1Animation(userId, combo, finisherType, color)
+    local targetPlayer = Players:GetPlayerByUserId(tonumber(userId) or 0)
+    local character = targetPlayer and targetPlayer.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not character or not humanoid then return end
+    local rightHand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+    local shoulder
+    for _, item in ipairs(character:GetDescendants()) do
+        if item:IsA("Motor6D") and (item.Name == "RightShoulder" or item.Name == "Right Shoulder") then
+            shoulder = item
+            break
+        end
+    end
+    if not shoulder then return end
+    local key = "EclipseM1_" .. tostring(userId)
+    punchTokens[userId] = (punchTokens[userId] or 0) + 1
+    local token = punchTokens[userId]
+    pcall(function() RunService:UnbindFromRenderStep(key) end)
+    local duration = combo == 4 and 0.34 or 0.23
+    local side = combo == 2 and -1 or 1
+    RunService:BindToRenderStep(key, Enum.RenderPriority.Last.Value, function()
+        if punchTokens[userId] ~= token or not shoulder.Parent then
+            RunService:UnbindFromRenderStep(key)
+            return
+        end
+        local alpha = math.clamp((os.clock() - startedAt) / duration, 0, 1)
+        local swing = math.sin(alpha * math.pi)
+        local pitch = combo == 4 and -2.05 or -1.55
+        shoulder.Transform = CFrame.Angles(pitch * swing, side * 0.18 * swing, side * 0.22 * swing)
+        if alpha >= 1 then
+            shoulder.Transform = CFrame.identity
+            RunService:UnbindFromRenderStep(key)
+        end
+    end)
+    if rightHand then
+        local flash = Instance.new("Part")
+        flash.Name = "EclipseM1Flash"
+        flash.Shape = Enum.PartType.Ball
+        flash.Size = Vector3.new(combo == 4 and 1.25 or 0.8, combo == 4 and 1.25 or 0.8, combo == 4 and 1.25 or 0.8)
+        flash.Material = Enum.Material.Neon
+        flash.Color = typeof(color) == "Color3" and color or Color3.fromRGB(230, 245, 255)
+        flash.Transparency = 0.18
+        flash.Anchored = true
+        flash.CanCollide = false
+        flash.CanTouch = false
+        flash.CanQuery = false
+        flash.CFrame = rightHand.CFrame * CFrame.new(0, -0.35, -0.65)
+        flash.Parent = workspace
+        TweenService:Create(flash, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = flash.Size * 2.1, Transparency = 1
+        }):Play()
+        Debris:AddItem(flash, 0.2)
+    end
+    local startedAt = os.clock()
 end
 
 -- Shows server-confirmed damage as a local floating number.
@@ -514,7 +573,9 @@ end))
 table.insert(connections, UserInputService.InputBegan:Connect(onInputBegan))
 table.insert(connections, UserInputService.InputEnded:Connect(onInputEnded))
 table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b, c, d, e)
-    if kind == "HitConfirmed" then
+    if kind == "M1Swing" then
+        playM1Animation(a, b, c, d)
+    elseif kind == "HitConfirmed" then
         showDamageNumber(a, b)
         createHitImpact(a, e, b, c)
         local wasTarget = c == player.UserId
