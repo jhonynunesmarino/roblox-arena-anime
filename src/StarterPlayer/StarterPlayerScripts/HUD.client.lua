@@ -1,5 +1,5 @@
--- Eclipse Arena HUD: Battlegrounds visual base integrated with server combat.
--- Este script substitui a HUD antiga e cria uma unica ScreenGui EclipseHUD.
+-- HUDBattlegrounds v2 (LocalScript em StarterPlayer > StarterPlayerScripts)
+-- IMPORTANTE: desative o LocalScript da HUD antiga, senao as duas ficam sobrepostas.
 --
 -- ESTRUTURA
 --   1. Servicos e configuracao
@@ -17,8 +17,47 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local jogador = Players.LocalPlayer
-local playerGui=jogador:FindFirstChildOfClass("PlayerGui")
-if not playerGui then warn("[EclipseHUD] PlayerGui ainda nao existe; LocalScript aguardando reinicializacao."); return end
+local playerGui = jogador:FindFirstChildOfClass("PlayerGui")
+while not playerGui do
+	jogador.ChildAdded:Wait()
+	playerGui = jogador:FindFirstChildOfClass("PlayerGui")
+end
+
+-- Integração de dados sem tocar nas fábricas ou no desenho dos ícones.
+local shared = ReplicatedStorage:FindFirstChild("Shared")
+local configModule = shared and shared:FindFirstChild("GameConfig")
+local configOk, Config = pcall(function()
+	return configModule and require(configModule)
+end)
+if not configOk then
+	warn("[EclipseHUD] GameConfig indisponível: " .. tostring(Config))
+	Config = nil
+end
+local remotes = ReplicatedStorage:FindFirstChild("EclipseRemotes")
+local actionRemote = remotes and remotes:FindFirstChild("Action")
+local notifyRemote = remotes and remotes:FindFirstChild("Notify")
+local menuAction = playerGui:FindFirstChild("EclipseMenuAction")
+if not menuAction then
+	menuAction = Instance.new("BindableEvent")
+	menuAction.Name = "EclipseMenuAction"
+	menuAction.Parent = playerGui
+end
+local skillEnds = {}
+local cooldownActive = {}
+local function getKit()
+	local id = jogador:GetAttribute("SelectedCharacter") or "Kaito"
+	return Config and Config.Characters and (Config.Characters[id] or Config.Characters.Kaito), id
+end
+local function getSkillNames()
+	local kit = getKit()
+	local names = {}
+	for i = 1, 4 do
+		local skill = kit and kit.Skills and kit.Skills[i]
+		names[i] = skill and skill.Name or ("Habilidade " .. i)
+	end
+	return names
+end
+local SKILLS = getSkillNames()
 
 local BRANCO = Color3.new(1, 1, 1)
 local PRETO = Color3.new(0, 0, 0)
@@ -26,22 +65,7 @@ local ESCURO = Color3.fromRGB(18, 18, 21) -- fundo da pilula
 local CINZA = Color3.fromRGB(180, 180, 180) -- icones dos botoes de combate
 local CIANO = Color3.fromRGB(70, 215, 255)
 
-local shared=ReplicatedStorage:FindFirstChild("Shared")
-local configModule=shared and shared:FindFirstChild("GameConfig")
-local configOk,config=pcall(function()
-    if not configModule then return nil end
-    return require(configModule)
-end)
-if not configOk then warn("[EclipseHUD] GameConfig indisponivel: "..tostring(config)); config=nil end
-local function skillNames()
- local id=jogador:GetAttribute("SelectedCharacter") or "Kaito"
- local kit=config and config.Characters and (config.Characters[id] or config.Characters.Kaito)
- local out={}
- for i=1,4 do local s=kit and kit.Skills and kit.Skills[i]; out[i]=s and s.Name or ("Habilidade "..i) end
- return out
-end
-local SKILLS=skillNames()
-local RECARGA={1,1,1,1}
+local RECARGA = { 0, 0, 0, 0 } -- preenchido pelos eventos de cooldown do servidor
 
 ---------------------------------------------------------------- 2. FABRICAS
 local function criar(classe, props, pai)
@@ -280,20 +304,68 @@ local function drawIcon(pai, nome, tamanho, cor)
 end
 
 ---------------------------------------------------------------- 4. HUD
-for _,nome in {"EclipseHUD","HUDTopo","HUDCombate"} do local g=playerGui:FindFirstChild(nome); if g then g:Destroy() end end
+for _, nome in { "HUDTopo", "HUDCombate", "EclipseHUD" } do
+	local antiga = playerGui:FindFirstChild(nome)
+	if antiga then
+		antiga:Destroy()
+	end
+end
 
 -- Todos os cliques saem por aqui. Em outro LocalScript:
 -- playerGui.HUDCombate.Acao.Event:Connect(function(nome, pressionado) ... end)
-local combate=criar("ScreenGui",{Name="EclipseHUD",ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets,DisplayOrder=50},playerGui)
-local acao=criar("BindableEvent",{Name="Acao"},combate)
-local telaTopo=combate
-local menuAction=playerGui:FindFirstChild("EclipseMenuAction") or Instance.new("BindableEvent")
-menuAction.Name="EclipseMenuAction"; menuAction.Parent=playerGui
+local combate = criar("ScreenGui", {
+	Name = "HUDCombate",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+}, playerGui)
+local acao = criar("BindableEvent", { Name = "Acao" }, combate)
+acao.Event:Connect(function(nome, pressionado)
+	if not actionRemote or not actionRemote:IsA("RemoteEvent") then return end
+	if nome == "escudo" then
+		actionRemote:FireServer("Block", { enabled = pressionado == true })
+	elseif nome == "estrela" and pressionado then
+		actionRemote:FireServer("Dash", {})
+	elseif nome == "correr" then
+		actionRemote:FireServer("Sprint", { enabled = pressionado == true })
+	elseif nome == "punho" and pressionado then
+		actionRemote:FireServer("M1", {})
+	elseif nome == "personagens" then
+		menuAction:Fire("Personagens")
+	elseif nome == "loja" then
+		menuAction:Fire("Loja")
+	elseif nome == "engrenagem" then
+		menuAction:Fire("Configurações")
+	elseif nome == "mochila" then
+		menuAction:Fire("Coleção")
+	elseif nome == "trofeu" then
+		menuAction:Fire("Ranking")
+	elseif nome == "lupa" then
+		menuAction:Fire("Buscar lutador")
+	elseif nome == "cadeado" then
+		menuAction:Fire("Bloquear layout")
+	elseif nome == "boneco" then
+		menuAction:Fire("Emotes")
+	elseif nome == "mais" then
+		menuAction:Fire("Frases")
+	elseif nome == "Fechar" then
+		menuAction:Fire("Fechar")
+	end
+end)
+
+-- TopbarSafeInsets = faixa livre ao lado dos botoes do proprio Roblox
+local telaTopo = criar("ScreenGui", {
+	Name = "HUDTopo",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets,
+}, playerGui)
 
 ---------------- 4.1 TOPO: pilula, "..." e vida
 local LARGURA_TOPO = 720
-local topo=caixa(telaTopo,"TopPill",0,0,LARGURA_TOPO,44,PRETO,1)
-topo.AnchorPoint=Vector2.new(0.5,0); topo.Position=UDim2.new(0.5,0,0,4)
+local topo = caixa(telaTopo, "Topo", 0, 0, LARGURA_TOPO, 44, PRETO, 1)
+topo.AnchorPoint = Vector2.new(0, 0.5)
+topo.Position = UDim2.new(0, 4, 0.5, 0)
 local escalaTopo = criar("UIScale", {}, topo)
 
 local pilula = caixa(topo, "Pilula", 0, 0, 534, 44, ESCURO, 0.05)
@@ -346,10 +418,22 @@ mais.Activated:Connect(function()
 	acao:Fire("mais", true)
 end)
 
-local vidaFundo,vidaCheio
+-- Vida no topo, a direita
+local vidaFundo = caixa(topo, "Vida", 598, 12, 122, 20, Color3.fromRGB(90, 90, 90), 0.2)
+arredondar(vidaFundo, 0.4)
+contorno(vidaFundo, ESCURO, 2)
+local vidaCheio = caixa(vidaFundo, "Cheio", 0, 0, 0, 0, Color3.fromRGB(25, 255, 100))
+vidaCheio.Size = UDim2.fromScale(1, 1)
+arredondar(vidaCheio, 0.4)
 
 local aberta = true
-fechar.Activated:Connect(function() menuAction:Fire("Fechar") end)
+fechar.Activated:Connect(function()
+	aberta = not aberta
+	for _, item in itens do
+		item.Visible = aberta
+	end
+	pilula.Size = UDim2.fromOffset(if aberta then 534 else 44, 44)
+end)
 
 ---------------- 4.2 CADEADO (esquerda)
 local escalas = {}
@@ -380,22 +464,33 @@ travaCamera.Activated:Connect(function()
 end)
 
 ---------------- 4.3 CENTRO: nome, barra grande, duas finas e skills
-local centro=grupo("Centro",Vector2.new(0.5,1),UDim2.fromScale(0.5,1),340,158)
-local nomePersonagem=texto(centro,"",0,0,340,28,24,Enum.Font.PatrickHand); nomePersonagem.TextStrokeTransparency=.15
-local vidaFundo=caixa(centro,"Vida",0,30,340,20,Color3.fromRGB(125,130,138),.18); arredondar(vidaFundo,.4); contorno(vidaFundo,ESCURO,1.5)
-local vidaCheio=caixa(vidaFundo,"Cheio",0,0,0,0,Color3.fromRGB(145,150,158)); vidaCheio.Size=UDim2.fromScale(1,1); arredondar(vidaCheio,.4)
-local barra=caixa(centro,"Eclipse",0,54,340,7,Color3.fromRGB(10,60,100),.1)
-local barraCheio=caixa(barra,"Cheio",0,0,0,0,CIANO); barraCheio.Size=UDim2.fromScale(0,1)
-local cargas={}
+local centro = grupo("Centro", Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1), 300, 140)
 
-local botoesSkill,nomesSkill={},{}
-for i=1,4 do
- local b=botao(centro,"Skill"..i,4+(i-1)*84,70,80,78); b.BackgroundTransparency=1
+local nomePersonagem = texto(centro, "Yuki Gelo Eterno", 0, 0, 300, 28, 24, Enum.Font.PatrickHand)
+nomePersonagem.TextStrokeTransparency = 0.2
 
-	local numero=texto(b,tostring(i),0,0,80,24,22,Enum.Font.PatrickHand)
+local barra = caixa(centro, "Eclipse", 0, 30, 300, 22, Color3.fromRGB(150, 150, 150), 0.4)
+contorno(barra, ESCURO, 1.5)
+local barraCheio = caixa(barra, "Cheio", 0, 0, 0, 0, CIANO)
+barraCheio.Size = UDim2.fromScale(0, 1)
+
+local cargas = {}
+for i = 1, 2 do
+	local fundo = caixa(centro, "Carga" .. i, (i - 1) * 153, 57, 147, 7, Color3.fromRGB(10, 60, 100), 0.1)
+	cargas[i] = caixa(fundo, "Cheio", 0, 0, 0, 0, CIANO)
+	cargas[i].Size = UDim2.fromScale(1, 1)
+end
+
+local botoesSkill, nomesSkill = {}, {}
+for i, nome in SKILLS do
+	local b = botao(centro, "Skill" .. i, 20 + (i - 1) * 65, 68, 62, 72)
+	b.BackgroundColor3 = PRETO
+	b.BackgroundTransparency = 0.75 -- caixa bem sutil, como na referencia
+
+	local numero = texto(b, tostring(i), 0, 0, 62, 24, 22, Enum.Font.PatrickHand)
 	numero.TextStrokeTransparency = 0.3
 
-	local rotulo=texto(b,SKILLS[i] or ("Habilidade "..i),1,26,78,48,14,Enum.Font.SourceSans)
+	local rotulo = texto(b, nome, 2, 26, 58, 40, 14, Enum.Font.SourceSans)
 	rotulo.TextWrapped = true
 	rotulo.TextScaled = true -- nome comprido encolhe em vez de cortar
 	rotulo.TextStrokeTransparency = 0.5
@@ -486,11 +581,12 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------- 6. ENTRADA
-local remoteFolder=ReplicatedStorage:FindFirstChild("EclipseRemotes")
-local actionRemote=remoteFolder and remoteFolder:FindFirstChild("Action")
-local skillEnds={}
+local remoteSkill = nil
+local emRecarga = {}
+
 local function usarSkill(i)
- if actionRemote and actionRemote:IsA("RemoteEvent") then actionRemote:FireServer("Skill",{slot=i}) end
+	if emRecarga[i] or not actionRemote or not actionRemote:IsA("RemoteEvent") then return end
+	actionRemote:FireServer("Skill", { slot = i })
 end
 
 for i, b in botoesSkill do
@@ -531,29 +627,32 @@ local function ler(nome, padrao)
 end
 
 local function atualizarAtributos()
- local char=jogador.Character; local eclipse=char and char:GetAttribute("Awakening") or 0
- preencher(barraCheio,(tonumber(eclipse) or 0)/100)
- local id=jogador:GetAttribute("SelectedCharacter") or "Kaito"
- local kit=config and config.Characters and (config.Characters[id] or config.Characters.Kaito)
- nomePersonagem.Text=kit and kit.DisplayName or id
- SKILLS=skillNames()
- for i=1,4 do if nomesSkill[i] then nomesSkill[i].Text=SKILLS[i] end end
- local stats=jogador:FindFirstChild("leaderstats"); local coins=stats and stats:FindFirstChild("Coins")
- dinheiroTexto.Text="$"..tostring(coins and coins.Value or 0)
+	local kit, id = getKit()
+	local character = jogador.Character
+	local awakening = character and character:GetAttribute("Awakening") or 0
+	preencher(barraCheio, (tonumber(awakening) or 0) / 100)
+	nomePersonagem.Text = kit and kit.DisplayName or id
+	SKILLS = getSkillNames()
+	for i = 1, 4 do
+		if nomesSkill[i] and not emRecarga[i] then nomesSkill[i].Text = SKILLS[i] end
+	end
+	local stats = jogador:FindFirstChild("leaderstats")
+	local coins = stats and stats:FindFirstChild("Coins")
+	dinheiroTexto.Text = "$" .. tostring(coins and coins.Value or 0)
 end
 jogador.AttributeChanged:Connect(atualizarAtributos)
-jogador.CharacterAdded:Connect(function(char) char:GetAttributeChangedSignal("Awakening"):Connect(atualizarAtributos); atualizarAtributos() end)
-if jogador.Character then jogador.Character:GetAttributeChangedSignal("Awakening"):Connect(atualizarAtributos) end
-local function bindCoinStats(statsFolder)
-    if not statsFolder then return end
-    local function bindCoin(value)
-        if value and value.Name=="Coins" and value:IsA("IntValue") then value.Changed:Connect(atualizarAtributos); atualizarAtributos() end
-    end
-    bindCoin(statsFolder:FindFirstChild("Coins"))
-    statsFolder.ChildAdded:Connect(bindCoin)
+local function bindCoins(stats)
+	if not stats then return end
+	local coins = stats:FindFirstChild("Coins")
+	if coins and coins:IsA("IntValue") then coins.Changed:Connect(atualizarAtributos) end
+	stats.ChildAdded:Connect(function(value)
+		if value.Name == "Coins" and value:IsA("IntValue") then value.Changed:Connect(atualizarAtributos); atualizarAtributos() end
+	end)
 end
-bindCoinStats(jogador:FindFirstChild("leaderstats"))
-jogador.ChildAdded:Connect(function(ch) if ch.Name=="leaderstats" then bindCoinStats(ch) end end)
+bindCoins(jogador:FindFirstChild("leaderstats"))
+jogador.ChildAdded:Connect(function(child)
+	if child.Name == "leaderstats" then bindCoins(child) end
+end)
 atualizarAtributos()
 
 local conexoes = {}
@@ -564,16 +663,24 @@ local function ligarPersonagem(personagem)
 	end
 	table.clear(conexoes)
 
-	local hum=personagem:FindFirstChildOfClass("Humanoid")
-    if not hum then
-        local conn; conn=personagem.ChildAdded:Connect(function(ch) if ch:IsA("Humanoid") then conn:Disconnect(); if jogador.Character==personagem then ligarPersonagem(personagem) end end end)
-        return
-    end
+	local hum = personagem:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		local connection
+		connection = personagem.ChildAdded:Connect(function(child)
+			if child:IsA("Humanoid") then
+				connection:Disconnect()
+				if jogador.Character == personagem then ligarPersonagem(personagem) end
+			end
+		end)
+		return
+	end
+	if jogador.Character ~= personagem then return end
 
 	local function atualizar()
-        local fracao=if hum.MaxHealth>0 then hum.Health/hum.MaxHealth else 0
-        preencher(vidaCheio,fracao); vidaCheio.BackgroundColor3=Color3.fromRGB(145,150,158)
-    end
+		local fracao = if hum.MaxHealth > 0 then hum.Health / hum.MaxHealth else 0
+		preencher(vidaCheio, fracao)
+		vidaCheio.BackgroundColor3 = Color3.fromRGB(25, 255, 100)
+	end
 	table.insert(conexoes, hum.HealthChanged:Connect(atualizar))
 	table.insert(conexoes, hum:GetPropertyChangedSignal("MaxHealth"):Connect(atualizar))
 	atualizar()
@@ -584,48 +691,45 @@ if jogador.Character then
 	task.spawn(ligarPersonagem, jogador.Character)
 end
 
-local notifyRemote=remoteFolder and remoteFolder:FindFirstChild("Notify")
 local function bindNotify(remote)
- if remote and remote:IsA("RemoteEvent") then
-  remote.OnClientEvent:Connect(function(kind,a,b)
-   if kind=="SkillCooldown" then skillEnds[a]=os.clock()+(tonumber(b) or 0) end
-  end)
- end
+	if not remote or not remote:IsA("RemoteEvent") then return end
+	remote.OnClientEvent:Connect(function(kind, slot, duration)
+		if kind == "SkillCooldown" and typeof(slot) == "number" and slot >= 1 and slot <= 4 then
+			skillEnds[slot] = os.clock() + (tonumber(duration) or 0)
+			emRecarga[slot] = true
+		end
+	end)
 end
 bindNotify(notifyRemote)
-ReplicatedStorage.ChildAdded:Connect(function(folder)
- if folder.Name=="EclipseRemotes" then
-  remoteFolder=folder
-  folder.ChildAdded:Connect(function(remote)
-   if remote.Name=="Action" then actionRemote=remote elseif remote.Name=="Notify" then bindNotify(remote) end
-  end)
- end
-end)
-acao.Event:Connect(function(name,pressed)
- if name=="escudo" and actionRemote then actionRemote:FireServer("Block",{enabled=pressed==true})
- elseif name=="estrela" and pressed and actionRemote then actionRemote:FireServer("Dash",{})
- elseif name=="correr" and actionRemote then actionRemote:FireServer("Sprint",{enabled=pressed==true})
- elseif name=="punho" and pressed and actionRemote then actionRemote:FireServer("M1",{})
- elseif name=="personagens" then menuAction:Fire("Personagens")
- elseif name=="loja" then menuAction:Fire("Loja")
- elseif name=="engrenagem" then menuAction:Fire("Configurações")
- elseif name=="mochila" then menuAction:Fire("Coleção")
- elseif name=="trofeu" then menuAction:Fire("Ranking")
- elseif name=="lupa" then menuAction:Fire("Buscar lutador")
- elseif name=="cadeado" then menuAction:Fire("Bloquear layout")
- elseif name=="boneco" then menuAction:Fire("Emotes")
- elseif name=="mais" then menuAction:Fire("Frases")
- elseif name=="fechar" then menuAction:Fire("Fechar") end
+ReplicatedStorage.ChildAdded:Connect(function(child)
+	if child.Name == "EclipseRemotes" then
+		remotes = child
+		local action = child:FindFirstChild("Action")
+		local notify = child:FindFirstChild("Notify")
+		if action then actionRemote = action end
+		if notify then bindNotify(notify) end
+		child.ChildAdded:Connect(function(remote)
+			if remote.Name == "Action" then actionRemote = remote
+			elseif remote.Name == "Notify" then notifyRemote = remote; bindNotify(remote) end
+		end)
+	end
 end)
 task.spawn(function()
- while combate.Parent do
-  for i=1,4 do
-   local remaining=math.max(0,(skillEnds[i] or 0)-os.clock())
-   if nomesSkill[i] then
-    nomesSkill[i].Text=remaining>0 and (SKILLS[i].."\n"..math.ceil(remaining).."s") or SKILLS[i]
-    nomesSkill[i].TextColor3=remaining>0 and Color3.fromRGB(145,145,145) or BRANCO
-   end
-  end
-  task.wait(.1)
- end
+	while combate.Parent do
+		for i = 1, 4 do
+			local remaining = math.max(0, (skillEnds[i] or 0) - os.clock())
+			if nomesSkill[i] then
+				if remaining > 0 then
+					nomesSkill[i].Text = SKILLS[i] .. "\\n" .. math.ceil(remaining) .. "s"
+					nomesSkill[i].TextColor3 = CINZA
+					emRecarga[i] = true
+				else
+					nomesSkill[i].Text = SKILLS[i]
+					nomesSkill[i].TextColor3 = BRANCO
+					emRecarga[i] = false
+				end
+			end
+		end
+		task.wait(0.1)
+	end
 end)
