@@ -149,10 +149,7 @@ local running=false
 nav[8]=navButton("RunToggle","CORRER: OFF",78,function()
     running=not running
     nav[8].Text=running and "CORRER: ON" or "CORRER: OFF"
-    player:SetAttribute("EclipseSprintEnabled",running)
-    local character=player.Character
-    local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-    if humanoid then humanoid.WalkSpeed=running and 22 or 16 end
+    action:FireServer("Sprint",{enabled=running})
 end)
 -- Mission and round scoreboard.
 local mission=panel(gui,"MissionPill",UDim2.fromOffset(190,30),UDim2.new(0,10,0,55),Color3.fromRGB(25,39,50))
