@@ -11,6 +11,7 @@ local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
 gui.Name="EclipseSelect"
 gui.ResetOnSpawn=false
+gui.Enabled=false
 gui.Parent=player:WaitForChild("PlayerGui")
 local panel=Instance.new("Frame")
 panel.Name="RosterPanel"
