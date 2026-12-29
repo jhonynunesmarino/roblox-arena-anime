@@ -347,12 +347,30 @@ renderSettings=function(tab)
         fill.BorderSizePixel=0
         fill.Parent=track
         local value=text(body,string.format("%.0f%%",settings[settingKey]*100),UDim2.new(.89,0,0,y),UDim2.new(.1,0,0,28))
-        track.Activated:Connect(function(inputObject)
+        fill.Active=false
+        local draggingSlider=false
+        local function updateSlider(inputObject)
             local px=inputObject and inputObject.Position and inputObject.Position.X or track.AbsolutePosition.X+track.AbsoluteSize.X*.5
             settings[settingKey]=math.clamp((px-track.AbsolutePosition.X)/math.max(track.AbsoluteSize.X,1),0,1)
             fill.Size=UDim2.new(settings[settingKey],0,1,0)
             value.Text=string.format("%.0f%%",settings[settingKey]*100)
-            saveSettings()
+        end
+        track.InputBegan:Connect(function(inputObject)
+            if inputObject.UserInputType==Enum.UserInputType.MouseButton1 or inputObject.UserInputType==Enum.UserInputType.Touch then
+                draggingSlider=true
+                updateSlider(inputObject)
+            end
+        end)
+        track.InputChanged:Connect(function(inputObject)
+            if draggingSlider and (inputObject.UserInputType==Enum.UserInputType.MouseMovement or inputObject.UserInputType==Enum.UserInputType.Touch) then
+                updateSlider(inputObject)
+            end
+        end)
+        track.InputEnded:Connect(function(inputObject)
+            if draggingSlider and (inputObject.UserInputType==Enum.UserInputType.MouseButton1 or inputObject.UserInputType==Enum.UserInputType.Touch) then
+                draggingSlider=false
+                saveSettings()
+            end
         end)
     end
 end
