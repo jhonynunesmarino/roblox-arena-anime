@@ -186,7 +186,7 @@ local hpBack,hpFill=makeBar(status,"HP",UDim2.fromOffset(10,15),UDim2.new(1,-20,
 local hpText=label(hpBack,"HPText","100% HP",UDim2.fromScale(1,1),UDim2.fromScale(0,0),9)
 local eclipseBack,eclipseFill=makeBar(status,"Eclipse",UDim2.fromOffset(10,37),UDim2.new(1,-20,0,5),Color3.fromRGB(65,
 190,195))
-local dock=panel(gui,"SkillDock",UDim2.fromOffset(touch and 112 or 360,touch and 104 or 52),touch and UDim2.new(1,-122,1,-174) or UDim2.new(.5,-180,1,-122),
+local dock=panel(gui,"SkillDock",UDim2.fromOffset(touch and 112 or 360,touch and 104 or 52),touch and UDim2.new(1,-122,.56,0) or UDim2.new(.5,-180,1,-122),
 Color3.fromRGB(16,25,34))
 local skillButtons,skillBars,skillEnds={},{},{}
 local characterId=player:GetAttribute("SelectedCharacter") or "Kaito"
@@ -221,7 +221,7 @@ local dragging,dragStart,startPos
 
 local function resetLayout()
     local positions={
-        M1=UDim2.new(1,-170,.54,-30),
+        M1=UDim2.new(1,-184,.54,-30),
         Block=UDim2.new(1,-170,.66,-21),
         Dash=UDim2.new(1,-118,.76,-21),
         Special=UDim2.new(1,-170,.78,-21),
@@ -322,6 +322,14 @@ button(settingsPanel,"SettingsReset","REDEFINIR BOTOES",UDim2.fromOffset(132,34)
 button(settingsPanel,"SettingsClose","FECHAR",UDim2.fromOffset(72,26),UDim2.new(1,-82,1,-34),Color3.fromRGB(90,48,55),function()
     settingsPanel.Visible=false
 end)
+-- Suppressed legacy status labels remain hidden so existing notifications stay safe.
+local districtCompass=label(gui,"DistrictCompass","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
+districtCompass.Visible=false
+local evasion=label(gui,"Evasion","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
+evasion.Visible=false
+local guardStamina=label(gui,"GuardStamina","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
+guardStamina.Visible=false
+
 -- Character state bindings and viewport adaptation.
 local characterConnections={}
 
