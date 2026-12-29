@@ -148,6 +148,7 @@ local function playM1Animation(userId, combo, finisherType, color)
     pcall(function() RunService:UnbindFromRenderStep(key) end)
     local duration = combo == 4 and 0.34 or 0.23
     local side = combo == 2 and -1 or 1
+    local startedAt = os.clock()
     RunService:BindToRenderStep(key, Enum.RenderPriority.Last.Value, function()
         if punchTokens[userId] ~= token or not shoulder.Parent then
             RunService:UnbindFromRenderStep(key)
@@ -181,7 +182,6 @@ local function playM1Animation(userId, combo, finisherType, color)
         }):Play()
         Debris:AddItem(flash, 0.2)
     end
-    local startedAt = os.clock()
 end
 
 -- Shows server-confirmed damage as a local floating number.
