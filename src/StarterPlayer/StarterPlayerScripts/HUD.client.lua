@@ -373,7 +373,7 @@ local emotes={{"OLA",1},{"BOA LUTA",2},{"VALEU",3},{"DESAFIO",4},{"DANCA",5},{"T
 for i,item in ipairs(emotes) do
     local angle=(i-1)*math.pi/3-math.pi/2
     local emoteButton=button(emoteWheel,"Emote"..i,item[1],UDim2.fromOffset(62,38),UDim2.fromOffset(88+math.cos(angle)*65-31,105+math.sin(angle)*65-19),Color3.fromRGB(12,16,23),function()
-        action:FireServer("VoiceLine",{index=item[2]}); emoteWheel.Visible=false
+        action:FireServer("PlayEmote",{id=item[2]}); emoteWheel.Visible=false
     end,true)
     emoteButton.BackgroundTransparency=.12; emoteButton.TextColor3=Color3.fromRGB(245,248,252); emoteButton.TextSize=9
 end
@@ -385,7 +385,7 @@ button(quickPhrasePanel,"OpenEmoteWheel","RODA DE EMOTES",UDim2.new(1,-12,0,28),
     quickPhrasePanel.Visible=false
     emoteWheel.Visible=true
 end)
-local quickPhrases={"Ola, boa luta!","Desafio aceito!","Voce foi superado!","A arena e minha!","Ate a proxima!"}
+local quickPhrases={"Você não passa do eclipse!","Domínio liberado!","A noite está do meu lado!","Seu próximo passo será o último!","A luz ainda não venceu!"}
 for i,phrase in ipairs(quickPhrases) do
     local phraseIndex=i
     button(quickPhrasePanel,"QuickPhrase"..i,phrase,UDim2.new(1,-12,0,29),UDim2.fromOffset(6,62+(i-1)*32),Color3.fromRGB(19,25,36),function()
