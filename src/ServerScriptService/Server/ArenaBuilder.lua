@@ -150,8 +150,8 @@ end
 
 local function setupLight()
     Lighting.ClockTime=14.2
-    Lighting.Brightness=3.1
-    Lighting.ExposureCompensation=.08
+    Lighting.Brightness=2.35
+    Lighting.ExposureCompensation=-.18
     Lighting.Ambient=Color3.fromRGB(175,184,198)
     Lighting.OutdoorAmbient=Color3.fromRGB(205,215,226)
     Lighting.EnvironmentDiffuseScale=1
@@ -167,12 +167,12 @@ local function setupLight()
     Lighting.FogStart=0
     Lighting.FogEnd=100000
     local b=Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-    b.Intensity=.06
+    b.Intensity=.025
     b.Size=12
     b.Threshold=2
     b.Parent=Lighting
     local cc=Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
-    cc.Brightness=.02
+    cc.Brightness=-.015
     cc.Contrast=.04
     cc.Saturation=-.02
     cc.TintColor=Color3.fromRGB(245,249,250)
@@ -190,10 +190,10 @@ local function setupLight()
     clouds.Parent=workspace.Terrain
 end
 
-local function windowFacade(target,color,columns,rows)
+local function windowFacade(target,color,columns,rows,face)
     local gui=Instance.new("SurfaceGui")
     gui.Name="WindowGrid"
-    gui.Face=Enum.NormalId.Front
+    gui.Face=face or Enum.NormalId.Front
     gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
     gui.PixelsPerStud=18
     gui.LightInfluence=0
@@ -226,6 +226,11 @@ local function cityBuilding(x,z,w,d,h,accent,far)
     220,232),Enum.Material.Glass)
     facade.CanCollide=false
     windowFacade(facade,Color3.fromRGB(25,43,58),math.clamp(math.floor(w/5),3,8),math.clamp(math.floor(h/7),3,10))
+    local rearFacade=part(arena,"WindowFacadeRear",Vector3.new(w*.88,h*.82,.18),
+        Vector3.new(x,h*.52,z+d/2+.11),Color3.fromRGB(185,220,232),Enum.Material.Glass)
+    rearFacade.CanCollide=false
+    windowFacade(rearFacade,Color3.fromRGB(25,43,58),math.clamp(math.floor(w/5),3,8),
+        math.clamp(math.floor(h/7),3,10),Enum.NormalId.Back)
     if not far then
         local signPanel=fragile(arena,"BreakableDistrictSign",Vector3.new(w*.72,2,.35),Vector3.new(x,h*.78,z-d/2-.22),
     accent,
@@ -240,6 +245,13 @@ local function streetLamp(x,z)
     local head=part(arena,"LampHead",Vector3.new(2,.35,.8),Vector3.new(x,9,z),Color3.fromRGB(255,245,210),
     Enum.Material.SmoothPlastic)
     head.CanCollide=false
+    local glow=Instance.new("PointLight")
+    glow.Name="StreetLampGlow"
+    glow.Color=Color3.fromRGB(255,226,174)
+    glow.Brightness=1.15
+    glow.Range=24
+    glow.Shadows=false
+    glow.Parent=head
 end
 
 local function cityTree(x,z)
@@ -421,10 +433,10 @@ local function buildCity()
     for _,side in ipairs({-1,1}) do
         local z=side*24
         for x=130,850,36 do
-            fragile(arena,"LongPaleSidewalk",Vector3.new(36,.65,10),Vector3.new(x,.325,z),Color3.fromRGB(205,207,207),
+            fragile(arena,"LongPaleSidewalk",Vector3.new(36,.65,10),Vector3.new(x,.325,z),Color3.fromRGB(190,194,197),
     Enum.Material.Concrete,65)
         end
-        part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(238,237,231),
+        part(arena,"RaisedCurb",Vector3.new(730,.8,.8),Vector3.new(475,.4,side*17.5),Color3.fromRGB(218,220,218),
     Enum.Material.Concrete)
         part(arena,"RoadEdgeLine",Vector3.new(730,.12,.28),Vector3.new(475,.08,side*15.5),C.white)
     end
@@ -650,6 +662,58 @@ local function buildCity()
     cityNpc(Vector3.new(-24,0,18),C.cyan,"Guia Eclipse")
     cityNpc(Vector3.new(24,0,18),C.yellow,"Treinador")
     cityNpc(Vector3.new(0,0,40),C.blue,"Mensageiro")
+
+    -- Denser pastel blocks close to the main avenues, with windows on both sides.
+    local streetPalette={C.yellow,C.green,C.pink,C.blue,C.purple,C.cyan}
+    for index,x in ipairs({170,260,350,440,530,620,710,800}) do
+        for _,side in ipairs({-1,1}) do
+            local z=side*62
+            local height=38+(index%4)*8
+            local tint=streetPalette[((index+side+7)%#streetPalette)+1]
+            cityBuilding(x,z,34,26,height,tint,false)
+            local roadSide=z>0 and -1 or 1
+            local faceZ=z+roadSide*13.15
+            local frame=part(arena,"StreetShopFrame",Vector3.new(13,7,.55),
+                Vector3.new(x,3.8,faceZ),C.dark,Enum.Material.Metal)
+            frame.CanCollide=false
+            local pane=fragile(arena,"StreetShopGlass",Vector3.new(11.8,5.8,.22),
+                Vector3.new(x,3.8,faceZ+roadSide*.38),C.glass,Enum.Material.Glass,20)
+            pane.Transparency=.3
+            pane.CanCollide=false
+            local counter=part(arena,"StreetShopDisplay",Vector3.new(10,.8,1.1),
+                Vector3.new(x,1.1,faceZ-roadSide*.35),tint,Enum.Material.SmoothPlastic)
+            counter.CanCollide=false
+            for stock=1,4 do
+                local item=part(arena,"StreetShopStock",Vector3.new(1.1,1.4,.8),
+                    Vector3.new(x-4.2+(stock-1)*2.8,2.1,faceZ-roadSide*.45),
+                    streetPalette[((stock+index)%#streetPalette)+1],Enum.Material.SmoothPlastic)
+                item.CanCollide=false
+            end
+            sign(arena,"StreetShopSign",({"MERCADO","CAFÉ","ATELIÊ","LIVRARIA"})[((index+side+8)%4)+1],
+                Vector3.new(x,8,faceZ),Vector3.new(15,1.7,.45),C.white)
+        end
+    end
+
+    -- Trees alternate with buildings along the sidewalks; cross streets get matching greenery.
+    for x=210,780,95 do
+        cityTree(x,-31)
+        cityTree(x,31)
+    end
+    for z=-330,330,110 do
+        cityTree(389,z)
+        cityTree(451,z)
+    end
+
+    -- A compact gift cluster makes the central festival tree read as one plaza feature.
+    for index=1,12 do
+        local angle=index*math.pi/6
+        local radius=11+(index%2)*2
+        local gift=fragile(arena,"SmallFestivalGift",Vector3.new(2.2,2.2,2.2),
+            Vector3.new(420+math.cos(angle)*radius,1.1,math.sin(angle)*radius),
+            streetPalette[(index%#streetPalette)+1],Enum.Material.SmoothPlastic,18)
+        local ribbon=part(arena,"SmallGiftRibbon",Vector3.new(2.3,.2,.28),gift.Position,C.white)
+        ribbon.CanCollide=false
+    end
     -- Candidate markers are spread through the connected districts; Main.server
     -- raycasts the actual floor and selects a clear point for each character.
     local spawnFolder=Instance.new("Folder")
