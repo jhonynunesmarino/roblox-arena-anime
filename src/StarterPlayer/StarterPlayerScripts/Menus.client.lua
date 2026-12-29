@@ -91,6 +91,9 @@ top.ClipsDescendants=true
 top.BackgroundColor3=Color3.fromRGB(7,10,16)
 top.Parent=gui
 corner(top,22)
+-- HUD.client.lua owns the single visible navigation pill; keep this legacy
+-- menu-layer container hidden to prevent a second empty black pill.
+top.Visible=false
 local panel=Instance.new("Frame")
 panel.Size=UDim2.new(.62,0,.62,0)
 panel.Position=UDim2.new(.19,0,.19,0)
