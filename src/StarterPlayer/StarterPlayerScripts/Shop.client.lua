@@ -3,10 +3,32 @@ local Players = game:GetService("Players")
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.GameConfig)
-local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
-local actionRemote = remotes:WaitForChild("Action")
-local notifyRemote = remotes:WaitForChild("Notify")
+local configOk, Config = pcall(require, ReplicatedStorage.Shared.GameConfig)
+if not configOk or typeof(Config) ~= "table" then
+    warn("[EclipseShop] GameConfig indisponível: " .. tostring(Config))
+    return
+end
+
+local function waitForRemote(name)
+    for attempt = 1, 3 do
+        local folder = ReplicatedStorage:WaitForChild("EclipseRemotes", 5)
+        local remote = folder and folder:WaitForChild(name, 5)
+        if remote then
+            return remote
+        end
+        task.wait(0.25)
+    end
+    warn("[EclipseShop] Remote " .. name .. " indisponível após tentativas.")
+end
+
+local actionRemote = waitForRemote("Action")
+local fallbackNotify = Instance.new("BindableEvent")
+local notifyRemote = waitForRemote("Notify") or fallbackNotify
+actionRemote = actionRemote or {
+    FireServer = function()
+        warn("[EclipseShop] Ação ignorada: canal do servidor indisponível.")
+    end,
+}
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")

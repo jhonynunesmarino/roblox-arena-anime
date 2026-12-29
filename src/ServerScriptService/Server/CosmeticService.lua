@@ -234,7 +234,7 @@ function S.Handle(p,k,v,r)
         sodaCooldown[p]=now
         h.Health=math.min(h.MaxHealth,h.Health+18)
         syncCoins(p,d)
-        tell(r,p,"Refrigerante comprado: +"..price.." moedas • +18 HP.")
+        tell(r,p,"Refrigerante comprado: -" .. price .. " moedas • +18 HP.")
     elseif k=="RandomDrop" then
         if d.Coins<250 then
             tell(r,p,"São necessárias 250 moedas.")

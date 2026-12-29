@@ -1365,6 +1365,7 @@ function Combat.Handle(player, action, payload, remote)
     elseif action == "Sprint" then
         local wantsSprint = payload.enabled == true
         humanoid.WalkSpeed = wantsSprint and Config.SprintSpeed or Config.WalkSpeed
+        player:SetAttribute("SprintEnabled", wantsSprint)
     end
 end
 

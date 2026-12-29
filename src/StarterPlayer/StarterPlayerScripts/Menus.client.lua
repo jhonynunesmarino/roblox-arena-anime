@@ -128,6 +128,38 @@ local inventory={titles={"Rookie"},emotes={},skins={},flashes={},equippedTitle="
 -- Local presentation preferences; gameplay authority remains on the server.
 local settings={damage=true,shake=true,auto=false,scale=1,sfx=.7,music=.7,combat=.8,shadows=true,smoke=true,stats=false,invert=false,
     gravity=false,sunset=false,dark=false,rain=false}
+-- Cache only objects affected by settings; later descendants invalidate incrementally.
+local soundCache = {}
+local smokeEmitterCache = {}
+
+local function isSmokeEmitter(object)
+    if not object:IsA("ParticleEmitter") then
+        return false
+    end
+    local name = string.lower(object.Name)
+    return string.find(name, "smoke") ~= nil or string.find(name, "debris") ~= nil
+end
+
+local function cacheSound(sound)
+    if sound:IsA("Sound") then
+        soundCache[sound] = true
+    end
+end
+
+local function cacheSmokeEmitter(emitter)
+    if isSmokeEmitter(emitter) then
+        smokeEmitterCache[emitter] = true
+    end
+end
+
+-- One startup scan; settings changes thereafter only touch cached instances.
+for _, object in ipairs(game:GetDescendants()) do
+    cacheSound(object)
+end
+for _, object in ipairs(workspace:GetDescendants()) do
+    cacheSmokeEmitter(object)
+end
+
 local activePage=""
 local activeCollectionTab="Emotes"
 local selectedGiftTarget=nil
@@ -214,20 +246,25 @@ local function syncSettings()
     if fov and not pg:FindFirstChild("EclipseDomainCinematic") then
         fov.FieldOfView=settings.gravity and 73 or 70
     end
-    for _,obj in ipairs(game:GetDescendants()) do
-        if obj:IsA("Sound") then
-            local n=string.lower(obj.Name)
-            local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and
-                "EclipseCombat" or "EclipseEffects"
-            local g=SoundService:FindFirstChild(group)
-            if g then
-                obj.SoundGroup=g
+    for sound in pairs(soundCache) do
+        if not sound.Parent then
+            soundCache[sound] = nil
+        else
+            local name = string.lower(sound.Name)
+            local groupName = string.find(name, "music") and "EclipseMusic"
+                or (string.find(name, "combat") or string.find(name, "hit") or string.find(name, "impact"))
+                    and "EclipseCombat" or "EclipseEffects"
+            local group = SoundService:FindFirstChild(groupName)
+            if group then
+                sound.SoundGroup = group
             end
         end
     end
-    for _,d in ipairs(workspace:GetDescendants()) do
-        if d:IsA("ParticleEmitter") and (string.find(string.lower(d.Name),"smoke") or string.find(string.lower(d.Name),"debris")) then
-            d.Enabled=settings.smoke
+    for emitter in pairs(smokeEmitterCache) do
+        if not emitter.Parent then
+            smokeEmitterCache[emitter] = nil
+        else
+            emitter.Enabled = settings.smoke
         end
     end
     for _,screen in ipairs(pg:GetChildren()) do
@@ -897,19 +934,24 @@ end)
 local statsLabel=text(gui,"",UDim2.new(1,-150,0,50),UDim2.fromOffset(140,40))
 statsLabel.Position=UDim2.new(1,-145,0,52)
 statsLabel.Visible=false
-game.DescendantAdded:Connect(function(obj) if obj:IsA("Sound") then
-        local n=string.lower(obj.Name)
-        local group=string.find(n,"music") and "EclipseMusic" or (string.find(n,"combat") or string.find(n,"hit") or string.find(n,"impact")) and
-            "EclipseCombat" or "EclipseEffects"
-        local g=SoundService:FindFirstChild(group)
-        if g then
-            obj.SoundGroup=g
+game.DescendantAdded:Connect(function(object)
+    if object:IsA("Sound") then
+        cacheSound(object)
+        local name = string.lower(object.Name)
+        local groupName = string.find(name, "music") and "EclipseMusic"
+            or (string.find(name, "combat") or string.find(name, "hit") or string.find(name, "impact"))
+                and "EclipseCombat" or "EclipseEffects"
+        local group = SoundService:FindFirstChild(groupName)
+        if group then
+            object.SoundGroup = group
         end
     end
 end)
-workspace.DescendantAdded:Connect(function(obj) if obj:IsA("ParticleEmitter") and not settings.smoke and
-        (string.find(string.lower(obj.Name),"smoke") or string.find(string.lower(obj.Name),"debris")) then
-        obj.Enabled=false
+
+workspace.DescendantAdded:Connect(function(object)
+    if isSmokeEmitter(object) then
+        cacheSmokeEmitter(object)
+        object.Enabled = settings.smoke
     end
 end)
 local last=0

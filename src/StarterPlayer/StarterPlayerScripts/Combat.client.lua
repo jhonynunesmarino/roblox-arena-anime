@@ -9,9 +9,27 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
-local remotes = ReplicatedStorage:WaitForChild("EclipseRemotes")
-local actionRemote = remotes:WaitForChild("Action")
-local notifyRemote = remotes:WaitForChild("Notify")
+
+local function waitForRemote(name)
+    for attempt = 1, 3 do
+        local folder = ReplicatedStorage:WaitForChild("EclipseRemotes", 5)
+        local remote = folder and folder:WaitForChild(name, 5)
+        if remote then
+            return remote
+        end
+        task.wait(0.25)
+    end
+    warn("[EclipseCombat] Remote " .. name .. " indisponível após tentativas.")
+end
+
+local actionRemote = waitForRemote("Action")
+local fallbackNotify = Instance.new("BindableEvent")
+local notifyRemote = waitForRemote("Notify") or fallbackNotify
+actionRemote = actionRemote or {
+    FireServer = function()
+        warn("[EclipseCombat] Ação ignorada: canal do servidor indisponível.")
+    end,
+}
 local blocking = false
 local sprinting = false
 local shiftHeld = false
@@ -593,18 +611,10 @@ table.insert(connections, notifyRemote.OnClientEvent:Connect(function(kind, a, b
         hideDomainCinematic()
     elseif kind == "AwakeningAura" then
         createAwakeningAura(a, b, c)
-    elseif kind == "Awakened" then
-        print("DESPERTAR:", a)
     elseif kind == "Killstreak" then
         createAwakeningAura(c, Color3.fromRGB(255, 205, 95), 2.5)
     elseif kind == "VictoryFX" then
         createAwakeningAura(a, Color3.fromRGB(255, 235, 145), 5)
-    elseif kind == "Parry" then
-        print("PARRY PERFEITO!")
-    elseif kind == "Parried" then
-        print("ATAQUE DEFENDIDO")
-    elseif kind == "Message" then
-        print(a)
     end
 end))
 

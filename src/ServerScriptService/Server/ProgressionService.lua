@@ -41,7 +41,7 @@ local function syncCoins(player, data)
     end
 end
 
--- Grants a once-per-UTC-day reward with a capped consecutive-day streak.
+-- Grants a reward after each rolling 24-hour interval with a capped consecutive-day streak.
 function Progression.ClaimDaily(player)
     local data = DataService.Get(player)
     if not data then

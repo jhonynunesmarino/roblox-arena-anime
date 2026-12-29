@@ -20,8 +20,9 @@ Estado do projeto: Lotes 1–16 publicados na main; o Lote 15 corrigiu a falha d
 - **Mobile:** pill preta superior rolável com Personagens, Loja $, Configurações, Emotes, Ranking, Buscar lutador,
   Bloquear layout e Correr. HP/Eclipse finos no centro inferior; habilidades compactas em grade e M1/DEF/Q/R/G/T
   circulares à direita, acima da área de pulo. Menus de Coleção, Loja/Passes/Presentear e Configurações em abas.
-- **Gamepad:** R2 = M1; X = dash; L2 = bloqueio; A/B e D-pad cima/baixo = habilidades; Y = despertar; RB =
-  especial; D-pad esquerdo = Ultimate.
+- **Gamepad:** R2 = M1; X = dash; L2 = bloqueio; A = skill 1; B = skill 2; D-pad cima = skill 3; D-pad baixo =
+  skill 4; RB (ButtonR1) = especial R; Y = despertar G; D-pad esquerdo = domínio T. Os quatro slots e o especial
+  já são roteados para as ações validadas pelo servidor e não ocupam o botão de pulo.
 
 ## Cidade e HUD atuais
 

@@ -15,13 +15,66 @@ if not emergencyFloor then
     emergencyFloor.Color = Color3.fromRGB(104, 111, 119)
     emergencyFloor.Parent = workspace
 end
-local Config = require(ReplicatedStorage.Shared.GameConfig)
-local DataService = require(script.Parent.DataService)
-local ArenaBuilder = require(script.Parent.ArenaBuilder)
-local Combat = require(script.Parent.CombatService)
-local GamepassService = require(script.Parent.GamepassService)
-local Progression = require(script.Parent.ProgressionService)
-local Cosmetics = require(script.Parent.CosmeticService)
+-- Publish remotes and a safe spawn before loading project modules.
+local remotes = ReplicatedStorage:FindFirstChild("EclipseRemotes")
+if not remotes then
+    remotes = Instance.new("Folder")
+    remotes.Name = "EclipseRemotes"
+    remotes.Parent = ReplicatedStorage
+end
+
+local function ensureRemote(name)
+    local remote = remotes:FindFirstChild(name)
+    if not remote then
+        remote = Instance.new("RemoteEvent")
+        remote.Name = name
+        remote.Parent = remotes
+    end
+    return remote
+end
+
+local actionRemote = ensureRemote("Action")
+local notifyRemote = ensureRemote("Notify")
+
+local emergencySpawn = workspace:FindFirstChild("EclipseEmergencySpawn")
+if not emergencySpawn then
+    emergencySpawn = Instance.new("SpawnLocation")
+    emergencySpawn.Name = "EclipseEmergencySpawn"
+    emergencySpawn.Size = Vector3.new(8, 1, 8)
+    emergencySpawn.Position = Vector3.new(420, -3.5, 34)
+    emergencySpawn.Anchored = true
+    emergencySpawn.Neutral = true
+    emergencySpawn.Enabled = true
+    emergencySpawn.Parent = workspace
+end
+
+-- Report each failed dependency and restore automatic spawning on fatal bootstrap failure.
+local function loadModule(label, moduleScript)
+    local ok, result = pcall(require, moduleScript)
+    if not ok then
+        warn("[EclipseBootstrap] Falha ao carregar " .. label .. ": " .. tostring(result))
+        return nil
+    end
+    if result == nil then
+        warn("[EclipseBootstrap] " .. label .. " retornou nil.")
+        return nil
+    end
+    return result
+end
+
+local Config = loadModule("GameConfig", ReplicatedStorage.Shared.GameConfig)
+local DataService = loadModule("DataService", script.Parent.DataService)
+local ArenaBuilder = loadModule("ArenaBuilder", script.Parent.ArenaBuilder)
+local Combat = loadModule("CombatService", script.Parent.CombatService)
+local GamepassService = loadModule("GamepassService", script.Parent.GamepassService)
+local Progression = loadModule("ProgressionService", script.Parent.ProgressionService)
+local Cosmetics = loadModule("CosmeticService", script.Parent.CosmeticService)
+
+if not (Config and DataService and ArenaBuilder and Combat and GamepassService and Progression and Cosmetics) then
+    warn("[EclipseBootstrap] Inicialização interrompida com segurança; spawn de emergência permanece ativo.")
+    Players.CharacterAutoLoads = true
+    return
+end
 
 -- Per-player cooldowns, connections, and request throttling.
 local switchCooldowns = {}
@@ -50,16 +103,6 @@ end
 workspace:SetAttribute("EclipseWorldReady", true)
 local boardOk, boardError = pcall(Progression.StartWorldBoard)
 if not boardOk then warn("[EclipseWorld] Ranking visual indisponível: " .. tostring(boardError)) end
-local remotes = Instance.new("Folder")
-remotes.Name = "EclipseRemotes"
-remotes.Parent = ReplicatedStorage
-local actionRemote = Instance.new("RemoteEvent")
-actionRemote.Name = "Action"
-actionRemote.Parent = remotes
-local notifyRemote = Instance.new("RemoteEvent")
-notifyRemote.Name = "Notify"
-notifyRemote.Parent = remotes
-
 -- The city vending prompt only routes to server-owned balance, health and cooldown checks.
 local city=workspace:FindFirstChild("EclipseArena")
 if city then
@@ -553,14 +596,6 @@ actionRemote.OnServerEvent:Connect(function(player, kind, payload)
                 local ok, err = pcall(function() player:LoadCharacter() end)
                 if not ok then warn("[EclipseArena] Respawn failed: " .. tostring(err)) end
             end)
-        end
-    elseif kind == "Sprint" then
-        local character = player.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if humanoid and humanoid.Health > 0 then
-            local enabled = payload.enabled == true
-            humanoid.WalkSpeed = enabled and 22 or 16
-            player:SetAttribute("SprintEnabled", enabled)
         end
     elseif kind == "CollectionBuy" or kind == "CollectionEquip" or kind == "PlayEmote" or kind == "UseSoda" or kind == "RandomDrop" or kind ==
         "GiftOffer" or kind == "GiftAccept" or kind == "GiftDecline" or kind == "VoiceLine" or kind == "SaveSettings" or kind == "RequestMenuData" then
