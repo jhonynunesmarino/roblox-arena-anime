@@ -220,7 +220,9 @@ local function cityBuilding(x,z,w,d,h,accent,far)
     local body=part(arena,far and "PastelSkyline" or "PastelCityBuilding",Vector3.new(w,h,d),Vector3.new(x,h/2,z),
     accent,
     Enum.Material.SmoothPlastic)
-    part(arena,"PastelRoofline",Vector3.new(w+1,1,d+1),Vector3.new(x,h+.5,z),accent,Enum.Material.SmoothPlastic)
+    body.CanCollide=true
+    local roof=part(arena,"PastelRoofline",Vector3.new(w+1,1,d+1),Vector3.new(x,h+.5,z),accent,Enum.Material.SmoothPlastic)
+    roof.CanCollide=true
     local facade=part(arena,"WindowFacade",Vector3.new(w*.88,h*.82,.18),Vector3.new(x,h*.52,z-d/2-.11),
     Color3.fromRGB(185,
     220,232),Enum.Material.Glass)
@@ -300,19 +302,19 @@ end
 
 local function buildCity()
     for x=130,370,40 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(40,2,34),Vector3.new(x,-1,0),C.road,
+        part(arena,"BoulevardSection",Vector3.new(40,2,34),Vector3.new(x,-1,0),C.road,
     Enum.Material.Asphalt,95)
     end
     for x=558.75,821.25,37.5 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(37.5,2,34),Vector3.new(x,-1,0),C.road,
+        part(arena,"BoulevardSection",Vector3.new(37.5,2,34),Vector3.new(x,-1,0),C.road,
     Enum.Material.Asphalt,95)
     end
     for z=135,405,38.6 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,38.6),Vector3.new(420,-1,z),C.road,
+        part(arena,"BoulevardSection",Vector3.new(34,2,38.6),Vector3.new(420,-1,z),C.road,
     Enum.Material.Asphalt,95)
     end
     for z=-412.5,-157.5,36.25 do
-        fragile(arena,"BreakableBoulevardSection",Vector3.new(34,2,36.25),Vector3.new(420,-1,z),C.road,
+        part(arena,"BoulevardSection",Vector3.new(34,2,36.25),Vector3.new(420,-1,z),C.road,
     Enum.Material.Asphalt,95)
     end
     part(arena,"CentralCrossing",Vector3.new(230,3,230),Vector3.new(420,-2,0),Color3.fromRGB(229,222,211),
@@ -331,7 +333,7 @@ local function buildCity()
     end
     for _,p in ipairs({Vector3.new(250,0,20),Vector3.new(250,0,-20),Vector3.new(690,0,20),Vector3.new(690,0,-20),
     Vector3.new(400,0,270),Vector3.new(440,0,270),Vector3.new(400,0,-285),Vector3.new(440,0,-285)}) do
-        fragile(arena,"BreakablePaleSidewalk",Vector3.new(34,.5,5),p+Vector3.new(0,.5,0),Color3.fromRGB(224,222,216),
+        part(arena,"PaleSidewalk",Vector3.new(34,.5,5),p+Vector3.new(0,.5,0),Color3.fromRGB(224,222,216),
         Enum.Material.Concrete,72)
     end
     for _,p in ipairs({Vector3.new(420,18,-116),Vector3.new(420,18,116)}) do
@@ -880,14 +882,34 @@ function A.Build()
     end
     buildCity()
     local parts=0
+    local permanentRoads=0
+    local buildingCount=0
     for _,item in ipairs(arena:GetDescendants()) do
         if item:IsA("BasePart") then
             parts+=1
+            if item.Name=="BoulevardSection" then
+                permanentRoads+=1
+                if not item.Anchored or not item.CanCollide then
+                    warn("[EclipseArenaAudit] Boulevard collision invalid: "..item:GetFullName())
+                end
+            elseif item.Name=="PastelCityBuilding" or item.Name=="PastelSkyline" then
+                buildingCount+=1
+                if not item.Anchored or not item.CanCollide then
+                    warn("[EclipseArenaAudit] Building collision invalid: "..item:GetFullName())
+                end
+            end
         end
     end
+    local spawnFolder=arena:FindFirstChild("CitySpawnPoints")
+    local spawnCount=spawnFolder and #spawnFolder:GetChildren() or 0
     arena:SetAttribute("GeneratedPartCount",parts)
+    arena:SetAttribute("PermanentRoadCount",permanentRoads)
+    arena:SetAttribute("CityBuildingCount",buildingCount)
+    arena:SetAttribute("StreetSpawnCount",spawnCount)
+    arena:SetAttribute("CollisionAuditPassed",permanentRoads>0 and buildingCount>0 and spawnCount>0)
     arena:SetAttribute("WorldReady",true)
-    print(string.format("[EclipseArena] City generated: %d BaseParts",parts))
+    print(string.format("[EclipseArena] City generated: %d BaseParts, %d permanent roads, %d buildings, %d spawn points",
+        parts,permanentRoads,buildingCount,spawnCount))
 end
 
 -- Builds an isolated, original Eclipse Total arena away from the city.
