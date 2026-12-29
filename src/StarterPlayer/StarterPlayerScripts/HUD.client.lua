@@ -124,6 +124,7 @@ local collectionPanel
 local settingsPanel
 local lockPanel
 local emoteWheel
+local quickPhrasePanel
 local function toggleScreen(screen) if screen then screen.Enabled=not screen.Enabled end end
 local nav={}
 local function navButton(name,glyph,callback)
@@ -138,6 +139,7 @@ nav[1]=navButton("CloseHUD","×",function()
     if settingsPanel then settingsPanel.Visible=false end
     if lockPanel then lockPanel.Visible=false end
     if emoteWheel then emoteWheel.Visible=false end
+    if quickPhrasePanel then quickPhrasePanel.Visible=false end
     if shopGui then shopGui.Enabled=false end
     if selectGui then selectGui.Enabled=false end
     if score then score.Visible=false end
@@ -188,7 +190,7 @@ lockOn=button(gui,"LockOn","◎",UDim2.fromOffset(34,34),UDim2.new(0,10,0,48),Co
 end,true)
 lockOn.BackgroundTransparency=.18
 local quick=button(gui,"QuickEmotes","···",UDim2.fromOffset(38,38),UDim2.new(1,-48,0,46),Color3.fromRGB(13,17,24),function()
-    if emoteWheel then emoteWheel.Visible=not emoteWheel.Visible end
+    if quickPhrasePanel then quickPhrasePanel.Visible=not quickPhrasePanel.Visible end
 end,true)
 quick.BackgroundTransparency=.16
 -- Mission and round scoreboard.
@@ -374,6 +376,22 @@ for i,item in ipairs(emotes) do
         action:FireServer("VoiceLine",{index=item[2]}); emoteWheel.Visible=false
     end,true)
     emoteButton.BackgroundTransparency=.12; emoteButton.TextColor3=Color3.fromRGB(245,248,252); emoteButton.TextSize=9
+end
+quickPhrasePanel=panel(gui,"QuickPhrasePanel",UDim2.fromOffset(194,226),UDim2.new(1,-210,0,90),Color3.fromRGB(8,11,17))
+quickPhrasePanel.ZIndex=30
+quickPhrasePanel.BackgroundTransparency=.05
+label(quickPhrasePanel,"QuickPhraseTitle","FRASES RAPIDAS",UDim2.new(1,-12,0,24),UDim2.fromOffset(6,4),12,Color3.fromRGB(245,248,252))
+button(quickPhrasePanel,"OpenEmoteWheel","RODA DE EMOTES",UDim2.new(1,-12,0,28),UDim2.fromOffset(6,30),Color3.fromRGB(28,39,54),function()
+    quickPhrasePanel.Visible=false
+    emoteWheel.Visible=true
+end)
+local quickPhrases={"Ola, boa luta!","Desafio aceito!","Voce foi superado!","A arena e minha!","Ate a proxima!"}
+for i,phrase in ipairs(quickPhrases) do
+    local phraseIndex=i
+    button(quickPhrasePanel,"QuickPhrase"..i,phrase,UDim2.new(1,-12,0,29),UDim2.fromOffset(6,62+(i-1)*32),Color3.fromRGB(19,25,36),function()
+        action:FireServer("VoiceLine",{index=phraseIndex})
+        quickPhrasePanel.Visible=false
+    end)
 end
 -- Suppressed legacy status labels remain hidden so existing notifications stay safe.
 local districtCompass=label(gui,"DistrictCompass","",UDim2.fromOffset(1,1),UDim2.new(0,0,0,0),1)
