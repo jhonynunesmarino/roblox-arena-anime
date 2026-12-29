@@ -880,14 +880,6 @@ saveSettingsLocal=function() syncSettings()
 end
 syncSettings()
 updateRain()
-local quickNav=Instance.new("TextButton")
-quickNav.Name="QuickEllipsis"; quickNav.Text="..."; quickNav.Size=UDim2.fromOffset(46,46); quickNav.Position=UDim2.new(1,-56,0,2)
-quickNav.BackgroundColor3=Color3.fromRGB(7,10,16); quickNav.BackgroundTransparency=.05; quickNav.TextColor3=Color3.new(1,1,1)
-quickNav.Font=Enum.Font.GothamBold; quickNav.TextSize=22; quickNav.Parent=gui; corner(quickNav,23)
-quickNav.Activated:Connect(function()
-    local hud=pg:FindFirstChild("EclipseHUD"); local q=hud and hud:FindFirstChild("QuickEmotes")
-    if q then q:Activate() end
-end)
 local function fitNavigation()
     local camera=workspace.CurrentCamera
     local viewportWidth=camera and camera.ViewportSize.X or 900
