@@ -449,7 +449,7 @@ task.spawn(function() while gui.Parent do
         for s,sk in ipairs(kit.Skills) do
             local rem=math.max(0,(skillEnds[s] or 0)-os.clock())
             local f=math.clamp(rem/math.max(sk.Cooldown,.1),0,1)
-            skillButtons[s].Text=rem>0 and string.format("%d\n%s\n%.0fs",s,sk.Name,rem) or string.format("%d\n%s",s,sk.Name)
+            skillButtons[s].Text=rem>0 and string.format("%d\\n%s\\n%.0fs",s,string.sub(sk.Name,1,10),rem) or string.format("%d\\n%s",s,string.sub(sk.Name,1,10))
             skillBars[s].AnchorPoint=Vector2.new(0,1)
             skillBars[s].Position=UDim2.new(0,0,1,0)
             skillBars[s].Visible=true
